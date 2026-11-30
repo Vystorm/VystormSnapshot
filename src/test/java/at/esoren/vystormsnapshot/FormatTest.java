@@ -12,7 +12,9 @@ class FormatTest {
     void parsesFormats() {
         assertArrayEquals(new int[]{2, 1}, Format.parse("2x1"));
         assertArrayEquals(new int[]{3, 2}, Format.parse(" 3X2 "));
-        assertNull(Format.parse("5x1"));
+        assertArrayEquals(new int[]{8, 6}, Format.parse("8x6"));
+        assertNull(Format.parse("9x1"));
+        assertNull(Format.parse("0x2"));
         assertNull(Format.parse("2"));
         assertNull(Format.parse(null));
     }

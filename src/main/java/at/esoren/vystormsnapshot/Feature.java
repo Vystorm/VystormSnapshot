@@ -20,6 +20,8 @@ enum Feature {
     FILM("film-cost.enabled"),
     SAVED_PHOTOS("saved-photos.enabled"),
     BIG_PHOTOS("big-photos.enabled"),
+    /** 1.23.0: finer photo qualities. Off: every photo in normal quality, as before. */
+    PHOTO_QUALITY("photo-quality.enabled"),
     CAMERA_MENU("camera-menu.enabled"),
     /** Older key that keeps its name; declared as a feature. */
     MENU_KEY("camera.menu-key"),

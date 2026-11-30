@@ -14,6 +14,12 @@ camera-lore-right: <gray>Clique com o botão direito para tirar uma foto (usa 1 
 photo-name: <gold>Foto
 photo-lore: <gray>📷 {player} · {world} · {date}
 developing: <gray>"Desenvolvendo..."
+developing-lowered: "<gray>📷 Revelando... esta foto grande é tirada em qualidade menor ({quality})."
+camera-lore-quality: "<gray>Qualidade: <white>{quality}"
+quality-normal: "<yellow>Qualidade normal"
+quality-fine: "<yellow>Qualidade fina"
+quality-finer: "<yellow>Qualidade mais fina"
+quality-finest: "<yellow>Qualidade máxima"
 done: <green>Sua foto está pronta.
 cooldown: <red>A câmera ainda está rodando ({seconds} s).
 busy: <red>Muitas fotos estão se desenvolvendo agora, tente novamente em um momento.
@@ -22,7 +28,7 @@ denied: <red>Você não tem permissão para isso.
 reloaded: <green>Vystorm instantâneos recarregados.
 unknown-player: <red>Jogador não encontrado.
 given: <green>Câmera dada a {player}.
-usage-capture: <gray>/snapshot capture WORLD X Y Z YAW PITCH
+usage-capture: "<gray>/snapshot capture WORLD X Y Z YAW PITCH [LxA] [QUALIDADE]"
 unknown-world: '<red>Mundo desconhecido: {world} <gray>Pressione Tab para ver os valores válidos.'
 captured: '<green>Foto pronta: identificação do mapa {ids}. Arquivos: photos/ID.Png. Primeira impressão: /give @''P fill_map''[map_id={id}]'
 photo-name-part: <gold>Foto <gray>({part})
@@ -177,6 +183,7 @@ commands:
           yaw: YAW
           pitch: PITCH
           format: WxH
+          quality: QUALITY
       status:
         name: "status"
         aliases: []
@@ -309,6 +316,8 @@ panel:
   frame-name: "Moldura em volta da foto"
   frame-desc: "A borda desenhada em volta das próximas fotos."
   timer-desc: "Segundos entre o clique e a foto."
+  quality-name: "Qualidade da foto"
+  quality-desc: "Fotos mais finas olham com mais cuidado bordas e coisas pequenas; demoram mais para revelar."
 feature-off: "<red>Este recurso está desligado neste servidor."
 switches:
   camera: "O plugin inteiro: a câmera, seus menus e comandos"
@@ -316,6 +325,7 @@ switches:
   film: "Cada foto gasta filme"
   saved-photos: "Fotos são salvas e voltam após reiniciar"
   big-photos: "Fotos grandes em vários mapas"
+  photo-quality: "Qualidades de foto mais finas (bordas mais suaves, mais detalhes)"
   camera-menu: "O menu da câmera"
   menu-key: "A tecla F abre o menu da câmera"
   styles: "Estilos de filme como preto e branco ou sépia"
@@ -357,6 +367,7 @@ switch-names:
   film: "Custo do filme"
   saved-photos: "Fotos salvas"
   big-photos: "Fotos grandes"
+  photo-quality: "Qualidade da foto"
   camera-menu: "Menu da câmera"
   menu-key: "Menu da câmera na tecla F"
   styles: "Estilos de filme"
@@ -389,6 +400,8 @@ status:
   textures-loaded: "<green>Texturas de blocos: {count} carregadas de {path}."
   textures-failed: "<red>Texturas de blocos: não foi possível usar {path} ({problem}). {count} texturas continuam ativas."
   skins-off: "<gray>Skins dos jogadores: desligadas (rendering.player-skins: false)."
+  quality: "<gray>Qualidade da foto: padrão {quality}, opções {levels}; até {budget} ms de tempo do servidor por tick, {jobs} foto(s) revelando."
+  render: "<gray>Última foto: {format} {quality}, {rays} raios, {ms} ms de tempo do servidor em {ticks} ticks ({per-tick} ms por tick), pronta após {seconds} s. Salvar os mapas: {save} ms."
   skins-on: "<green>Skins dos jogadores: ligadas, {count} em cache, nenhuma falha."
   skins-failure: "<yellow>Skins dos jogadores: ligadas, {count} em cache, {waiting} aguardando nova tentativa. Última falha há {ago}: {problem}"
   textures-hint: "<yellow>Aviso para admins: esta foto usa cores planas do mapa porque as texturas de blocos estão ausentes. Coloque um textures.zip em {path} e use /snapshot reload. /snapshot status mostra o estado. Ou deixe o plugin baixá-las da Mojang: rendering.vanilla-textures.download: true e rendering.vanilla-textures.accept-download: true."
@@ -407,3 +420,6 @@ rankings:
   likes:
     label: "Curtidas na galeria"
     description: "Curtidas nas fotos que o jogador mostra na galeria"
+area-flag:
+  take-photos: "Fotografia"
+  take-photos-desc: "Se esta opção for negada, os jogadores nesta área não poderão tirar fotos."

@@ -28,4 +28,20 @@ class CaptureValidationTest {
             verify(lang).send(sender,"busy");assertEquals(1,jobs.size());
         }
     }
+
+    @Test void deniedPlayerCaptureDoesNotLookUpTheRemoteWorldOrQueueAPhoto() throws Exception {
+        var plugin = mock(SnapshotPlugin.class, CALLS_REAL_METHODS);
+        var player = mock(org.bukkit.entity.Player.class);
+        var flags = mock(SnapshotFlags.class);
+        var jobs = new ArrayList<PhotoJob>();
+        field(plugin, "flags", flags);
+        field(plugin, "jobs", jobs);
+        field(plugin, "maxJobs", 3);
+        try (var bukkit = mockStatic(Bukkit.class)) {
+            plugin.capture(player, new String[]{"capture", "remote", "0", "64", "0", "0", "0"});
+            verify(flags).mayTakePhoto(player);
+            bukkit.verifyNoInteractions();
+            assertTrue(jobs.isEmpty());
+        }
+    }
 }

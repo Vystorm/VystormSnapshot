@@ -101,12 +101,21 @@ final class Album {
     }
 
     void add(Entry entry) {
-        if (unreadable.containsKey(Integer.toString(entry.map()))) {
-            logger.warning("album.yml: refusing to replace invalid photo " + entry.map() + "; repair its data first.");
-            return;
+        addAll(List.of(entry));
+    }
+
+    /** Adds the maps of one photo and writes album.yml once (1.23.0: a 64-map photo wrote it 64 times in one tick). */
+    void addAll(List<Entry> added) {
+        boolean changed = false;
+        for (Entry entry : added) {
+            if (unreadable.containsKey(Integer.toString(entry.map()))) {
+                logger.warning("album.yml: refusing to replace invalid photo " + entry.map() + "; repair its data first.");
+                continue;
+            }
+            entries.put(entry.map(), entry);
+            changed = true;
         }
-        entries.put(entry.map(), entry);
-        save();
+        if (changed) save();
     }
 
     private boolean save() {

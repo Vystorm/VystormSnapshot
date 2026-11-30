@@ -448,6 +448,13 @@ class VanillaTexturesTest {
         assertEquals(1, loaded.get());
     }
 
+    @Test void givenPurpurBuildVersions_whenRead_thenOnlyTheLeadingNumericVersionIsKept() {
+        assertEquals("26.3", VanillaTextures.minecraftVersion("26.3.build.2659-alpha"));
+        assertEquals("26.3", VanillaTextures.minecraftVersion("26.3.build.2659"));
+        assertEquals("1.21.11", VanillaTextures.minecraftVersion("1.21.11.build.12-R0.1-SNAPSHOT"));
+        assertEquals("26.2", VanillaTextures.minecraftVersion(" 26.2 "));
+    }
+
     @Test void givenBukkitVersions_whenRead_thenTheMinecraftVersionIsTheFirstPart() {
         assertEquals("26.3", VanillaTextures.minecraftVersion("26.3-R0.1-SNAPSHOT"));
         assertEquals("1.20.6", VanillaTextures.minecraftVersion("1.20.6-R0.1-SNAPSHOT"));

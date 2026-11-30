@@ -33,11 +33,17 @@ final class CameraMenu {
 
     /** With self-timer choices in slots 30 to 32 (shown when there is more than one). */
     static Map<Integer, String> layout(List<Style> styles, List<String> formats, List<Style.Frame> frames, List<Integer> timers, boolean gallery) {
+        return layout(styles, formats, frames, timers, List.of(Quality.NORMAL), gallery);
+    }
+
+    /** With photo quality choices in slots 36 to 39 (1.23.0; shown when there is more than one, the menu then has five rows). */
+    static Map<Integer, String> layout(List<Style> styles, List<String> formats, List<Style.Frame> frames, List<Integer> timers, List<Quality> qualities, boolean gallery) {
         Map<Integer, String> slots = new HashMap<>();
         for (int i = 0; i < styles.size() && i < 9; i++) slots.put(i, "style:" + styles.get(i).id);
         if (formats.size() > 1) for (int i = 0; i < formats.size() && i < 18; i++) slots.put(9 + i, "format:" + formats.get(i));
         if (frames.size() > 1) for (int i = 0; i < frames.size() && i < 3; i++) slots.put(27 + i, "frame:" + frames.get(i).id);
         if (timers.size() > 1) for (int i = 0; i < timers.size() && i < 3; i++) slots.put(30 + i, "timer:" + timers.get(i));
+        if (qualities.size() > 1) for (int i = 0; i < qualities.size() && i < 4; i++) slots.put(36 + i, "quality:" + qualities.get(i).id);
         slots.put(ALBUM_SLOT, "album");
         if (gallery) slots.put(GALLERY_SLOT, "gallery");
         return slots;
@@ -45,13 +51,14 @@ final class CameraMenu {
 
     static Inventory open(PlatformCompatInterface platform, SnapshotPlugin plugin, Lang lang, Player player, ItemStack camera) {
         Holder holder = new Holder();
-        holder.slots.putAll(layout(plugin.styles(), plugin.formats(), plugin.frames(), plugin.timers(), plugin.galleryOn(player)));
-        Inventory inventory = platform.createInventory(holder, 36, lang.component(player, "camera-menu-title"));
+        holder.slots.putAll(layout(plugin.styles(), plugin.formats(player), plugin.frames(), plugin.timers(), plugin.qualities(), plugin.galleryOn(player)));
+        Inventory inventory = platform.createInventory(holder, plugin.qualities().size() > 1 ? 45 : 36, lang.component(player, "camera-menu-title"));
         holder.inventory = inventory;
         Style style = plugin.styleOf(camera);
         String format = plugin.formatOf(camera);
         Style.Frame frame = plugin.frameOf(camera);
         int timer = plugin.timerOf(camera);
+        Quality quality = plugin.qualityOf(camera);
         for (var slot : holder.slots.entrySet()) {
             String[] setting = slot.getValue().split(":", 2);
             ItemStack icon = switch (setting[0]) {
@@ -76,6 +83,10 @@ final class CameraMenu {
                     platform.editMeta(clock, meta -> platform.displayName(meta, (seconds == 0 ? lang.component(player, "camera-menu-timer-off")
                             : lang.component(player, "camera-menu-timer", "seconds", Integer.toString(seconds))).decoration(TextDecoration.ITALIC, false)));
                     yield mark(platform, clock, seconds == timer);
+                }
+                case "quality" -> {
+                    Quality q = Quality.parse(setting[1]);
+                    yield button(platform, new ItemStack(q.icon, q.samples), lang, player, "quality-" + q.id, q == quality);
                 }
                 case "album" -> button(platform, new ItemStack(Material.BOOK), lang, player, "camera-menu-album", false);
                 default -> button(platform, new ItemStack(Material.PAINTING), lang, player, "camera-menu-gallery", false);

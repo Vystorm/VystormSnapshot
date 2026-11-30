@@ -177,7 +177,9 @@ final class SnapshotPanels {
                 choices.add(new Choice("style", ctx.text("panel.style"), plugin.styleOf(camera).id,
                         plugin.styles().stream().map(v -> new Option(v.id, ctx.text("style-" + v.id))).toList(), ctx.text("panel.style-desc")));
                 choices.add(new Choice("format", ctx.text("panel.format-name"), plugin.formatOf(camera),
-                        plugin.formats().stream().map(v -> new Option(v, v)).toList(), ctx.text("panel.format-desc")));
+                        plugin.formats(p).stream().map(v -> new Option(v, v)).toList(), ctx.text("panel.format-desc")));
+                if (plugin.qualities().size() > 1) choices.add(new Choice("quality", ctx.text("panel.quality-name"), plugin.qualityOf(camera).id,
+                        plugin.qualities().stream().map(v -> new Option(v.id, ctx.text("quality-" + v.id))).toList(), ctx.text("panel.quality-desc")));
                 choices.add(new Choice("frame", ctx.text("panel.frame-name"), plugin.frameOf(camera).id,
                         plugin.frames().stream().map(v -> new Option(v.id, ctx.text("frame-" + v.id))).toList(), ctx.text("panel.frame-desc")));
                 choices.add(new Choice("timer", ctx.text("panel.timer"), Integer.toString(plugin.timerOf(camera)),
@@ -310,11 +312,12 @@ final class SnapshotPanels {
             case "page" -> { s.page = Math.max(0, Integer.parseInt(value)); s.selected = null; return Result.ok(); }
             case "search" -> { s.query = value; s.page = 0; s.selected = null; return Result.ok(); }
             case "sort" -> { s.top = !s.top; s.page = 0; s.selected = null; return Result.ok(); }
-            case "style", "format", "frame", "timer" -> {
+            case "style", "format", "frame", "timer", "quality" -> {
                 boolean valid = switch (action) {
                     case "style" -> plugin.styles().stream().anyMatch(v -> v.id.equals(value));
                     case "frame" -> plugin.frames().stream().anyMatch(v -> v.id.equals(value));
-                    case "format" -> plugin.formats().contains(value);
+                    case "format" -> plugin.formats(p).contains(value);
+                    case "quality" -> plugin.qualities().stream().anyMatch(v -> v.id.equals(value));
                     default -> plugin.timers().stream().anyMatch(v -> v.toString().equals(value));
                 };
                 ItemStack camera = held(p, s);

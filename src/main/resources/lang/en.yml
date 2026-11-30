@@ -13,6 +13,12 @@ camera-lore-right: "<gray>Right-click to take a photo (uses 1 paper)"
 photo-name: "<gold>Photo"
 photo-lore: "<gray>📷 {player} · {world} · {date}"
 developing: "<gray>📷 Developing …"
+developing-lowered: "<gray>📷 Developing … this big photo is taken in a lower quality ({quality})."
+camera-lore-quality: "<gray>Quality: <white>{quality}"
+quality-normal: "<yellow>Normal quality"
+quality-fine: "<yellow>Fine quality"
+quality-finer: "<yellow>Finer quality"
+quality-finest: "<yellow>Finest quality"
 done: "<green>📷 Your photo is ready."
 cooldown: "<red>The camera is still winding ({seconds} s)."
 busy: "<red>Too many photos are developing right now, try again in a moment."
@@ -21,7 +27,7 @@ denied: "<red>You lack permission for this."
 reloaded: "<green>Vystorm Snapshot reloaded."
 unknown-player: "<red>Player not found."
 given: "<green>Camera given to {player}."
-usage-capture: "<gray>/snapshot capture WORLD X Y Z YAW PITCH"
+usage-capture: "<gray>/snapshot capture WORLD X Y Z YAW PITCH [WxH] [QUALITY]"
 unknown-world: "<red>Unknown world: {world} <gray>Press Tab to see valid values."
 captured: "<green>Photo ready: map IDs {ids}. Files: photos/ID.png. First print: /give @p filled_map[map_id={id}]"
 photo-name-part: "<gold>Photo <gray>({part})"
@@ -179,6 +185,7 @@ commands:
           yaw: YAW
           pitch: PITCH
           format: WxH
+          quality: QUALITY
       status:
         name: "status"
         aliases: []
@@ -312,6 +319,8 @@ panel:
   frame-name: "Frame around the photo"
   frame-desc: "The border drawn around the next photos."
   timer-desc: "Seconds between the click and the photo."
+  quality-name: "Photo quality"
+  quality-desc: "Finer photos look closer at edges and small things; they take longer to develop."
 feature-off: "<red>This feature is switched off on this server."
 switches:
   camera: "The whole plugin: the camera, its menus and commands"
@@ -319,6 +328,7 @@ switches:
   film: "Each photo uses film"
   saved-photos: "Photos are saved and shown again after a restart"
   big-photos: "Big photos across several maps"
+  photo-quality: "Finer photo qualities (smoother edges, more detail)"
   camera-menu: "The camera menu"
   menu-key: "The F key opens the camera menu"
   styles: "Film styles such as black and white or sepia"
@@ -360,6 +370,7 @@ switch-names:
   film: "Film cost"
   saved-photos: "Saved photos"
   big-photos: "Big photos"
+  photo-quality: "Photo quality"
   camera-menu: "Camera menu"
   menu-key: "Camera menu on the F key"
   styles: "Film styles"
@@ -392,6 +403,8 @@ status:
   textures-loaded: "<green>Block textures: {count} loaded from {path}."
   textures-failed: "<red>Block textures: {path} could not be used ({problem}). {count} textures stay active."
   skins-off: "<gray>Player skins: off (rendering.player-skins: false)."
+  quality: "<gray>Photo quality: default {quality}, choices {levels}; up to {budget} ms server time per tick, {jobs} photo(s) developing."
+  render: "<gray>Last photo: {format} {quality}, {rays} rays, {ms} ms server time over {ticks} ticks ({per-tick} ms per tick), ready after {seconds} s. Saving the maps: {save} ms."
   skins-on: "<green>Player skins: on, {count} cached, no failures."
   skins-failure: "<yellow>Player skins: on, {count} cached, {waiting} waiting for another try. Last failure {ago} ago: {problem}"
   textures-hint: "<yellow>Admin hint: this photo uses flat map colours because the block textures are missing. Put a textures.zip at {path} and run /snapshot reload. /snapshot status shows the state. Or let the plugin download them from Mojang: rendering.vanilla-textures.download: true and rendering.vanilla-textures.accept-download: true."
@@ -410,3 +423,6 @@ rankings:
   likes:
     label: "Gallery likes"
     description: "Likes on the photos the player shows in the gallery"
+area-flag:
+  take-photos: "Photography"
+  take-photos-desc: "Deny this flag to prevent players standing in this area from taking photos."

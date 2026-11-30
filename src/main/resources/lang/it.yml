@@ -14,6 +14,12 @@ camera-lore-right: <gray>Fare clic con il pulsante destro del mouse per scattare
 photo-name: <gold>Foto
 photo-lore: <gray>📷 {player} · {world} · {date}
 developing: <gray>📷 Sviluppo ...
+developing-lowered: "<gray>📷 Sviluppo ... questa foto grande viene scattata in qualità ridotta ({quality})."
+camera-lore-quality: "<gray>Qualità: <white>{quality}"
+quality-normal: "<yellow>Qualità normale"
+quality-fine: "<yellow>Qualità fine"
+quality-finer: "<yellow>Qualità più fine"
+quality-finest: "<yellow>Qualità finissima"
 done: <green>📷 La tua foto è pronta.
 cooldown: <red>La fotocamera è ancora avvolgimento ({seconds} s).
 busy: <red>Troppe foto si stanno sviluppando in questo momento, riprovare in un momento.
@@ -22,7 +28,7 @@ denied: <red>Ti manca il permesso.
 reloaded: <green>Vystorm Snapshot ricaricato.
 unknown-player: <red>Giocatore non trovato.
 given: <green>Telecamera data a {player}.
-usage-capture: <gray>/snapshot capture WORLD X Y Z YAW PITCH
+usage-capture: "<gray>/snapshot capture WORLD X Y Z YAW PITCH [LxA] [QUALITÀ]"
 unknown-world: '<red>Mondo sconosciuto: {world} <gray>Premi Tab per vedere i valori validi.'
 captured: '<green>Foto pronta: mappa IDs {ids}. File: photos/ID.png. Prima stampa: /give @p full_map[map_id={id}]'
 photo-name-part: <gold>Foto <gray>({part})
@@ -177,6 +183,7 @@ commands:
           yaw: YAW
           pitch: PITCH
           format: WxH
+          quality: QUALITY
       status:
         name: "status"
         aliases: []
@@ -309,6 +316,8 @@ panel:
   frame-name: "Cornice intorno alla foto"
   frame-desc: "Il bordo disegnato intorno alle prossime foto."
   timer-desc: "Secondi tra il clic e la foto."
+  quality-name: "Qualità della foto"
+  quality-desc: "Le foto più fini guardano meglio bordi e piccoli dettagli; richiedono più tempo di sviluppo."
 feature-off: "<red>Questa funzione è disattivata su questo server."
 switches:
   camera: "L'intero plugin: la fotocamera, i suoi menu e comandi"
@@ -316,6 +325,7 @@ switches:
   film: "Ogni foto usa la pellicola"
   saved-photos: "Le foto vengono salvate e rimostrate dopo un riavvio"
   big-photos: "Foto grandi su più mappe"
+  photo-quality: "Qualità foto più fini (bordi più lisci, più dettagli)"
   camera-menu: "Il menu della fotocamera"
   menu-key: "Il tasto F apre il menu della fotocamera"
   styles: "Stili di pellicola come bianco e nero o seppia"
@@ -357,6 +367,7 @@ switch-names:
   film: "Costo della pellicola"
   saved-photos: "Foto salvate"
   big-photos: "Foto grandi"
+  photo-quality: "Qualità della foto"
   camera-menu: "Menu della fotocamera"
   menu-key: "Menu della fotocamera sul tasto F"
   styles: "Stili della pellicola"
@@ -389,6 +400,8 @@ status:
   textures-loaded: "<green>Texture dei blocchi: {count} caricate da {path}."
   textures-failed: "<red>Texture dei blocchi: impossibile usare {path} ({problem}). Restano attive {count} texture."
   skins-off: "<gray>Skin dei giocatori: disattivate (rendering.player-skins: false)."
+  quality: "<gray>Qualità foto: predefinita {quality}, scelte {levels}; fino a {budget} ms di tempo server per tick, {jobs} foto in sviluppo."
+  render: "<gray>Ultima foto: {format} {quality}, {rays} raggi, {ms} ms di tempo server in {ticks} tick ({per-tick} ms per tick), pronta dopo {seconds} s. Salvataggio delle mappe: {save} ms."
   skins-on: "<green>Skin dei giocatori: attive, {count} in memoria, nessun errore."
   skins-failure: "<yellow>Skin dei giocatori: attive, {count} in memoria, {waiting} in attesa di un nuovo tentativo. Ultimo errore {ago} fa: {problem}"
   textures-hint: "<yellow>Nota per gli admin: questa foto usa colori piatti della mappa perché mancano le texture dei blocchi. Metti un textures.zip in {path} ed esegui /snapshot reload. /snapshot status mostra lo stato. Oppure lascia che il plugin le scarichi da Mojang: rendering.vanilla-textures.download: true e rendering.vanilla-textures.accept-download: true."
@@ -407,3 +420,6 @@ rankings:
   likes:
     label: "Mi piace in galleria"
     description: "Mi piace sulle foto che il giocatore espone nella galleria"
+area-flag:
+  take-photos: "Fotografia"
+  take-photos-desc: "Se questa opzione è negata, i giocatori in questa zona non possono scattare foto."

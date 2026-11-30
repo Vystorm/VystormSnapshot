@@ -192,7 +192,7 @@ class SnapshotPanelsTest {
         var camera = mock(org.bukkit.inventory.ItemStack.class); when(camera.getType()).thenReturn(org.bukkit.Material.SPYGLASS); items[2] = camera;
         when(plugin.isCamera(any())).thenAnswer(call -> call.getArgument(0) == camera);
         when(plugin.styles()).thenReturn(List.of(Style.COLOR, Style.SEPIA)); when(plugin.styleOf(any())).thenReturn(Style.COLOR);
-        when(plugin.formats()).thenReturn(List.of("1x1")); when(plugin.formatOf(any())).thenReturn("1x1");
+        when(plugin.formats()).thenReturn(List.of("1x1")); when(plugin.formats(any())).thenReturn(List.of("1x1")); when(plugin.formatOf(any())).thenReturn("1x1");
         when(plugin.frames()).thenReturn(List.of(Style.Frame.NONE)); when(plugin.frameOf(any())).thenReturn(Style.Frame.NONE);
         when(plugin.timers()).thenReturn(List.of(0));
         when(plugin.getConfig()).thenReturn(new org.bukkit.configuration.file.YamlConfiguration());
@@ -224,11 +224,16 @@ class SnapshotPanelsTest {
     @Test void givenCamera_whenRendered_thenAllSettingsAppearAndRemovedOptionsAreRejected() throws Exception {
         when(plugin.isCamera(any())).thenReturn(true);
         when(plugin.styles()).thenReturn(List.of(Style.COLOR, Style.SEPIA)); when(plugin.styleOf(any())).thenReturn(Style.COLOR);
-        when(plugin.formats()).thenReturn(List.of("1x1", "2x1")); when(plugin.formatOf(any())).thenReturn("1x1");
+        when(plugin.formats()).thenReturn(List.of("1x1", "2x1")); when(plugin.formats(any())).thenReturn(List.of("1x1", "2x1")); when(plugin.formatOf(any())).thenReturn("1x1");
         when(plugin.frames()).thenReturn(List.of(Style.Frame.NONE)); when(plugin.frameOf(any())).thenReturn(Style.Frame.NONE);
         when(plugin.timers()).thenReturn(List.of(0, 3, 10));
+        when(plugin.qualities()).thenReturn(List.of(Quality.NORMAL, Quality.FINE)); when(plugin.qualityOf(any())).thenReturn(Quality.FINE);
         var doc = document(owner, "camera", new SnapshotPanels.State());
-        assertTrue(PanelTesting.ids(doc).containsAll(List.of("settings", "style", "format", "frame", "timer", "album", "gallery")));
+        assertTrue(PanelTesting.ids(doc).containsAll(List.of("settings", "style", "format", "frame", "timer", "quality", "album", "gallery")));
+        // 1.23.0: quality levels the admin removed are refused
+        assertFalse(screens.run(owner, "camera", "quality", "finest").success());
+        assertTrue(screens.run(owner, "camera", "quality", "normal").success());
+        verify(plugin).cameraSetting(eq(owner), any(), eq("quality:normal"), eq(false));
         when(plugin.styles()).thenReturn(List.of(Style.COLOR));
         assertFalse(screens.run(owner, "camera", "style", "sepia").success());
         assertTrue(screens.run(owner, "camera", "style", "color").success());

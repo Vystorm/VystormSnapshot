@@ -10,14 +10,26 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.util.Vector;
 
-/** Reads vanilla/resource-pack assets once; rendering never opens files or downloads textures. */
+/**
+ * Reads vanilla/resource-pack assets once; rendering never opens files or downloads textures. Since 1.23.0 a block's
+ * model faces are prepared once per block state (texture, bounds, uv, rotation), so a ray that hits it no longer walks
+ * the JSON; the colours are the same as before.
+ */
 final class BlockTextures {
     static final BlockTextures EMPTY = new BlockTextures(Map.of(), Map.of(), Map.of());
     private record Model(Map<String, String> textures, JsonArray elements) {}
     private record Selection(Model model, int x, int y) {}
+    private static final String[] SIDES = {"up", "down", "north", "south", "west", "east"};
+    /** One element face, ready to sample. */
+    private record Face(double[] from, double[] to, SurfaceTexture image, double[] uv, int rotation, boolean tinted) {}
+    /** A block state with its rotation and, per side (index into {@link #SIDES}), the faces in model order. */
+    private record Prepared(int x, int y, Face[][] faces) {}
+    private static final Prepared NONE = new Prepared(0, 0, new Face[6][]);
     private final Map<String, SurfaceTexture> images;
     private final Map<String, JsonObject> models, states;
-    private final Map<String, Optional<Selection>> resolved = new HashMap<>();
+    private final Map<String, Prepared> resolved = new HashMap<>();
+    /** Same as {@link #resolved}, keyed by the server's block data (no state string built per ray). */
+    private final Map<BlockData, Prepared> byData = new HashMap<>();
     private BlockTextures(Map<String, SurfaceTexture> images, Map<String, JsonObject> models, Map<String, JsonObject> states) {
         this.images = Map.copyOf(images);
         this.models = Map.copyOf(models);
@@ -67,87 +79,124 @@ final class BlockTextures {
         return new BlockTextures(images, models, states);
     }
     int sample(BlockData data, BlockFace face, Vector point, int fallback) {
-        return sample(data.getAsString(), face, point.getX(), point.getY(), point.getZ(), fallback);
+        return sample(data, face, point.getX(), point.getY(), point.getZ(), fallback, 0);
     }
-    int sample(String state, BlockFace face, double x, double y, double z, int fallback) {
+    /**
+     * Colour of {@code face} at block-local point (x, y, z). {@code footprint} is the width in blocks one photo sample
+     * covers there; 0 reads the nearest texel (1.22.0), larger values average the texels it covers.
+     */
+    int sample(BlockData data, BlockFace face, double x, double y, double z, int fallback, double footprint) {
+        if (face == null || images.isEmpty()) return fallback;
         try {
-            return paint(state, face, x, y, z, fallback);
+            Prepared prepared = byData.get(data);
+            if (prepared == null) {
+                if (byData.size() >= 4096) byData.clear();
+                prepared = prepared(data.getAsString());
+                byData.put(data, prepared);
+            }
+            return paint(prepared, face, x, y, z, fallback, footprint);
         } catch (RuntimeException invalidModel) {
             return fallback;
         }
     }
-    private int paint(String state, BlockFace face, double x, double y, double z, int fallback) {
+    int sample(String state, BlockFace face, double x, double y, double z, int fallback) {
+        return sample(state, face, x, y, z, fallback, 0);
+    }
+    int sample(String state, BlockFace face, double x, double y, double z, int fallback, double footprint) {
         if (face == null || images.isEmpty()) return fallback;
-        Optional<Selection> found = resolved.get(state);
+        try {
+            return paint(prepared(state), face, x, y, z, fallback, footprint);
+        } catch (RuntimeException invalidModel) {
+            return fallback;
+        }
+    }
+    private Prepared prepared(String state) {
+        Prepared found = resolved.get(state);
         if (found == null) {
             if (resolved.size() >= 4096) resolved.clear();
             try {
-                found = Optional.ofNullable(select(state));
+                Selection selection = select(state);
+                found = selection == null ? NONE : prepare(selection);
             } catch (RuntimeException invalid) {
-                found = Optional.empty();
+                found = NONE;
             }
             resolved.put(state, found);
         }
-        if (found.isEmpty()) return fallback;
-        Selection selected = found.get();
+        return found;
+    }
+    private Prepared prepare(Selection selected) {
+        Face[][] faces = new Face[6][];
+        for (int s = 0; s < 6; s++) {
+            List<Face> list = new ArrayList<>();
+            for (JsonElement element : selected.model.elements) {
+                JsonObject obj = element.getAsJsonObject();
+                JsonObject all = obj.getAsJsonObject("faces");
+                if (all == null || !all.has(SIDES[s])) continue;
+                JsonObject f = all.getAsJsonObject(SIDES[s]);
+                if (!f.has("texture")) continue;
+                SurfaceTexture image = images.get(texture(f.get("texture").getAsString(), selected.model.textures));
+                if (image == null) continue;
+                double[] uv = null;
+                if (f.has("uv")) {
+                    JsonArray a = f.getAsJsonArray("uv");
+                    uv = a.size() == 4 ? new double[]{a.get(0).getAsDouble(), a.get(1).getAsDouble(), a.get(2).getAsDouble(), a.get(3).getAsDouble()} : new double[0];
+                }
+                int rotation = f.has("rotation") ? Math.floorMod(f.get("rotation").getAsInt() / 90, 4) : 0;
+                list.add(new Face(bounds(obj, "from", 0), bounds(obj, "to", 1), image, uv, rotation, f.has("tintindex")));
+            }
+            faces[s] = list.toArray(Face[]::new);
+        }
+        return new Prepared(selected.x, selected.y, faces);
+    }
+    private static int paint(Prepared selected, BlockFace face, double x, double y, double z, int fallback, double footprint) {
+        if (selected == NONE) return fallback;
         double[] p = unrotate(x - .5, y - .5, z - .5, selected.x, selected.y);
         double[] normal = unrotate(face.getModX(), face.getModY(), face.getModZ(), selected.x, selected.y);
-        String side = normal[1] > .5 ? "up" : normal[1] < -.5 ? "down" : normal[0] > .5 ? "east" : normal[0] < -.5 ? "west" : normal[2] > .5 ? "south" : "north";
+        int side = normal[1] > .5 ? 0 : normal[1] < -.5 ? 1 : normal[0] > .5 ? 5 : normal[0] < -.5 ? 4 : normal[2] > .5 ? 3 : 2;
         x = p[0] + .5;
         y = p[1] + .5;
         z = p[2] + .5;
         double u = switch (side) {
-            case "north" -> 1 - x;
-            case "west" -> z;
-            case "east" -> 1 - z;
+            case 2 -> 1 - x;
+            case 4 -> z;
+            case 5 -> 1 - z;
             default -> x;
         };
         double v = switch (side) {
-            case "up" -> z;
-            case "down" -> 1 - z;
+            case 0 -> z;
+            case 1 -> 1 - z;
             default -> 1 - y;
         };
         int result = fallback;
-        for (JsonElement element : selected.model.elements) {
-            JsonObject obj = element.getAsJsonObject();
-            JsonObject faces = obj.getAsJsonObject("faces");
-            if (faces == null || !faces.has(side)) continue;
-            double[] from = bounds(obj, "from", 0), to = bounds(obj, "to", 1);
+        for (Face f : selected.faces[side]) {
+            double[] from = f.from, to = f.to;
             if (x < from[0] - .001 || x > to[0] + .001 || y < from[1] - .001 || y > to[1] + .001 || z < from[2] - .001 || z > to[2] + .001) continue;
-            JsonObject f = faces.getAsJsonObject(side);
-            if (!f.has("texture")) continue;
-            String ref = texture(f.get("texture").getAsString(), selected.model.textures);
-            SurfaceTexture image = images.get(ref);
-            if (image == null) continue;
             double a = u, b = v;
-            if (f.has("uv")) {
+            if (f.uv != null) {
                 double xx = (x - from[0]) / Math.max(.0001, to[0] - from[0]), yy = (y - from[1]) / Math.max(.0001, to[1] - from[1]), zz = (z - from[2]) / Math.max(.0001, to[2] - from[2]);
                 a = switch (side) {
-                    case "north" -> 1 - xx;
-                    case "west" -> zz;
-                    case "east" -> 1 - zz;
+                    case 2 -> 1 - xx;
+                    case 4 -> zz;
+                    case 5 -> 1 - zz;
                     default -> xx;
                 };
                 b = switch (side) {
-                    case "up" -> zz;
-                    case "down" -> 1 - zz;
+                    case 0 -> zz;
+                    case 1 -> 1 - zz;
                     default -> 1 - yy;
                 };
             }
-            int rotation = f.has("rotation") ? Math.floorMod(f.get("rotation").getAsInt() / 90, 4) : 0;
-            for (int i = 0; i < rotation; i++) {
+            for (int i = 0; i < f.rotation; i++) {
                 double old = a;
                 a = 1 - b;
                 b = old;
             }
-            if (f.has("uv")) {
-                JsonArray uv = f.getAsJsonArray("uv");
-                if (uv.size() == 4) {
-                    a = (uv.get(0).getAsDouble() + a * (uv.get(2).getAsDouble() - uv.get(0).getAsDouble())) / 16;
-                    b = (uv.get(1).getAsDouble() + b * (uv.get(3).getAsDouble() - uv.get(1).getAsDouble())) / 16;
-                }
+            if (f.uv != null && f.uv.length == 4) {
+                a = (f.uv[0] + a * (f.uv[2] - f.uv[0])) / 16;
+                b = (f.uv[1] + b * (f.uv[3] - f.uv[1])) / 16;
             }
-            result = SurfaceTexture.composite(image.sample(a, b), result, fallback, f.has("tintindex"));
+            int texel = footprint > 0 ? f.image.sample(a, b, footprint * f.image.frame()) : f.image.sample(a, b);
+            result = SurfaceTexture.composite(texel, result, fallback, f.tinted);
         }
         return result;
     }

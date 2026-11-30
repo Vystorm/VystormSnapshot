@@ -68,9 +68,33 @@ view-distance: 96
 
 cooldown-seconds: 5
 
-# Rendering is spread over ticks: rows of 128 rays per tick for all photos together. 8 rows = a photo in ~0.8 s.
+# Rendering is spread over ticks, for all photos together. Two limits apply per tick, whichever comes first:
+# rows-per-tick rows of the picture (8 rows = a 1x1 photo in 0.8 s at the fastest) and
+# render-milliseconds-per-tick of server time (a tick has 50 ms). Finer photo qualities are held back by the time limit.
 rows-per-tick: 8
+render-milliseconds-per-tick: 5
 max-parallel-photos: 3
+
+# Photo quality. A map always has 128x128 pixels and the map colours; finer qualities look closer at every pixel instead:
+# smoother edges against the sky, leaves and thin things that do not break up, block textures that stay calm in the
+# distance and soft colour gradients instead of bands.
+#   normal: one ray per map pixel, exactly as before 1.23.0 (fastest)
+#   fine:   two rays per map pixel, 2x2 where they disagree (edges, leaves), filtered textures, gentle dithering
+#   finer:  the same with up to 3x3 rays per pixel
+#   finest: the same with up to 4x4 rays per pixel (slowest)
+photo-quality:
+  # Off: every photo in normal quality and the choice is hidden.
+  enabled: true
+  # Choices in the camera menu. [fine] alone hides the choice.
+  levels: [normal, fine, finer, finest]
+  # Quality of a camera on which nobody chose one.
+  default: fine
+  # Upper limit for one photo: maps x 16384 pixels x rays per pixel (2x2 = 4, 3x3 = 9, 4x4 = 16). A bigger photo is
+  # taken one quality lower until it fits, and the player is told.
+  max-samples-per-photo: 1048576
+  # Finer qualities spread the rounding to the map colours gently over neighbouring pixels (a fine grain instead of hard
+  # colour bands). false: nearest map colour only.
+  dithering: true
 
 # Field of view while looking through the spyglass (telephoto).
 zoom-field-of-view: 30
@@ -89,11 +113,13 @@ selfie: true
 # Photo lore shows coordinates and compass direction.
 show-location: true
 
-# Photo formats players may choose with /snapshot format (maps across x down). Each map uses one film.
-formats: [1x1, 2x1, 2x2, 3x2]
+# Photo formats players may choose with /snapshot format (maps across x down, up to 8x8). Each map uses one film.
+formats: [1x1, 2x1, 2x2, 3x2, 3x3, 4x3, 4x4, 6x4, 6x6, 8x6, 8x8]
 # Big photos with the formats above. Off: every photo is 1x1 and /snapshot format is switched off.
 big-photos:
   enabled: true
+  # Formats with more maps than this need the permission vystormsnapshot.format.large (ops have it).
+  max-maps: 16
 
 # Film styles players may choose in the camera menu: color, black-white, sepia, vintage, noir, vivid.
 # The first one is used when "color" is not in the list.

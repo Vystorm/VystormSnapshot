@@ -33,6 +33,43 @@ final class PhotoStore {
         files.write(file(mapId), png.toByteArray());
     }
 
+    /** Writes photos one after the other off the server thread (1.23.0); created on first use. */
+    private java.util.concurrent.ExecutorService writer;
+
+    /**
+     * Queues the photo to be written by a background thread, so a big photo of many maps does not stop the server
+     * while its PNG files are encoded and written (36 maps took about 2 s in one tick before). The map shows the photo
+     * from memory at once; the file is only read again after a restart. {@link #close} waits for the queue.
+     */
+    synchronized void saveLater(int mapId, byte[] pixels, IntUnaryOperator toRgb, Consumer<Exception> failed) {
+        if (writer == null) writer = java.util.concurrent.Executors.newSingleThreadExecutor(task -> {
+            Thread thread = new Thread(task, "snapshot-photo-writer");
+            thread.setDaemon(true);
+            return thread;
+        });
+        writer.execute(() -> {
+            try {
+                save(mapId, pixels, toRgb);
+            } catch (Exception failure) {
+                failed.accept(failure);
+            }
+        });
+    }
+
+    /** Waits up to {@code millis} for queued photos to be written; true when none is left. */
+    synchronized boolean close(long millis) {
+        if (writer == null) return true;
+        writer.shutdown();
+        try {
+            return writer.awaitTermination(millis, java.util.concurrent.TimeUnit.MILLISECONDS);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            return false;
+        } finally {
+            writer = null;
+        }
+    }
+
     /** RGB values of a stored photo (row by row), or null if there is none or it is not 128×128. */
     int[] load(int mapId) throws IOException {
         Path file = file(mapId);

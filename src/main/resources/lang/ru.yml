@@ -14,6 +14,12 @@ camera-lore-right: <gray>Щелкните правой кнопкой мыши, 
 photo-name: <gold>Фотография
 photo-lore: <gray>📷 {player} · {world} · {date}
 developing: <gray>Развитие ...
+developing-lowered: "<gray>📷 Проявка ... это большое фото снимается в пониженном качестве ({quality})."
+camera-lore-quality: "<gray>Качество: <white>{quality}"
+quality-normal: "<yellow>Обычное качество"
+quality-fine: "<yellow>Высокое качество"
+quality-finer: "<yellow>Очень высокое качество"
+quality-finest: "<yellow>Наивысшее качество"
 done: <green>Ваша фотография готова.
 cooldown: <red>Камера все еще извивается ({seconds} с).
 busy: <red>Слишком много фотографий развивается прямо сейчас, попробуйте еще раз.
@@ -22,7 +28,7 @@ denied: <red>У вас нет на это разрешения.
 reloaded: <green>Vystorm Снимок перезагружен.
 unknown-player: <red>Игрок не найден.
 given: <green>Камера предоставлена {player}.
-usage-capture: <gray>/snapshot capture WORLD X Y Z YAW PITCH
+usage-capture: "<gray>/snapshot capture WORLD X Y Z YAW PITCH [ШxВ] [КАЧЕСТВО]"
 unknown-world: '<red>Неизвестный мир: {world} <gray>Нажмите Tab, чтобы увидеть допустимые значения.'
 captured: '<green>Фото готово: ID карты {ids}. Файлы: photos/ID.Пн. Первая печать: /give @p full_map[map_id={id}]'
 photo-name-part: <gold>Фотография <gray>({part})
@@ -177,6 +183,7 @@ commands:
           yaw: YAW
           pitch: PITCH
           format: WxH
+          quality: QUALITY
       status:
         name: "status"
         aliases: []
@@ -309,6 +316,8 @@ panel:
   frame-name: "Рамка вокруг фото"
   frame-desc: "Граница, которая рисуется вокруг следующих фото."
   timer-desc: "Секунды между кликом и снимком."
+  quality-name: "Качество фото"
+  quality-desc: "Более качественные фото точнее передают края и мелкие детали; они проявляются дольше."
 feature-off: "<red>Эта функция выключена на этом сервере."
 switches:
   camera: "Весь плагин: камера, её меню и команды"
@@ -316,6 +325,7 @@ switches:
   film: "Каждое фото тратит плёнку"
   saved-photos: "Фото сохраняются и снова видны после перезапуска"
   big-photos: "Большие фото на нескольких картах"
+  photo-quality: "Более высокое качество фото (гладкие края, больше деталей)"
   camera-menu: "Меню камеры"
   menu-key: "Клавиша F открывает меню камеры"
   styles: "Стили плёнки, например чёрно-белый или сепия"
@@ -357,6 +367,7 @@ switch-names:
   film: "Расход плёнки"
   saved-photos: "Сохранённые фото"
   big-photos: "Большие фото"
+  photo-quality: "Качество фото"
   camera-menu: "Меню камеры"
   menu-key: "Меню камеры на клавише F"
   styles: "Стили плёнки"
@@ -389,6 +400,8 @@ status:
   textures-loaded: "<green>Текстуры блоков: загружено {count} из {path}."
   textures-failed: "<red>Текстуры блоков: не удалось использовать {path} ({problem}). Активными остаются {count} текстур."
   skins-off: "<gray>Скины игроков: выключены (rendering.player-skins: false)."
+  quality: "<gray>Качество фото: по умолчанию {quality}, варианты {levels}; до {budget} мс серверного времени за тик, проявляется фото: {jobs}."
+  render: "<gray>Последнее фото: {format} {quality}, лучей: {rays}, {ms} мс серверного времени за {ticks} тиков ({per-tick} мс за тик), готово через {seconds} с. Сохранение карт: {save} мс."
   skins-on: "<green>Скины игроков: включены, в кэше {count}, ошибок нет."
   skins-failure: "<yellow>Скины игроков: включены, в кэше {count}, ждут новой попытки: {waiting}. Последняя ошибка {ago} назад: {problem}"
   textures-hint: "<yellow>Подсказка для админа: это фото использует простые цвета карты, потому что текстур блоков нет. Положите textures.zip в {path} и выполните /snapshot reload. /snapshot status показывает состояние. Или пусть плагин загрузит их у Mojang: rendering.vanilla-textures.download: true и rendering.vanilla-textures.accept-download: true."
@@ -407,3 +420,6 @@ rankings:
   likes:
     label: "Лайки в галерее"
     description: "Лайки на фотографиях, которые игрок выставил в галерее"
+area-flag:
+  take-photos: "Фотосъёмка"
+  take-photos-desc: "Если съёмка запрещена, игроки в этой области не смогут делать фотографии."

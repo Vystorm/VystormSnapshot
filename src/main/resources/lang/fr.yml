@@ -14,6 +14,12 @@ camera-lore-right: <gray>Faites un clic droit pour prendre une photo (utiliser 1
 photo-name: <gold>Photo
 photo-lore: <gray>📷 {player} · {world} · {date}
 developing: <gray>Développement ...
+developing-lowered: "<gray>📷 Développement ... cette grande photo est prise en qualité réduite ({quality})."
+camera-lore-quality: "<gray>Qualité : <white>{quality}"
+quality-normal: "<yellow>Qualité normale"
+quality-fine: "<yellow>Qualité fine"
+quality-finer: "<yellow>Qualité plus fine"
+quality-finest: "<yellow>Qualité la plus fine"
 done: <green>Votre photo est prête.
 cooldown: <red>La caméra est toujours enrouleuse ({seconds} s).
 busy: <red>Trop de photos se développent en ce moment, essayez à nouveau en un instant.
@@ -22,7 +28,7 @@ denied: <red>Vous n'avez pas la permission pour ça.
 reloaded: <green>Vystorm Snapshot rechargé.
 unknown-player: <red>Joueur introuvable.
 given: <green>Caméra donnée à {player}.
-usage-capture: <gray>/snapshot capture WORLD X Y Z YAW PITCH
+usage-capture: "<gray>/snapshot capture WORLD X Y Z YAW PITCH [LxH] [QUALITÉ]"
 unknown-world: '<red>Monde inconnu: {world} <gray>Appuyez sur Tab pour voir les valeurs possibles.'
 captured: '<green>Photo prête : cartes ID {ids}. Fichiers: photos/ID.- Oui. Première impression: /give @_carte remplie[map_id={id}]'
 photo-name-part: <gold>Photo <gray>({part})
@@ -177,6 +183,7 @@ commands:
           yaw: YAW
           pitch: PITCH
           format: WxH
+          quality: QUALITY
       status:
         name: "status"
         aliases: []
@@ -309,6 +316,8 @@ panel:
   frame-name: "Cadre autour de la photo"
   frame-desc: "La bordure dessinée autour des prochaines photos."
   timer-desc: "Secondes entre le clic et la photo."
+  quality-name: "Qualité photo"
+  quality-desc: "Les photos plus fines regardent de plus près les bords et les petits détails ; elles mettent plus de temps à se développer."
 feature-off: "<red>Cette fonctionnalité est désactivée sur ce serveur."
 switches:
   camera: "Tout le plugin : l'appareil photo, ses menus et commandes"
@@ -316,6 +325,7 @@ switches:
   film: "Chaque photo utilise de la pellicule"
   saved-photos: "Les photos sont enregistrées et réaffichées après un redémarrage"
   big-photos: "Grandes photos sur plusieurs cartes"
+  photo-quality: "Qualités photo plus fines (bords plus lisses, plus de détails)"
   camera-menu: "Le menu de l'appareil"
   menu-key: "La touche F ouvre le menu de l'appareil"
   styles: "Styles de pellicule comme noir et blanc ou sépia"
@@ -357,6 +367,7 @@ switch-names:
   film: "Coût de la pellicule"
   saved-photos: "Photos enregistrées"
   big-photos: "Grandes photos"
+  photo-quality: "Qualité photo"
   camera-menu: "Menu de l'appareil"
   menu-key: "Menu de l'appareil sur la touche F"
   styles: "Styles de pellicule"
@@ -389,6 +400,8 @@ status:
   textures-loaded: "<green>Textures de blocs : {count} chargées depuis {path}."
   textures-failed: "<red>Textures de blocs : {path} n'a pas pu être utilisé ({problem}). {count} textures restent actives."
   skins-off: "<gray>Skins des joueurs : désactivés (rendering.player-skins: false)."
+  quality: "<gray>Qualité photo : par défaut {quality}, choix {levels} ; jusqu'à {budget} ms de temps serveur par tick, {jobs} photo(s) en développement."
+  render: "<gray>Dernière photo : {format} {quality}, {rays} rayons, {ms} ms de temps serveur sur {ticks} ticks ({per-tick} ms par tick), prête après {seconds} s. Enregistrement des cartes : {save} ms."
   skins-on: "<green>Skins des joueurs : activés, {count} en cache, aucun échec."
   skins-failure: "<yellow>Skins des joueurs : activés, {count} en cache, {waiting} en attente d'un nouvel essai. Dernier échec il y a {ago} : {problem}"
   textures-hint: "<yellow>Note pour les admins : cette photo utilise des couleurs de carte unies car les textures de blocs sont absentes. Placez un textures.zip dans {path} puis lancez /snapshot reload. /snapshot status affiche l'état. Ou laissez le plugin les télécharger chez Mojang : rendering.vanilla-textures.download: true et rendering.vanilla-textures.accept-download: true."
@@ -407,3 +420,6 @@ rankings:
   likes:
     label: "J'aime de la galerie"
     description: "J'aime sur les photos que le joueur expose dans la galerie"
+area-flag:
+  take-photos: "Photographie"
+  take-photos-desc: "Si cette option est refusée, les joueurs présents dans cette zone ne peuvent pas prendre de photos."

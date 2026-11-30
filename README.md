@@ -67,7 +67,17 @@ With `rendering.player-skins: true` (default), official profile skins are fetche
 
 `/snapshot status` (permission `vystormsnapshot.admin`) shows what photos use right now: how many block textures are loaded or where `textures.zip` has to go, and whether player skins are on, how many are cached and the last failure with its reason.
 
-One Minecraft map is always 128×128 pixels. For more detail, choose `2x2` (256×256) or `3x2` (384×256) in the camera menu; administrators can also enable `4x3` or `4x4` in `formats`. Textures improve the content of new photos; they do not change old prints or turn a single map into a high-resolution display. A photo uses one paper per map. With the default left-click shutter, sneak + left-click still takes a selfie; sneak + right-click is reserved for settings.
+One Minecraft map is always 128×128 pixels in the map colours. For more pixels, choose a bigger format in the camera menu: `2x2` (256×256), `3x2`, `3x3`, `4x3`, `4x4` (512×512) for everyone by default, and `6x4`, `6x6`, `8x6` and `8x8` (1024×1024 on 64 maps) for players with `vystormsnapshot.format.large` (ops by default; `big-photos.max-maps` sets where "large" starts). Textures improve the content of new photos; they do not change old prints or turn a single map into a high-resolution display. A photo uses one paper per map. With the default left-click shutter, sneak + left-click still takes a selfie; sneak + right-click is reserved for settings.
+
+## Photo quality
+
+The camera menu has a **quality** choice. A map cannot get more than 128×128 pixels, so a finer photo looks at each pixel more closely instead:
+
+- **Normal**: one ray through the middle of each map pixel, matched to the nearest map colour. Exactly the photos of 1.22.0 and before, and the fastest.
+- **Fine** (default): two rays per map pixel; where they hit different things (an edge against the sky, a leaf, a fence) up to 2×2 rays, averaged in linear light. Block textures far away are averaged instead of picking one random texel, so they stop glittering. The colours are then matched to the map palette with a gentle dithering: soft gradients (haze, dusk, shadows) become a fine grain instead of hard bands.
+- **Finer** and **Finest**: the same with up to 3×3 and 4×4 rays per pixel. The difference to Fine is small; they mostly cost time.
+
+Photos are developed a little every tick: `rows-per-tick` and `render-milliseconds-per-tick` (default 5 ms of the 50 ms of a tick, for all photos together) limit the work per tick, so a finer or bigger photo takes longer instead of slowing the server. `photo-quality.max-samples-per-photo` caps one photo: a big photo that would need more is taken one quality lower and the player is told. `photo-quality.dithering: false` switches the dithering off. `/snapshot status` shows the quality settings and, for the last five photos, the rays, the server time and the ticks they took. Photos that already exist are not touched.
 
 ## Photo captions
 
@@ -96,7 +106,7 @@ Show your best photos to the whole server:
 | `/snapshot format WxH` | photo format of the camera in hand |
 | `/snapshot postcard PLAYER [greeting]` | send a copy of the held photo with a short greeting, also to offline players |
 | `/snapshot postcards` | take postcards that did not fit into your inventory |
-| `/snapshot give [player]`, `capture WORLD X Y Z YAW PITCH [WxH]`, `status`, `reload` | admin tools |
+| `/snapshot give [player]`, `capture WORLD X Y Z YAW PITCH [WxH] [quality]`, `status`, `reload` | admin tools |
 
 ## Permissions
 
@@ -107,6 +117,10 @@ Show your best photos to the whole server:
 | `vystormsnapshot.gallery.moderate` | take any photo down from the gallery (op) |
 | `vystormsnapshot.postcard` | send and collect postcards |
 | `vystormsnapshot.admin` | `/snapshot give`, `capture`, `status`, `reload` (op) |
+
+## Area flags
+
+With Vystorm Core 0.74.0 or newer and Vystorm Protect, open **Plugins** in Protect's area menu to set `take-photos`. Denying it blocks the camera shutter (including the self-timer) and player-issued `/snapshot capture` where the player stands. Console captures have no player location.
 
 ## Switches
 

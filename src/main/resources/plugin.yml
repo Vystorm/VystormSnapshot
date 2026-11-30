@@ -22,3 +22,6 @@ permissions:
   vystormsnapshot.gallery.moderate:
     description: Take any photo down from the gallery.
     default: op
+  vystormsnapshot.format.large:
+    description: Use photo formats with more maps than big-photos.max-maps (default 16).
+    default: op

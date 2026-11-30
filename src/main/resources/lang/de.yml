@@ -13,6 +13,12 @@ camera-lore-right: "<gray>Rechtsklick macht ein Foto (kostet 1 Papier)"
 photo-name: "<gold>Foto"
 photo-lore: "<gray>📷 {player} · {world} · {date}"
 developing: "<gray>📷 Wird entwickelt …"
+developing-lowered: "<gray>📷 Wird entwickelt … dieses große Foto wird in geringerer Qualität aufgenommen ({quality})."
+camera-lore-quality: "<gray>Qualität: <white>{quality}"
+quality-normal: "<yellow>Normale Qualität"
+quality-fine: "<yellow>Feine Qualität"
+quality-finer: "<yellow>Feinere Qualität"
+quality-finest: "<yellow>Feinste Qualität"
 done: "<green>📷 Dein Foto ist fertig."
 cooldown: "<red>Die Kamera spult noch ({seconds} s)."
 busy: "<red>Gerade werden zu viele Fotos entwickelt, gleich nochmal versuchen."
@@ -21,7 +27,7 @@ denied: "<red>Dafür fehlt dir die Berechtigung."
 reloaded: "<green>Vystorm Snapshot neu geladen."
 unknown-player: "<red>Spieler nicht gefunden."
 given: "<green>Kamera an {player} gegeben."
-usage-capture: "<gray>/snapshot capture WELT X Y Z YAW PITCH"
+usage-capture: "<gray>/snapshot capture WELT X Y Z YAW PITCH [BxH] [QUALITÄT]"
 unknown-world: "<red>Unbekannte Welt: {world} <gray>Mit Tab siehst du gültige Werte."
 captured: "<green>Foto fertig: Karten-IDs {ids}. Dateien: photos/ID.png. Erster Abzug: /give @p filled_map[map_id={id}]"
 photo-name-part: "<gold>Foto <gray>({part})"
@@ -179,6 +185,7 @@ commands:
           yaw: YAW
           pitch: PITCH
           format: BxH
+          quality: QUALITÄT
       status:
         name: "status"
         aliases: []
@@ -312,6 +319,8 @@ panel:
   frame-name: "Rahmen um das Foto"
   frame-desc: "Der Rand, der um die nächsten Fotos gezeichnet wird."
   timer-desc: "Sekunden zwischen dem Klick und dem Foto."
+  quality-name: "Fotoqualität"
+  quality-desc: "Feinere Fotos sehen bei Kanten und kleinen Dingen genauer hin; sie brauchen länger zum Entwickeln."
 feature-off: "<red>Diese Funktion ist auf diesem Server ausgeschaltet."
 switches:
   camera: "Das ganze Plugin: die Kamera, ihre Menüs und Befehle"
@@ -319,6 +328,7 @@ switches:
   film: "Jedes Foto verbraucht Film"
   saved-photos: "Fotos werden gespeichert und nach einem Neustart wieder gezeigt"
   big-photos: "Große Fotos über mehrere Karten"
+  photo-quality: "Feinere Fotoqualität (glattere Kanten, mehr Details)"
   camera-menu: "Das Kameramenü"
   menu-key: "Die F-Taste öffnet das Kameramenü"
   styles: "Filmstile wie Schwarzweiß oder Sepia"
@@ -360,6 +370,7 @@ switch-names:
   film: "Filmkosten"
   saved-photos: "Gespeicherte Fotos"
   big-photos: "Große Fotos"
+  photo-quality: "Fotoqualität"
   camera-menu: "Kameramenü"
   menu-key: "Kameramenü auf der Taste F"
   styles: "Filmstile"
@@ -392,6 +403,8 @@ status:
   textures-loaded: "<green>Blocktexturen: {count} aus {path} geladen."
   textures-failed: "<red>Blocktexturen: {path} konnte nicht verwendet werden ({problem}). {count} Texturen bleiben aktiv."
   skins-off: "<gray>Spielerskins: aus (rendering.player-skins: false)."
+  quality: "<gray>Fotoqualität: Standard {quality}, Auswahl {levels}; bis {budget} ms Serverzeit pro Tick, {jobs} Foto(s) in Entwicklung."
+  render: "<gray>Letztes Foto: {format} {quality}, {rays} Strahlen, {ms} ms Serverzeit über {ticks} Ticks ({per-tick} ms pro Tick), fertig nach {seconds} s. Karten speichern: {save} ms."
   skins-on: "<green>Spielerskins: an, {count} geladen, keine Fehler."
   skins-failure: "<yellow>Spielerskins: an, {count} geladen, {waiting} warten auf einen neuen Versuch. Letzter Fehler vor {ago}: {problem}"
   textures-hint: "<yellow>Hinweis für Admins: Dieses Foto verwendet flache Kartenfarben, weil die Blocktexturen fehlen. Lege eine textures.zip unter {path} ab und führe /snapshot reload aus. /snapshot status zeigt den Stand. Oder lass das Plugin sie von Mojang laden: rendering.vanilla-textures.download: true und rendering.vanilla-textures.accept-download: true."
@@ -410,3 +423,6 @@ rankings:
   likes:
     label: "Galerie-Likes"
     description: "Likes auf die Fotos, die der Spieler in der Galerie zeigt"
+area-flag:
+  take-photos: "Fotografie"
+  take-photos-desc: "Bei verweigerter Freigabe können Spieler in diesem Gebiet keine Fotos aufnehmen."

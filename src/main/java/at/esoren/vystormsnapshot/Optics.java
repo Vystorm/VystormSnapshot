@@ -28,16 +28,40 @@ public final class Optics {
 
     /** Ray for an image of {@code width}×{@code height} pixels; the field of view is horizontal, height follows the aspect. */
     public static double[] ray(double yaw, double pitch, double fovDegrees, int px, int py, int width, int height) {
-        double[] f = forward(yaw, pitch);
-        double y = Math.toRadians(yaw);
-        double[] right = {-Math.cos(y), 0, -Math.sin(y)};
-        double[] up = {right[1] * f[2] - right[2] * f[1], right[2] * f[0] - right[0] * f[2], right[0] * f[1] - right[1] * f[0]};
-        double tan = Math.tan(Math.toRadians(fovDegrees) / 2);
-        double u = ((px + 0.5) / width * 2 - 1) * tan;
-        double v = (1 - (py + 0.5) / height * 2) * tan * height / width;
-        double[] d = {f[0] + right[0] * u + up[0] * v, f[1] + right[1] * u + up[1] * v, f[2] + right[2] * u + up[2] * v};
-        double length = Math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
-        return new double[]{d[0] / length, d[1] / length, d[2] / length};
+        return new Camera(yaw, pitch, fovDegrees, width, height).ray(px + 0.5, py + 0.5);
+    }
+
+    /**
+     * The camera of one photo, its axes computed once. {@link #ray(double, double)} takes a point in pixel units (the
+     * middle of pixel 3 is 3.5) and gives exactly the same ray as {@link Optics#ray(double, double, double, int, int,
+     * int, int)} for pixel middles.
+     */
+    public static final class Camera {
+        private final double[] f, right, up;
+        private final double tan;
+        final int width, height;
+
+        public Camera(double yaw, double pitch, double fovDegrees, int width, int height) {
+            f = forward(yaw, pitch);
+            double y = Math.toRadians(yaw);
+            right = new double[]{-Math.cos(y), 0, -Math.sin(y)};
+            up = new double[]{right[1] * f[2] - right[2] * f[1], right[2] * f[0] - right[0] * f[2], right[0] * f[1] - right[1] * f[0]};
+            tan = Math.tan(Math.toRadians(fovDegrees) / 2);
+            this.width = width;
+            this.height = height;
+        }
+
+        /** Unit ray through the point ({@code px}, {@code py}) of the picture, in pixels from the top-left corner. */
+        public double[] ray(double px, double py) {
+            double u = (px / width * 2 - 1) * tan;
+            double v = (1 - py / height * 2) * tan * height / width;
+            double[] d = {f[0] + right[0] * u + up[0] * v, f[1] + right[1] * u + up[1] * v, f[2] + right[2] * u + up[2] * v};
+            double length = Math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+            return new double[]{d[0] / length, d[1] / length, d[2] / length};
+        }
+
+        /** Width in blocks of one pixel seen at {@code distance} blocks straight ahead. */
+        public double pixelWidth(double distance) { return distance * 2 * tan / width; }
     }
 
     /** Fraction of daylight for a world time (0 = sunrise, 6000 = noon, 18000 = midnight): 1 by day, 0.15 at night. */

@@ -42,6 +42,15 @@ class LangTest {
     }
 
     @Test
+    void everyLanguageHasExactlyTheRegisteredPhotographyKeys() {
+        for (String code : java.util.List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn")) {
+            var section = load("lang/" + code + ".yml").getConfigurationSection("area-flag");
+            assertEquals(java.util.Set.of(SnapshotFlags.TAKE_PHOTOS, SnapshotFlags.TAKE_PHOTOS + "-desc"),
+                    section.getKeys(false), code);
+        }
+    }
+
+    @Test
     void everyStyleAndFrameHasAName() {
         YamlConfiguration en = load("lang/en.yml");
         for (Style style : Style.values()) assertTrue(en.contains("style-" + style.id), style.id);

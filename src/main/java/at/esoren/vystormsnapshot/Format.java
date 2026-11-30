@@ -7,14 +7,14 @@ import org.bukkit.Location;
 final class Format {
     private Format() {}
 
-    /** "2x1" → {2, 1}; null for anything else or sizes outside 1..4. */
+    /** "2x1" → {2, 1}; null for anything else or sizes outside 1..8. */
     static int[] parse(String text) {
         if (text == null) return null;
         String[] parts = text.trim().toLowerCase(Locale.ROOT).split("x");
         if (parts.length != 2) return null;
         try {
             int w = Integer.parseInt(parts[0]), h = Integer.parseInt(parts[1]);
-            return w >= 1 && w <= 4 && h >= 1 && h <= 4 ? new int[]{w, h} : null;
+            return w >= 1 && w <= 8 && h >= 1 && h <= 8 ? new int[]{w, h} : null;
         } catch (NumberFormatException wrong) {
             return null;
         }

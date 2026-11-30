@@ -11,6 +11,7 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Vehicle;
@@ -20,8 +21,10 @@ import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
 /**
- * One photo being taken: casts one ray per map pixel from the camera position, a few rows per tick so even large
- * servers never stall. Entities are captured once at the shutter moment (their boxes), blocks are read row by row.
+ * One photo being taken: casts rays from the camera position, a few pixels per tick so even large servers never stall.
+ * Entities are captured once at the shutter moment (their boxes), blocks are read pixel by pixel. With
+ * {@link Quality#NORMAL} every map pixel gets one ray through its middle (1.22.0); finer qualities look closer where a
+ * pixel is not one plain surface and dither the result (see {@link Quality}).
  */
 final class PhotoJob {
     private record Target(BoundingBox box, int color, PlayerFigure figure) {}
@@ -37,9 +40,14 @@ final class PhotoJob {
             Map.entry("ARMOR_STAND", 0x9A7A50), Map.entry("BOAT", 0x9A7A50), Map.entry("MINECART", 0x7A7A7A), Map.entry("GHAST", 0xF0F0F0),
             Map.entry("BLAZE", 0xE8A020), Map.entry("WITCH", 0x4A2A5A), Map.entry("PILLAGER", 0x5A5A5A), Map.entry("PANDA", 0xEEEEEE));
 
+    /** Largest colour difference (per channel, 0..255) the two first samples of a pixel may show and still count as one surface. */
+    static final int AGREE = 20;
+    /** Surface key of the sky/fog (no hit). */
+    static final long SKY = Long.MIN_VALUE;
+
     private final World world;
     private final Vector origin;
-    private final double yaw, pitch, fov, maxDistance;
+    private final double maxDistance;
     private final double daylight;
     private final boolean nether, end;
     private final List<Target> targets = new ArrayList<>();
@@ -50,7 +58,17 @@ final class PhotoJob {
     private final Style style;
     private final Style.Frame frame;
     private final BlockTextures textures;
-    private int row;
+    private final Quality quality;
+    private final Optics.Camera camera;
+    /** Rendering progress: next pixel to develop. */
+    private int row, column;
+    private Dither dither;
+    /** Surface the last {@link #trace} hit; colour difference of a hit surface counts in {@link #AGREE}. */
+    private long lastKey;
+    // statistics for /snapshot status
+    private long rays, nanos, deliverNanos;
+    private int steps;
+    private final long started = System.nanoTime();
 
     PhotoJob(Location eye, Entity photographer, double fov, double maxDistance, Consumer<byte[]> done) {
         this(eye, photographer, fov, maxDistance, 1, 1, 0, done);
@@ -74,18 +92,22 @@ final class PhotoJob {
 
     PhotoJob(Location eye, Entity photographer, Player viewer, double fov, double maxDistance, int tilesX, int tilesY, double flashRange,
              Style style, Style.Frame frame, BlockTextures textures, SkinCache skins, Consumer<byte[]> done) {
+        this(eye, photographer, viewer, fov, maxDistance, tilesX, tilesY, flashRange, style, frame, textures, skins, Quality.NORMAL, done);
+    }
+
+    PhotoJob(Location eye, Entity photographer, Player viewer, double fov, double maxDistance, int tilesX, int tilesY, double flashRange,
+             Style style, Style.Frame frame, BlockTextures textures, SkinCache skins, Quality quality, Consumer<byte[]> done) {
         this.textures=textures;
         this.style = style;
         this.frame = frame;
+        this.quality = quality == null ? Quality.NORMAL : quality;
         this.width = tilesX * Optics.SIZE;
         this.height = tilesY * Optics.SIZE;
         this.flashRange = flashRange;
         this.pixels = new byte[width * height];
         this.world = eye.getWorld();
         this.origin = eye.toVector();
-        this.yaw = eye.getYaw();
-        this.pitch = eye.getPitch();
-        this.fov = fov;
+        this.camera = new Optics.Camera(eye.getYaw(), eye.getPitch(), fov, width, height);
         this.maxDistance = maxDistance;
         this.daylight = Optics.daylight(world.getTime());
         this.nether = world.getEnvironment() == World.Environment.NETHER;
@@ -104,6 +126,9 @@ final class PhotoJob {
             targets.add(new Target(entity.getBoundingBox(), entityColor(entity.getType().name()),figure));
             if (targets.size() >= 64) break;
         }
+        if (this.quality != Quality.NORMAL) {
+            dither = new Dither(width);
+        }
     }
 
     static int entityColor(String type) {
@@ -118,6 +143,22 @@ final class PhotoJob {
         }
         return color;
     }
+
+    /** photo-quality.dithering off: finer photos are matched to the nearest map colour, without dithering. */
+    PhotoJob withoutDithering() {
+        dither = null;
+        return this;
+    }
+
+    Quality quality() { return quality; }
+    int width() { return width; }
+    int height() { return height; }
+    long rays() { return rays; }
+    long nanos() { return nanos; }
+    /** Server time of handing the finished photo over (maps, files, album), in the tick it finished. */
+    long deliverNanos() { return deliverNanos; }
+    int steps() { return steps; }
+    long started() { return started; }
 
     private int background(double dy) {
         if (nether) return 0x3A0E0E;
@@ -137,25 +178,112 @@ final class PhotoJob {
 
     /** Renders up to {@code rows} rows; returns true when the photo is complete (and has been handed over). */
     boolean step(int rows, Palette palette) {
-        int end = Math.min(height, row + rows);
-        for (; row < end; row++) {
-            for (int x = 0; x < width; x++) {
-                // frame pixels need no ray at all
-                int rgb = frame.covers(x, row, width, height) ? frame.color : style.apply(pixel(x, row), x, row, width, height);
-                pixels[row * width + x] = palette.match(rgb);
+        return step(Long.MAX_VALUE, (long) rows * width, palette);
+    }
+
+    /**
+     * Develops pixels in reading order until {@code maxPixels} are done or {@link System#nanoTime()} passes
+     * {@code deadline}; at least one pixel per call. Returns true when the photo is complete (and has been handed over).
+     */
+    boolean step(long deadline, long maxPixels, Palette palette) {
+        long begin = System.nanoTime();
+        steps++;
+        long count = 0;
+        try {
+            while (row < height && count < maxPixels) {
+                develop(column, row, palette);
+                count++;
+                if (++column == width) {
+                    column = 0;
+                    row++;
+                    if (dither != null) dither.nextRow();
+                }
+                if ((count & 7) == 0 && System.nanoTime() >= deadline) break;
             }
+        } finally {
+            nanos += System.nanoTime() - begin;
         }
         if (row < height) return false;
-        done.accept(pixels);
+        long handing = System.nanoTime();
+        try {
+            done.accept(pixels);
+        } finally {
+            deliverNanos = System.nanoTime() - handing;
+        }
         return true;
     }
 
-    private int pixel(int x, int y) {
-        double[] d = Optics.ray(yaw, pitch, fov, x, y, width, height);
+    /** Pixels developed so far. */
+    long developed() { return (long) row * width + column; }
+
+    private void develop(int x, int y, Palette palette) {
+        int at = y * width + x;
+        // frame pixels need no ray at all
+        if (frame.covers(x, y, width, height)) {
+            if (dither != null) dither.skip(x);
+            pixels[at] = palette.match(frame.color);
+            return;
+        }
+        if (quality == Quality.NORMAL) {
+            pixels[at] = palette.match(style.apply(trace(x + 0.5, y + 0.5, 0), x, y, width, height));
+            return;
+        }
+        int rgb = style.apply(fine(x, y), x, y, width, height);
+        pixels[at] = dither != null ? dither.pixel(x, rgb, palette) : palette.match(rgb);
+    }
+
+
+    /**
+     * Finer qualities: two samples on the diagonal of the pixel first (both part of the n×n grid); where they hit
+     * different surfaces or differ in colour, the rest of the n×n grid inside the pixel. Every sample stays inside its
+     * pixel, so nothing is smeared into the neighbours.
+     */
+    private int fine(int x, int y) {
+        int n = quality.samples;
+        double first = 0.5 / n, last = (n - 0.5) / n;
+        int a = trace(x + first, y + first, 1.0);
+        long aKey = lastKey;
+        int b = trace(x + last, y + last, 1.0);
+        int[] colours = new int[n * n];
+        colours[0] = a;
+        colours[1] = b;
+        if (lastKey == aKey && spread(colours, 2) <= AGREE) return Light.average(colours, 2);
+        int k = 2;
+        for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) {
+            if (i == j && (i == 0 || i == n - 1)) continue;
+            colours[k++] = trace(x + (i + 0.5) / n, y + (j + 0.5) / n, 1.0 / n);
+        }
+        return Light.average(colours, k);
+    }
+
+    /** Largest per-channel difference between the colours. */
+    static int spread(int[] colours, int count) {
+        int max = 0;
+        for (int shift = 0; shift <= 16; shift += 8) {
+            int lo = 255, hi = 0;
+            for (int i = 0; i < count; i++) {
+                int v = colours[i] >> shift & 255;
+                lo = Math.min(lo, v);
+                hi = Math.max(hi, v);
+            }
+            max = Math.max(max, hi - lo);
+        }
+        return max;
+    }
+
+    /**
+     * Colour seen along the ray through picture point ({@code px}, {@code py}). {@code spacing} is the distance to the
+     * next sample in pixels; 0 reads block textures texel by texel (1.22.0), otherwise they are filtered to the area
+     * the sample covers. Sets {@link #lastKey}.
+     */
+    private int trace(double px, double py, double spacing) {
+        rays++;
+        double[] d = camera.ray(px, py);
         Vector direction = new Vector(d[0], d[1], d[2]);
         int fog = background(d[1]);
         double best = maxDistance;
         int color = -1;
+        long key = SKY;
         // Blocks without a map colour (glass, barriers, light blocks) are looked through: continue behind them.
         Vector start = origin.clone();
         double travelled = 0;
@@ -163,12 +291,14 @@ final class PhotoJob {
             RayTraceResult hit = world.rayTraceBlocks(start.toLocation(world), direction, maxDistance - travelled, FluidCollisionMode.SOURCE_ONLY, false);
             if (hit == null || hit.getHitBlock() == null) break;
             Block block = hit.getHitBlock();
-            double distance = hit.getHitPosition().distance(origin);
-            Color base = block.getBlockData().getMapColor();
+            Vector position = hit.getHitPosition();
+            double distance = position.distance(origin);
+            BlockData data = block.getBlockData();
+            Color base = data.getMapColor();
             int rgb = base == null ? 0 : base.asRGB();
             if (rgb == 0) {
                 travelled = distance + 0.05;
-                start = hit.getHitPosition().add(direction.clone().multiply(0.05));
+                start = position.clone().add(direction.clone().multiply(0.05));
                 // step out of the transparent block so the next trace does not hit it again
                 while (start.getBlockX() == block.getX() && start.getBlockY() == block.getY() && start.getBlockZ() == block.getZ() && travelled < maxDistance) {
                     start.add(direction.clone().multiply(0.1));
@@ -176,20 +306,27 @@ final class PhotoJob {
                 }
                 continue;
             }
-            Block air = hit.getHitBlockFace() == null ? block : block.getRelative(hit.getHitBlockFace());
-            rgb=textures.sample(block.getBlockData(),hit.getHitBlockFace(),hit.getHitPosition().clone().subtract(new Vector(block.getX(),block.getY(),block.getZ())),rgb);
+            BlockFace hitFace = hit.getHitBlockFace();
+            Block air = hitFace == null ? block : block.getRelative(hitFace);
+            // the width the sample covers on a surface facing the camera; a slanted surface (the ground) is filtered
+            // only by that narrow side, so it keeps its texture near the camera
+            double footprint = spacing > 0 ? camera.pixelWidth(distance) * spacing : 0;
+            rgb = textures.sample(data, hitFace, position.getX() - block.getX(), position.getY() - block.getY(), position.getZ() - block.getZ(), rgb, footprint);
             double light = Optics.light(air.getLightFromSky(), air.getLightFromBlocks(), nether || end ? 0.6 : daylight);
             light = Optics.flash(light, distance, flashRange);
-            color = Optics.shade(rgb, face(hit.getHitBlockFace()), light, distance, maxDistance, fog);
+            color = Optics.shade(rgb, face(hitFace), light, distance, maxDistance, fog);
             best = distance;
+            key = ((long) data.getMaterial().hashCode() << 8) | (hitFace == null ? 7 : hitFace.ordinal());
             break;
         }
-        for (Target target : targets) {
+        for (int i = 0; i < targets.size(); i++) {
+            Target target = targets.get(i);
             if(target.figure()!=null) {
                 var hit=target.figure().hit(origin,direction,best);
                 if(hit!=null&&hit.distance()<best) {
                     best=hit.distance();
                     color=Optics.shade(hit.color(),face(hit.face()),Optics.flash(Optics.light(15,0,Math.max(daylight,.5)),best,flashRange),best,maxDistance,fog);
+                    key = -1 - i;
                 }
                 continue;
             }
@@ -199,7 +336,9 @@ final class PhotoJob {
             if (distance >= best) continue;
             best = distance;
             color = Optics.shade(target.color(), face(entity.getHitBlockFace()), Optics.light(15, 0, Math.max(daylight, 0.5)), distance, maxDistance, fog);
+            key = -1 - i;
         }
+        lastKey = key;
         return color < 0 ? fog : color;
     }
 }

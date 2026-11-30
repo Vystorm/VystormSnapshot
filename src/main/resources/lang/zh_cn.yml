@@ -13,6 +13,12 @@ camera-lore-right: "<gray>右键拍照（消耗 1 张纸）"
 photo-name: "<gold>照片"
 photo-lore: "<gray>📷 {player} · {world} · {date}"
 developing: "<gray>📷 冲洗中……"
+developing-lowered: "<gray>📷 冲洗中……这张大照片以较低画质拍摄（{quality}）。"
+camera-lore-quality: "<gray>画质：<white>{quality}"
+quality-normal: "<yellow>普通画质"
+quality-fine: "<yellow>精细画质"
+quality-finer: "<yellow>更精细画质"
+quality-finest: "<yellow>最精细画质"
 done: "<green>📷 你的照片已冲洗好。"
 cooldown: "<red>相机还在过片（{seconds} 秒）。"
 busy: "<red>当前正在冲洗的照片太多，请稍后再试。"
@@ -21,7 +27,7 @@ denied: "<red>你没有权限执行此操作。"
 reloaded: "<green>Vystorm Snapshot 已重新加载。"
 unknown-player: "<red>找不到该玩家。"
 given: "<green>已将相机给予 {player}。"
-usage-capture: "<gray>/snapshot capture WORLD X Y Z YAW PITCH"
+usage-capture: "<gray>/snapshot capture WORLD X Y Z YAW PITCH [WxH] [QUALITY]"
 unknown-world: "<red>未知世界：{world} <gray>按 Tab 键查看可用的值。"
 captured: "<green>照片已完成：地图编号 {ids}。文件：photos/ID.png。第一张：/give @p filled_map[map_id={id}]"
 photo-name-part: "<gold>照片 <gray>({part})"
@@ -179,6 +185,7 @@ commands:
           yaw: YAW
           pitch: PITCH
           format: 宽x高
+          quality: QUALITY
       status:
         name: "状态"
         aliases: []
@@ -312,6 +319,8 @@ panel:
   frame-name: "照片边框"
   frame-desc: "下一张照片周围画的边框。"
   timer-desc: "点击到拍照之间的秒数。"
+  quality-name: "照片画质"
+  quality-desc: "更精细的照片会更仔细地处理边缘和细小物体，冲洗时间更长。"
 feature-off: "<red>此功能在本服务器上已关闭。"
 switches:
   camera: "整个插件：相机、菜单和命令"
@@ -319,6 +328,7 @@ switches:
   film: "每张照片消耗胶片"
   saved-photos: "照片会保存并在重启后重新显示"
   big-photos: "跨多张地图的大照片"
+  photo-quality: "更精细的照片画质（边缘更平滑，细节更多）"
   camera-menu: "相机菜单"
   menu-key: "F 键打开相机菜单"
   styles: "黑白、复古等胶片风格"
@@ -360,6 +370,7 @@ switch-names:
   film: "胶卷消耗"
   saved-photos: "保存照片"
   big-photos: "大幅照片"
+  photo-quality: "照片画质"
   camera-menu: "相机菜单"
   menu-key: "F 键打开相机菜单"
   styles: "胶片风格"
@@ -392,6 +403,8 @@ status:
   textures-loaded: "<green>方块材质：已从 {path} 加载 {count} 个。"
   textures-failed: "<red>方块材质：无法使用 {path}（{problem}）。仍使用 {count} 个材质。"
   skins-off: "<gray>玩家皮肤：已关闭（rendering.player-skins: false）。"
+  quality: "<gray>照片画质：默认{quality}，可选 {levels}；每 tick 最多 {budget} 毫秒服务器时间，{jobs} 张照片冲洗中。"
+  render: "<gray>上一张照片：{format} {quality}，{rays} 条光线，{ms} 毫秒服务器时间，分布在 {ticks} 个 tick（每 tick {per-tick} 毫秒），{seconds} 秒后完成。保存地图：{save} 毫秒。"
   skins-on: "<green>玩家皮肤：已开启，缓存 {count} 个，没有失败。"
   skins-failure: "<yellow>玩家皮肤：已开启，缓存 {count} 个，{waiting} 个等待重试。上次失败在 {ago} 前：{problem}"
   textures-hint: "<yellow>管理员提示：这张照片使用纯地图颜色，因为方块材质缺失。请把 textures.zip 放到 {path}，然后执行 /snapshot reload。/snapshot status 显示当前状态。或者让插件从 Mojang 下载：rendering.vanilla-textures.download: true 和 rendering.vanilla-textures.accept-download: true。"
@@ -410,3 +423,6 @@ rankings:
   likes:
     label: "画廊点赞"
     description: "玩家在画廊展示的照片获得的点赞"
+area-flag:
+  take-photos: "拍照"
+  take-photos-desc: "禁用后，站在此区域内的玩家无法拍照。"

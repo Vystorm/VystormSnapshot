@@ -51,6 +51,7 @@ import org.bukkit.scheduler.BukkitTask;
  */
 public final class SnapshotPlugin extends JavaPlugin implements Listener {
     private Lang lang;
+    private SnapshotFlags flags;
     private SnapshotPanels panelMenus;
     private PhotoStore store;
     private final Palette palette = new Palette();
@@ -75,7 +76,17 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
     private Album album;
     private Postcards postcards;
     private CollectionsMenu collections;
-    private NamespacedKey styleKey, frameKey, timerKey;
+    private NamespacedKey styleKey, frameKey, timerKey, qualityKey;
+    // 1.23.0 photo quality: choices, the level of cameras without one, worst-case samples per photo, main-thread budget
+    private List<Quality> qualities = List.of(Quality.FINE);
+    private Quality defaultQuality = Quality.FINE;
+    private long maxSamples = 1_048_576;
+    private double tickBudgetMs = 5;
+    private boolean dithering = true;
+    /** Formats with more maps than this need vystormsnapshot.format.large. */
+    private int maxMapsWithoutPermission = 16;
+    /** The last finished photos for /snapshot status, newest first: format, quality, rays, milliseconds, ticks, seconds. */
+    private final java.util.Deque<String[]> recentRenders = new java.util.ArrayDeque<>();
     private List<Integer> timers = List.of(0, 3, 10);
     private final java.util.Set<UUID> timerRunning = new java.util.HashSet<>();
     private List<Style> styles = List.of(Style.values());
@@ -139,6 +150,7 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         styleKey = new NamespacedKey(this, "style");
         frameKey = new NamespacedKey(this, "frame");
         timerKey = new NamespacedKey(this, "timer");
+        qualityKey = new NamespacedKey(this, "quality");
         store = new PhotoStore(getDataFolder().toPath().resolve("photos"), core.data().files());
         album = new Album(getDataFolder().toPath().resolve("photos").resolve("album.yml"), getLogger(), core.data().files(), core.compat().platform());
         postcards = new Postcards(getDataFolder().toPath().resolve("postcards.yml"), core.data().files());
@@ -196,6 +208,8 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         if (gallerySaver != null) gallerySaver.cancel();
         if (gallery != null) gallery.flush();
         jobs.clear();
+        // photos still queued for writing are written before the server goes on stopping
+        if (store != null && !store.close(30_000)) getLogger().warning("Some photos could not be written to plugins/VystormSnapshot/photos in 30 s.");
         if (recipeKey != null) Bukkit.removeRecipe(recipeKey);
     }
 
@@ -302,7 +316,10 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         switches = Feature.Switches.read(getConfig());
         loadTextures();
         captionMax = Math.clamp(getConfig().getInt("captions.max-length", 80), 1, 200);
-        if (lang != null) lang.reload();
+        if (lang != null) {
+            lang.reload();
+            flags = SnapshotFlags.register(core, this, lang);
+        }
         Material material = core.compat().server().material(getConfig().getString("camera.material", "SPYGLASS"), Material.SPYGLASS);
         cameraMaterial = material == null || !material.isItem() ? Material.SPYGLASS : material;
         leftClick = !"right-click".equalsIgnoreCase(getConfig().getString("camera.trigger", "left-click"));
@@ -322,6 +339,15 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         List<String> wanted = new ArrayList<>();
         for (String format : getConfig().getStringList("formats")) if (Format.parse(format) != null) wanted.add(format.toLowerCase(Locale.ROOT));
         formats = wanted.isEmpty() || !on(Feature.BIG_PHOTOS) ? List.of("1x1") : List.copyOf(wanted);
+        maxMapsWithoutPermission = Math.clamp(getConfig().getInt("big-photos.max-maps", 16), 1, 64);
+        // photo-quality.enabled off: every photo in normal quality, exactly as before 1.23.0
+        qualities = on(Feature.PHOTO_QUALITY) ? Quality.list(getConfig().isList("photo-quality.levels")
+                ? getConfig().getStringList("photo-quality.levels") : List.of("normal", "fine", "finer", "finest")) : List.of(Quality.NORMAL);
+        Quality configured = Quality.parse(getConfig().getString("photo-quality.default", "fine"));
+        defaultQuality = configured != null && qualities.contains(configured) ? configured : qualities.getFirst();
+        maxSamples = Math.clamp(getConfig().getLong("photo-quality.max-samples-per-photo", 1_048_576L), 16_384L, 67_108_864L);
+        tickBudgetMs = Math.clamp(getConfig().getDouble("render-milliseconds-per-tick", 5), 0.5, 40);
+        dithering = getConfig().getBoolean("photo-quality.dithering", true);
         menuKey = on(Feature.MENU_KEY) && on(Feature.CAMERA_MENU);
         List<Style> wantedStyles = new ArrayList<>();
         for (String name : getConfig().getStringList("styles")) {
@@ -467,11 +493,24 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
                     "count", Integer.toString(blockTextures.size()));
         }
         vanillaStatus(sender, path);
+        renderStatus(sender);
         if (!playerSkins || assets == null) { lang.send(sender, "status.skins-off"); return; }
         SkinCache.Status skins = assets.status();
         if (skins.lastFailure() == null) lang.send(sender, "status.skins-on", "count", Integer.toString(skins.cached()));
         else lang.send(sender, "status.skins-failure", "count", Integer.toString(skins.cached()), "waiting", Integer.toString(skins.waiting()),
                 "problem", skins.lastFailure(), "ago", SkinCache.duration(System.currentTimeMillis() - skins.lastFailureAt()));
+    }
+
+    /** Photo quality settings and the server time the last photos cost (1.23.0). */
+    private void renderStatus(CommandSender sender) {
+        // fields may be unset in a plugin built by hand (tests) before load()
+        Quality shown = defaultQuality == null ? Quality.NORMAL : defaultQuality;
+        List<Quality> levels = qualities == null ? List.of(shown) : qualities;
+        lang.send(sender, "status.quality", "quality", lang.plain(sender, "quality-" + shown.id),
+                "levels", String.join(", ", levels.stream().map(q -> q.id).toList()), "budget", String.format(Locale.ROOT, "%.1f", tickBudgetMs),
+                "jobs", Integer.toString(jobs == null ? 0 : jobs.size()));
+        if (recentRenders != null) for (String[] r : recentRenders) lang.send(sender, "status.render", "format", r[0], "quality", r[1], "rays", r[2], "ms", r[3],
+                "ticks", r[4], "seconds", r[5], "per-tick", r[6], "save", r[7]);
     }
 
     /** Once per session: an admin who takes a photo while the textures are missing is told where the file goes. */
@@ -537,6 +576,7 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         lore.add(lang.component(viewer, leftClick ? "camera-lore-left" : "camera-lore-right"));
         lore.add(lang.component(viewer, "camera-lore-settings", "style", lang.plain(viewer, "style-" + styleOf(camera).id),
                 "format", formatOf(camera), "frame", lang.plain(viewer, "frame-" + frameOf(camera).id)));
+        if (qualities.size() > 1) lore.add(lang.component(viewer, "camera-lore-quality", "quality", lang.plain(viewer, "quality-" + qualityOf(camera).id)));
         int timer = timerOf(camera);
         if (timer > 0) lore.add(lang.component(viewer, "camera-lore-timer", "seconds", Integer.toString(timer)));
         lore.add(lang.component(viewer, "camera-lore-sneak-menu"));
@@ -547,6 +587,16 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
     List<Style> styles() { return styles; }
 
     List<String> formats() { return formats; }
+
+    /** The formats {@code player} may choose: big ones (more than big-photos.max-maps maps) need vystormsnapshot.format.large. */
+    List<String> formats(Player player) {
+        return formats.stream().filter(format -> mayUse(player, format)).toList();
+    }
+
+    boolean mayUse(Player player, String format) {
+        int[] size = Format.parse(format);
+        return size != null && (size[0] * size[1] <= maxMapsWithoutPermission || player == null || player.hasPermission("vystormsnapshot.format.large"));
+    }
 
     List<Style.Frame> frames() { return frames; }
 
@@ -569,6 +619,15 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         String id = camera == null || !camera.hasItemMeta() ? null : camera.getItemMeta().getPersistentDataContainer().get(frameKey, PersistentDataType.STRING);
         Style.Frame frame = Style.Frame.parse(id == null ? "none" : id);
         return frame != null && frames.contains(frame) ? frame : frames.contains(Style.Frame.NONE) ? Style.Frame.NONE : frames.getFirst();
+    }
+
+    List<Quality> qualities() { return qualities; }
+
+    /** Photo quality of a camera; cameras without one (or with a level the admin removed) use photo-quality.default. */
+    Quality qualityOf(ItemStack camera) {
+        String id = camera == null || !camera.hasItemMeta() ? null : camera.getItemMeta().getPersistentDataContainer().get(qualityKey, PersistentDataType.STRING);
+        Quality quality = Quality.parse(id);
+        return quality != null && qualities.contains(quality) ? quality : defaultQuality;
     }
 
     void openCameraMenu(Player player) {
@@ -612,7 +671,8 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         NamespacedKey key = switch (parts[0]) {
             case "style" -> Style.parse(parts[1]) != null && styles.contains(Style.parse(parts[1])) ? styleKey : null;
             case "frame" -> Style.Frame.parse(parts[1]) != null && frames.contains(Style.Frame.parse(parts[1])) ? frameKey : null;
-            case "format" -> formats.contains(parts[1]) ? formatKey : null;
+            case "format" -> formats.contains(parts[1]) && mayUse(player, parts[1]) ? formatKey : null;
+            case "quality" -> Quality.parse(parts[1]) != null && qualities.contains(Quality.parse(parts[1])) ? qualityKey : null;
             default -> null;
         };
         if (key == null) return;
@@ -811,6 +871,7 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
             return;
         }
         if (leftClick ? !left : !right) return;
+        if (!flags.mayTakePhoto(event.getPlayer())) return;
         event.setCancelled(true);
         shoot(event.getPlayer());
     }
@@ -826,7 +887,7 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         if (timerRunning.contains(player.getUniqueId())) { core.compat().platform().sendActionBar(player, lang.component(player, "timer-running")); return; }
         if (jobs.size() >= maxJobs) { core.compat().platform().sendActionBar(player, lang.component(player, "busy")); return; }
         int[] format = Format.parse(formatOf(player.getInventory().getItemInMainHand()));
-        if (format == null || !formats.contains(format[0] + "x" + format[1])) format = new int[]{1, 1};
+        if (format == null || !formats.contains(format[0] + "x" + format[1]) || !mayUse(player, format[0] + "x" + format[1])) format = new int[]{1, 1};
         int cost = format[0] * format[1];
         boolean free = film == null || player.getGameMode() == GameMode.CREATIVE;
         if (!free && !player.getInventory().containsAtLeast(new ItemStack(film), cost)) {
@@ -890,10 +951,13 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         String world = eye.getWorld().getName();
         String where = showLocation ? eye.getBlockX() + " " + eye.getBlockY() + " " + eye.getBlockZ() + " · " + Format.facing(eye.getYaw()) : "";
         int tilesX = format[0], tilesY = format[1];
-        jobs.add(new PhotoJob(cameraAt, turned || timed ? null : player, player, angle, distance, tilesX, tilesY, flashUsed, styleOf(camera), frameOf(camera),
-                blockTextures,playerSkins?assets:null,
-                pixels -> deliver(photographer, name, world, where, pixels, tilesX, tilesY)));
-        core.compat().platform().sendActionBar(player, lang.component(player, "developing"));
+        Quality chosen = qualityOf(camera);
+        Quality quality = Quality.fitting(chosen, (long) tilesX * tilesY * Optics.SIZE * Optics.SIZE, maxSamples);
+        jobs.add(dithered(new PhotoJob(cameraAt, turned || timed ? null : player, player, angle, distance, tilesX, tilesY, flashUsed, styleOf(camera), frameOf(camera),
+                blockTextures,playerSkins?assets:null, quality,
+                pixels -> deliver(photographer, name, world, where, pixels, tilesX, tilesY))));
+        core.compat().platform().sendActionBar(player, quality == chosen ? lang.component(player, "developing")
+                : lang.component(player, "developing-lowered", "quality", lang.plain(player, "quality-" + quality.id)));
         textureHint(player);
     }
 
@@ -907,8 +971,8 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         if (off(player, Feature.BIG_PHOTOS)) return;
         ItemStack camera = player.getInventory().getItemInMainHand();
         if (!isCamera(camera)) { lang.send(player, "hold-camera"); return; }
-        if (args.length < 2 || !formats.contains(args[1].toLowerCase(Locale.ROOT))) {
-            lang.send(player, "usage-format", "formats", String.join(", ", formats));
+        if (args.length < 2 || !formats(player).contains(args[1].toLowerCase(Locale.ROOT))) {
+            lang.send(player, "usage-format", "formats", String.join(", ", formats(player)));
             return;
         }
         String chosen = args[1].toLowerCase(Locale.ROOT);
@@ -1127,13 +1191,38 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
 
     private void work() {
         if (jobs.isEmpty()) return;
+        // two limits per tick for all photos together: rows-per-tick picture rows (as before 1.23.0, shared between the
+        // photos) and render-milliseconds-per-tick of server time, split evenly between the photos in progress
         int budget = rowsPerTick;
+        long deadline = System.nanoTime() + (long) (tickBudgetMs * 1_000_000);
+        int left = jobs.size();
         Iterator<PhotoJob> iterator = jobs.iterator();
         while (iterator.hasNext() && budget > 0) {
-            int rows = Math.max(1, budget / Math.max(1, jobs.size()));
-            if (iterator.next().step(rows, palette)) iterator.remove();
+            PhotoJob job = iterator.next();
+            long now = System.nanoTime();
+            if (now >= deadline) break;
+            int rows = Math.max(1, budget / left);
+            boolean finished = job.step(now + (deadline - now) / left, (long) rows * job.width(), palette);
             budget -= rows;
+            left = Math.max(1, left - 1);
+            if (finished) {
+                iterator.remove();
+                remember(job);
+            }
         }
+    }
+
+    private PhotoJob dithered(PhotoJob job) { return dithering ? job : job.withoutDithering(); }
+
+    /** Keeps the numbers of a finished photo for /snapshot status (the last five). */
+    private void remember(PhotoJob job) {
+        long seconds10 = (System.nanoTime() - job.started()) / 100_000_000L;
+        recentRenders.addFirst(new String[]{(job.width() / Optics.SIZE) + "x" + (job.height() / Optics.SIZE), job.quality().id,
+                String.format(Locale.ROOT, "%,d", job.rays()), String.format(Locale.ROOT, "%.1f", job.nanos() / 1e6),
+                Integer.toString(job.steps()), (seconds10 / 10) + "." + (seconds10 % 10),
+                String.format(Locale.ROOT, "%.2f", job.nanos() / 1e6 / Math.max(1, job.steps())),
+                String.format(Locale.ROOT, "%.1f", job.deliverNanos() / 1e6)});
+        while (recentRenders.size() > 5) recentRenders.removeLast();
     }
 
     private void deliver(UUID photographer, String name, String worldName, String where, byte[] pixels, int tilesX, int tilesY) {
@@ -1141,14 +1230,16 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         var world = player != null ? player.getWorld() : Bukkit.getWorld(worldName);
         if (world == null) world = Bukkit.getWorlds().getFirst();
         List<ItemStack> photos = new ArrayList<>();
+        List<Album.Entry> entries = new ArrayList<>();
         String date = LocalDate.now().toString();
         for (int ty = 0; ty < tilesY; ty++) for (int tx = 0; tx < tilesX; tx++) {
             MapView view = develop(world, Format.tile(pixels, tilesX * Optics.SIZE, tx, ty));
             String part = tilesX * tilesY == 1 ? "" : (ty * tilesX + tx + 1) + "/" + (tilesX * tilesY);
             Album.Entry entry = new Album.Entry(view.getId(), photographer, name, worldName, where, date, part);
-            album.add(entry);
+            entries.add(entry);
             photos.add(Album.icon(core.compat().platform(), view, entry, lang, player));
         }
+        album.addAll(entries);
         if (player == null) return;
         for (ItemStack rest : player.getInventory().addItem(photos.toArray(ItemStack[]::new)).values()) player.getWorld().dropItemNaturally(player.getLocation(), rest);
         core.compat().platform().sendActionBar(player, lang.component(player, tilesX * tilesY == 1 ? "done" : "done-big", "maps", Integer.toString(tilesX * tilesY), "format", tilesX + "x" + tilesY));
@@ -1160,11 +1251,10 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         MapView view = Bukkit.createMap(world);
         byte[] copy = pixels.clone();
         // saved-photos.enabled off: the photo is not written to disk and shows only until the next restart
-        if (on(Feature.SAVED_PHOTOS)) try {
-            store.save(view.getId(), copy, index -> Palette.color((byte) index).getRGB() & 0xFFFFFF);
-        } catch (IOException failure) {
-            getLogger().log(Level.WARNING, "Could not save photo " + view.getId(), failure);
-        }
+        // 1.23.0: written by a background thread (a 6x6 photo cost about 2 s in one tick when written here)
+        int id = view.getId();
+        if (on(Feature.SAVED_PHOTOS)) store.saveLater(id, copy, index -> Palette.color((byte) index).getRGB() & 0xFFFFFF,
+                failure -> getLogger().log(Level.WARNING, "Could not save photo " + id, failure));
         prepare(view, copy);
         return view;
     }
@@ -1172,6 +1262,7 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
     /** Console/admin photo from any position, e.g. for spawn boards: {@code capture <world> <x> <y> <z> <yaw> <pitch>}. */
     void capture(CommandSender sender, String[] args) {
         if (off(sender, Feature.ADMIN_PHOTOS)) return;
+        if (sender instanceof Player player && !flags.mayTakePhoto(player)) return;
         if (args.length < 7) { lang.send(sender, "usage-capture"); return; }
         if(jobs.size()>=maxJobs){lang.send(sender,"busy");return;}
         org.bukkit.World world = Bukkit.getWorld(args[1]);
@@ -1183,12 +1274,15 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
                 throw new NumberFormatException("Non-finite camera position");
             if(!world.isChunkLoaded(eye.getBlockX()>>4,eye.getBlockZ()>>4)){lang.send(sender,"capture-unloaded");return;}
             int[] size = args.length > 7 && Format.parse(args[7]) != null ? Format.parse(args[7]) : new int[]{1, 1};
-            jobs.add(new PhotoJob(eye, null, fov, distance, size[0], size[1], 0, Style.COLOR,Style.Frame.NONE,blockTextures,playerSkins?assets:null,pixels -> {
+            // 1.23.0: optional quality after the format; admin photos may use any level, the per-photo cap still applies
+            Quality wanted = args.length > 8 && Quality.parse(args[8]) != null && on(Feature.PHOTO_QUALITY) ? Quality.parse(args[8]) : defaultQuality;
+            Quality quality = Quality.fitting(wanted, (long) size[0] * size[1] * Optics.SIZE * Optics.SIZE, maxSamples);
+            jobs.add(dithered(new PhotoJob(eye, null, null, fov, distance, size[0], size[1], 0, Style.COLOR,Style.Frame.NONE,blockTextures,playerSkins?assets:null,quality,pixels -> {
                 List<String> ids = new ArrayList<>();
                 for (int ty = 0; ty < size[1]; ty++) for (int tx = 0; tx < size[0]; tx++)
                     ids.add(Integer.toString(develop(world, Format.tile(pixels, size[0] * Optics.SIZE, tx, ty)).getId()));
                 lang.send(sender, "captured", "id", ids.getFirst(),"ids",String.join(", ",ids));
-            }));
+            })));
         } catch (NumberFormatException wrong) {
             lang.send(sender, "usage-capture");
         }
@@ -1260,9 +1354,11 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
                         .arg(Arg.word("world").suggests((ctx, prefix) -> p.worldNames()))
                         .arg(Arg.word("x")).arg(Arg.word("y")).arg(Arg.word("z")).arg(Arg.word("yaw")).arg(Arg.word("pitch"))
                         .arg(Arg.word("format").optional().suggests((ctx, prefix) -> p.formats()))
+                        .arg(Arg.word("quality").optional().suggests((ctx, prefix) -> p.qualities().stream().map(q -> q.id).toList()))
                         .executes(ctx -> {
                             List<String> args = new ArrayList<>(List.of("capture", ctx.get("world"), ctx.get("x"), ctx.get("y"), ctx.get("z"), ctx.get("yaw"), ctx.get("pitch")));
                             if (ctx.get("format") != null) args.add(ctx.get("format"));
+                            if (ctx.get("format") != null && ctx.get("quality") != null) args.add(ctx.get("quality"));
                             p.capture(ctx.sender(), args.toArray(String[]::new));
                         }))
                 .sub("status", s -> s.permission("vystormsnapshot.admin").executes(ctx -> p.status(ctx.sender())))

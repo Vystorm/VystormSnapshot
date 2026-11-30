@@ -161,11 +161,17 @@ final class VanillaTextures implements AutoCloseable {
         return pack.resolveSibling((dot > 0 ? name.substring(0, dot) : name) + ".source.json");
     }
 
-    /** {@code 26.3-R0.1-SNAPSHOT} gives {@code 26.3}. */
+    /**
+     * {@code 26.3-R0.1-SNAPSHOT} gives {@code 26.3}; Purpur's {@code 26.3.build.2659-alpha} also gives {@code 26.3}
+     * (only the leading numeric version, which is what Mojang's version list knows).
+     */
     static String minecraftVersion(String bukkitVersion) {
         if (bukkitVersion == null || bukkitVersion.isBlank()) return null;
         int dash = bukkitVersion.indexOf('-');
-        return (dash < 0 ? bukkitVersion : bukkitVersion.substring(0, dash)).trim();
+        String head = (dash < 0 ? bukkitVersion : bukkitVersion.substring(0, dash)).trim();
+        java.util.regex.Matcher numbers = java.util.regex.Pattern.compile("^\\d+(?:\\.\\d+)*").matcher(head);
+        String version = numbers.find() ? numbers.group() : head;
+        return version.endsWith(".") ? version.substring(0, version.length() - 1) : version;
     }
 
     /**

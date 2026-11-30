@@ -74,6 +74,24 @@ class CameraStagesTest {
     }
 
     @Test
+    void deniedShutterLeavesTheClickAndFilmAlone() throws Exception {
+        var flags = mock(SnapshotFlags.class);
+        var field = SnapshotPlugin.class.getDeclaredField("flags");
+        field.setAccessible(true);
+        field.set(snapshot, flags);
+        when(player.isSneaking()).thenReturn(false);
+        var click = new PlayerInteractEvent(player, Action.RIGHT_CLICK_BLOCK, camera,
+                mock(Block.class), BlockFace.UP, EquipmentSlot.HAND);
+
+        stages.fire(click);
+
+        verify(flags).mayTakePhoto(player);
+        assertEquals(false, click.isCancelled());
+        verify(player, never()).getInventory();
+        assertEquals(List.of("protect, menu open: false", "finish", "observe"), calls);
+    }
+
+    @Test
     void givenTheCamera_whenThePlayerSneakClicksIntoTheAir_thenTheMenuOpensAlthoughTheClickArrivesCancelled() {
         PlayerInteractEvent click = new PlayerInteractEvent(player, Action.RIGHT_CLICK_AIR, camera, null, BlockFace.SELF, EquipmentSlot.HAND);
         assertTrue(click.isCancelled(), "Bukkit delivers air clicks cancelled");

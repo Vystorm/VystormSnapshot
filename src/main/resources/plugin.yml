@@ -1,10 +1,10 @@
 name: VystormSnapshot
 version: '${version}'
-main: at.esoren.vystormsnapshot.SnapshotPlugin
+main: at.esoren.vystormsnapshot.SnapshotEntry
 api-version: '1.20.6'
 author: Esoren
-depend: [vystorm_core]
-website: https://vystorm.net
+softdepend: [vystorm_core]
+website: https://www.spigotmc.org/resources/vystorm-core.139848/
 description: A craftable camera that turns what you see into a map photo.
 permissions:
   vystormsnapshot.postcard:

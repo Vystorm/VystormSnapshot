@@ -41,8 +41,8 @@ class AlbumMenuStepTest {
     }
 
     @BeforeEach void setup() throws Exception {
-        plugin = mock(SnapshotPlugin.class); when(plugin.isEnabled()).thenReturn(true); when(plugin.getName()).thenReturn("VystormSnapshot");
-        when(plugin.getLogger()).thenReturn(Logger.getAnonymousLogger());
+        plugin = TestCore.snapshot(org.mockito.Mockito.RETURNS_DEFAULTS); when(plugin.host.isEnabled()).thenReturn(true); when(plugin.host.getName()).thenReturn("VystormSnapshot");
+        when(plugin.host.getLogger()).thenReturn(Logger.getAnonymousLogger());
         owner = player(); reader = player();
         when(plugin.postcardsOn(any())).thenReturn(true); when(plugin.captionsOn()).thenReturn(true); when(plugin.captionMax()).thenReturn(80);
         var files = Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT;
@@ -55,7 +55,7 @@ class AlbumMenuStepTest {
         when(panels.open(any(), anyString())).thenReturn(PanelOpenResult.NATIVE);
         var core = TestCore.api();
         try (var factory = mockStatic(Panels.class)) {
-            factory.when(() -> Panels.of(plugin)).thenReturn(panels);
+            factory.when(() -> Panels.of(plugin.host)).thenReturn(panels);
             screens = new SnapshotPanels(plugin, core, lang, album, gallery, contest, new CollectionsMenu(plugin, core, data, lang));
         }
         album.add(new Album.Entry(7, owner.getUniqueId(), "Alex", "world", "1 2 3", "2026-11-27", "", "Old mill"));
@@ -125,6 +125,57 @@ class AlbumMenuStepTest {
         verify(plugin, never()).postcardByName(any(), anyInt(), any(), any());
     }
 
+    @Test void collectUsesTheCommandServiceAndRechecksAccess() throws Exception {
+        var tools = new SnapshotPanels.State(); tools.tools = true;
+        assertNotNull(PanelTesting.find(album(owner, tools), "collect"));
+        assertTrue(screens.run(owner, "album", "collect", "").success());
+        verify(plugin).collectPostcards(owner, true);
+        when(plugin.postcardsOn(owner)).thenReturn(false);
+        assertFalse(screens.run(owner, "album", "collect", "").success());
+        assertNull(PanelTesting.find(album(owner, tools), "collect"));
+    }
+
+    @Test void albumChestFooterRoutesClicksWithTheCurrentFilters() throws Exception {
+        var platform = mock(PlatformCompatInterface.class);
+        var inventory = mock(org.bukkit.inventory.Inventory.class);
+        when(platform.createInventory(any(), eq(54), any(net.kyori.adventure.text.Component.class))).thenAnswer(call -> {
+            org.bukkit.inventory.InventoryHolder holder = call.getArgument(0);
+            when(inventory.getHolder()).thenReturn(holder);
+            return inventory;
+        });
+        var empty = new Album(folder.resolve("empty.yml"), Logger.getAnonymousLogger(),
+                Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT, platform);
+        var lang = SnapshotPanelTest.languages();
+        when(plugin.activeContest()).thenReturn(true);
+        when(plugin.contestTitle(owner)).thenReturn("Contest: coast (1 h left)");
+        var scheduler = mock(org.bukkit.scheduler.BukkitScheduler.class);
+        doAnswer(call -> { call.<Runnable>getArgument(1).run(); return null; })
+                .when(scheduler).runTask(eq(plugin.host), any(Runnable.class));
+        try (var items = mockConstruction(org.bukkit.inventory.ItemStack.class); var bukkit = mockStatic(org.bukkit.Bukkit.class)) {
+            bukkit.when(org.bukkit.Bukkit::getScheduler).thenReturn(scheduler);
+            empty.menu(lang, owner, 0, null, "saved", "coast", true, true);
+            empty.footer(inventory, plugin, lang, owner);
+            var view = mock(org.bukkit.inventory.InventoryView.class);
+            var inventories = mock(Vystorm.vystorm_core.compat.InventoryCompatInterface.class);
+            when(inventories.top(view)).thenReturn(inventory);
+            var listener = new Album.Clicks(plugin, inventories);
+            var click = mock(org.bukkit.event.inventory.InventoryClickEvent.class);
+            when(click.getView()).thenReturn(view);
+            when(click.getWhoClicked()).thenReturn(owner);
+            when(click.getClickedInventory()).thenReturn(inventory);
+            for (int slot = 46; slot <= 51; slot++) {
+                when(click.getSlot()).thenReturn(slot);
+                listener.onClick(click);
+            }
+            verify(plugin).community(owner);
+            verify(plugin).pickAlbumWorld(eq(owner), eq("coast"), any());
+            verify(plugin).searchAlbum(eq(owner), eq("saved"), eq("coast"), any());
+            verify(plugin).openAlbum(owner, 0);
+            verify(plugin).collectPostcards(owner, true);
+            verify(plugin).openContest(owner);
+        }
+    }
+
     private SnapshotPanels.State stateOf(Player p) {
         try {
             var method = SnapshotPanels.class.getDeclaredMethod("state", Player.class, String.class);
@@ -140,15 +191,15 @@ class AlbumMenuStepTest {
     }
 
     @Test void givenAPhotoOfTheAlbum_whenSentAsPostcard_thenTheCommandsChecksApplyAndTheCardWaitsForAnOfflinePlayer() throws Exception {
-        SnapshotPlugin real = mock(SnapshotPlugin.class, CALLS_REAL_METHODS);
+        SnapshotPlugin real = TestCore.snapshot(CALLS_REAL_METHODS);
         set(real, "album", album);
         set(real, "lang", mock(Lang.class));
         set(real, "postcards", new Postcards(folder.resolve("postcards.yml"), Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT));
         API core = mock(API.class); CompatInterface compat = mock(CompatInterface.class);
         when(core.compat()).thenReturn(compat); when(compat.platform()).thenReturn(mock(PlatformCompatInterface.class));
         set(real, "core", core);
-        doReturn(new YamlConfiguration()).when(real).getConfig();
-        doReturn(Logger.getAnonymousLogger()).when(real).getLogger();
+        doReturn(new YamlConfiguration()).when(real.host).getConfig();
+        doReturn(Logger.getAnonymousLogger()).when(real.host).getLogger();
         when(owner.getName()).thenReturn("Alex");
 
         assertEquals("postcard.no-photo", real.postcard(owner, 99, null, "Bob", "").key());

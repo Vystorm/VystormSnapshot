@@ -70,8 +70,9 @@ final class PhotoJob {
     private int steps;
     private final long started = System.nanoTime();
 
-    PhotoJob(Location eye, Entity photographer, double fov, double maxDistance, Consumer<byte[]> done) {
-        this(eye, photographer, fov, maxDistance, 1, 1, 0, done);
+    static PhotoJob lite(Location eye, Player player, BlockTextures textures, Consumer<byte[]> done) {
+        return new PhotoJob(eye, player, player, 70, 96, 1, 1, 0, Style.COLOR, Style.Frame.NONE,
+                textures, null, Quality.FINE, done);
     }
 
     /** {@code tilesX}×{@code tilesY} maps in one picture; {@code flashRange} > 0 lights up the near scene. */
@@ -113,10 +114,18 @@ final class PhotoJob {
         this.nether = world.getEnvironment() == World.Environment.NETHER;
         this.end = world.getEnvironment() == World.Environment.THE_END;
         this.done = done;
+        List<Entity> candidates = new ArrayList<>();
         for (Entity entity : world.getNearbyEntities(eye, maxDistance, maxDistance, maxDistance)) {
             if (entity.equals(photographer) || !(entity instanceof LivingEntity || entity instanceof Vehicle)) continue;
             if (entity instanceof LivingEntity living && living.isInvisible()) continue;
             if(viewer!=null && !entity.equals(viewer) && !viewer.canSee(entity))continue;
+            candidates.add(entity);
+        }
+        if (candidates.size() > 64) {
+            candidates.sort(java.util.Comparator.comparing((Entity e) -> !camera.inFrame(e.getBoundingBox().getCenter().subtract(origin)))
+                    .thenComparingDouble(e -> e.getBoundingBox().getCenter().distanceSquared(origin)));
+        }
+        for (Entity entity : candidates) {
             PlayerFigure figure=null;
             if(skins!=null && entity instanceof Player player) {
                 skins.request(player);
@@ -148,6 +157,14 @@ final class PhotoJob {
     PhotoJob withoutDithering() {
         dither = null;
         return this;
+    }
+
+    private long nextProgress = started + 5_000_000_000L;
+
+    int progress(long now) {
+        if (now < nextProgress) return -1;
+        nextProgress = now + 5_000_000_000L;
+        return (int) (100L * (row * width + column) / pixels.length);
     }
 
     Quality quality() { return quality; }
@@ -198,7 +215,8 @@ final class PhotoJob {
                     row++;
                     if (dither != null) dither.nextRow();
                 }
-                if ((count & 7) == 0 && System.nanoTime() >= deadline) break;
+                // A Fine pixel can trace a whole sample grid. Yield before starting another grid.
+                if ((quality != Quality.NORMAL || (count & 7) == 0) && System.nanoTime() >= deadline) break;
             }
         } finally {
             nanos += System.nanoTime() - begin;

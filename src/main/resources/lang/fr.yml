@@ -9,8 +9,8 @@ caption-saved: <gray>Caption enregistrée pour toute la photo. Les empreintes fu
 caption-cleared: <gray>Légende retirée de toute la photo.
 album-title-world: 'Album: {world} ({count}) · {page}/{pages}'
 camera-name: <gold>Appareil photo
-camera-lore-left: <gray>Cliquez à gauche pour prendre une photo (utiliser 1 papier)
-camera-lore-right: <gray>Faites un clic droit pour prendre une photo (utiliser 1 papier)
+camera-lore-left: "<gray>Cliquez à gauche pour prendre une photo"
+camera-lore-right: "<gray>Faites un clic droit pour prendre une photo"
 photo-name: <gold>Photo
 photo-lore: <gray>📷 {player} · {world} · {date}
 developing: <gray>Développement ...
@@ -36,13 +36,13 @@ photo-where: <dark_gray>{where}
 done-big: '<green>Votre photo {format} est prête: {maps} cartes, les accrocher côte à côte.'
 hold-camera: <red>Tenez votre appareil photo dans votre main principale.
 usage-format: '<gray>/snapshot format FORMAT – disponibles: {formats}'
-format-set: <green>Caméra réglée à {format} (cartes {maps} et autant de papier par photo).
+format-set: "<green>Caméra réglée à {format} · {maps}"
 album-title: Album ({count})
-album-reprint: <yellow>Cliquez sur la gauche pour réimprimer (1 papier)
+album-reprint: "<yellow>Cliquez sur la gauche pour réimprimer"
 album-caption-key: "<yellow>Ctrl+Q : modifier la légende"
 album-postcard-key: "<yellow>Q : envoyer comme carte postale"
 album-title-page: Album ({count}) · page {page}/{pages}
-album-reprint-all: <yellow>Cliquez-dessus pour réimprimer l'ensemble de l'image ({maps} papier)
+album-reprint-all: "<yellow>Cliquez-dessus pour réimprimer l'ensemble de l'image · {maps}"
 album-previous: <yellow>« Page {page}
 album-next: <yellow>Page {page} »
 camera-lore-settings: '<gray>Film: <white>{style}</white> · {format} · <white>{frame}'
@@ -51,7 +51,7 @@ camera-lore-sneak-menu: '<dark_gray>Sneak + clic droit : menu caméra'
 camera-lore-timer: '<gray>À titre autonome: <white>{seconds} s'
 camera-menu-timer: <yellow>Autotemps {seconds} s <gray>(étape dans l'image)
 camera-menu-timer-off: <yellow>Pas de temps libre
-timer-countdown: '<gold>Déterminateur: <yellow>{seconds}</yellow> …'
+timer-countdown: "<gold>Déterminateur: <yellow>{seconds}</yellow> … Appuyez à nouveau pour annuler."
 timer-running: <gray>L'automatiste est déjà en marche.
 camera-menu-title: Appareil photo
 camera-menu-format: <yellow>Format {format} <gray>({maps} cartes)
@@ -74,7 +74,7 @@ gallery-likes: <red>❤ <gray>{likes}
 gallery-likes-yours: <red>❤ <gray>{likes} (vous aimez)
 gallery-like: <yellow>Cliquez pour aimer
 gallery-unlike: <yellow>Cliquez pour reprendre votre style
-gallery-print: <yellow>Cliquez-dessus pour imprimer ({maps} papier)
+gallery-print: "<yellow>Cliquez-dessus pour imprimer · {maps}"
 gallery-remove: <red>Maj-droit-cliquez pour le descendre
 gallery-sort-new: <yellow>Plus récent en premier
 gallery-sort-top: <yellow>Les plus aimés en premier
@@ -131,12 +131,21 @@ commands:
           end:
             name: end
             aliases: []
-            description: "Terminer le concours maintenant"
+            description: "Confirmer la clôture anticipée du vote"
+            args:
+              confirm: "confirm"
       camera:
         name: camera
         aliases: []
         description: Style film, format et cadre de la caméra dans votre main
       gallery:
+        sub:
+          release:
+            name: release
+            aliases: []
+            description: "Autoriser à nouveau une photo modérée"
+            args:
+              map: ID
         name: gallery
         aliases: []
         description: Photos mises en show, ou celles d'un seul joueur
@@ -171,6 +180,10 @@ commands:
         description: Donnez-vous une caméra ou un lecteur
         args:
           player: PLAYER
+      capture-form:
+        name: capture-form
+        aliases: []
+        description: "Ouvrir le formulaire de prise de vue administrateur"
       capture:
         name: capture
         aliases: []
@@ -215,7 +228,7 @@ collections:
   delete: "Supprimer l’album"
   delete-confirm: "Supprimer cet album et ses accès ? Les photos originales et les tirages restent disponibles."
   photo-owner: "Clic : tirer la photo complète. Maj-clic : retirer de cet album."
-  photo-reader: "Cliquez pour tirer la photo complète avec votre papier."
+  photo-reader: "Cliquez pour imprimer toute la photo."
   result-saved: "<green>Album enregistré."
   result-missing: "<red>Album ou photo introuvable."
   result-denied: "<red>Vous n’avez pas accès à cet album ou cette photo."
@@ -320,6 +333,8 @@ panel:
   quality-desc: "Les photos plus fines regardent de plus près les bords et les petits détails ; elles mettent plus de temps à se développer."
 feature-off: "<red>Cette fonctionnalité est désactivée sur ce serveur."
 switches:
+  shutter-sound: "Les joueurs proches entendent le déclencheur"
+  public-results: "Annoncer les gagnants aux photographes"
   camera: "Tout le plugin : l'appareil photo, ses menus et commandes"
   craftable: "L'appareil photo peut être fabriqué"
   film: "Chaque photo utilise de la pellicule"
@@ -347,7 +362,7 @@ switches:
   postcards: "Cartes postales avec un message"
   contest: "Concours photo avec votes et récompense"
   admin-photos: "Photos admin depuis n'importe où et appareils offerts"
-  tutorial: "Tutoriel dans le menu principal (redémarrage nécessaire)"
+  tutorial: "Tutoriel dans le menu principal"
   rankings: "Classements des photos et des j'aime pour Vystorm Boards (Core 0.67.0 ou plus récent)"
 placeholder:
   photos: "Photos dans l'album du joueur"
@@ -362,6 +377,8 @@ placeholder:
   camera_cooldown: "Secondes avant la prochaine photo du joueur"
 feature-needs: "<red>Cela nécessite « {name} » ({switch}), qui est désactivé sur ce serveur."
 switch-names:
+  shutter-sound: "Son du déclencheur"
+  public-results: "Résultats publics du concours"
   camera: "Photos de l'appareil"
   craftable: "Recette de l'appareil"
   film: "Coût de la pellicule"
@@ -423,3 +440,49 @@ rankings:
 area-flag:
   take-photos: "Photographie"
   take-photos-desc: "Si cette option est refusée, les joueurs présents dans cette zone ne peuvent pas prendre de photos."
+
+qol:
+  remaining: "Cartes postales en attente : {count}."
+  tools: "Outils de l’album"
+  all-worlds: "Tous les mondes"
+  hub: "Accueil"
+  community: "Communauté"
+  clear: "Effacer les filtres"
+  collect: "Récupérer les cartes postales ({count})"
+  lose-likes: "Retirer cette photo et perdre {count} mentions J’aime ?"
+  end: "Terminer le concours ?"
+  end-console: "{contest}. Pour clore le vote, tapez /snapshot contest end confirm."
+  capture: "Prendre une photo"
+storage-error: "Échec de la sauvegarde. Contactez l’équipe du serveur."
+camera-full: "Il faut une case libre pour {player}."
+gallery-required: "La galerie doit être accessible pour participer."
+photo-removed: "L’équipe a retiré la photo nº {map} de la galerie et du concours."
+capture-options: "Format : 1x1–8x8. Qualité : normal, fine, finer, finest."
+postcard-collected: "{count} cartes postales récupérées."
+timer-cancelled: "Retardateur annulé. Aucune pellicule utilisée."
+missing-tile: "Carte nº {map} manquante."
+film-refund: "{count} unités de pellicule rendues pour une photo interrompue."
+prints-waiting: "{count} tirages en attente. Libérez des cases et ouvrez votre album."
+temporary-photo: "Sauvegarde désactivée. Cette image dure jusqu’au redémarrage."
+tile-browser: "Maj + clic droit pour choisir une carte"
+photo-queued: "Position {position}. Appuyez à nouveau pour annuler."
+shared-by: "Partagé par {player}"
+select-photos: "Choisir des photos"
+save-selection: "Ajouter la sélection ({count})"
+name-error: "Choisissez un nom unique de 1 à 24 lettres, chiffres, tirets ou tirets bas."
+format-fallback: "Format indisponible. L’appareil utilise {format}. Appuyez à nouveau pour prendre la photo."
+gallery-held: "Bloquée par la modération : {reason}"
+gallery-released: "Publication de la photo autorisée."
+moderation-reason: "Pourquoi bloquer cette photo ?"
+postcard-blocked: "Ce destinataire refuse vos cartes postales."
+postcard-limit-time: "Limite de {max} par jour. Prochaine carte dans {minutes} min."
+postcard-preview: "Accroupissez-vous et faites un clic droit pour voir toute la photo"
+preview-photo: "Aperçu de la photo"
+likes-summary: "Photo nº {map} : {count} nouveaux votes"
+replace-entry: "Remplacer la photo nº {map} ? Ses {votes} votes et son heure de dépôt seront perdus."
+partial-print: "Imprimer les {count} cartes disponibles sur {total} ?"
+storage-summary: "{maps} cartes stockées, {bytes} octets de fichiers PNG."
+archive-preview: "Archiver les cartes {maps} ? Galerie {gallery}, concours {contest}, collections {albums}."
+archived: "Cartes {maps} archivées."
+entry-withdrawn: "Photo nº {map} retirée du concours."
+film-waiting: "{count} unités de pellicule à récupérer. Libérez des cases et ouvrez votre album."

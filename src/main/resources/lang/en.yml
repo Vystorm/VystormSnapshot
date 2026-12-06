@@ -8,8 +8,8 @@ caption-saved: "<gray>Caption saved for the whole photo. Future prints include i
 caption-cleared: "<gray>Caption removed from the whole photo."
 album-title-world: "Album: {world} ({count}) · {page}/{pages}"
 camera-name: "<gold>Camera"
-camera-lore-left: "<gray>Left-click to take a photo (uses 1 paper)"
-camera-lore-right: "<gray>Right-click to take a photo (uses 1 paper)"
+camera-lore-left: "<gray>Left-click to take a photo"
+camera-lore-right: "<gray>Right-click to take a photo"
 photo-name: "<gold>Photo"
 photo-lore: "<gray>📷 {player} · {world} · {date}"
 developing: "<gray>📷 Developing …"
@@ -35,13 +35,13 @@ photo-where: "<dark_gray>{where}"
 done-big: "<green>📷 Your {format} photo is ready: {maps} maps, hang them side by side."
 hold-camera: "<red>Hold your camera in your main hand."
 usage-format: "<gray>/snapshot format FORMAT – available: {formats}"
-format-set: "<green>Camera set to {format} ({maps} maps and as much paper per photo)."
+format-set: "<green>Camera set to {format} · {maps}"
 album-title: "Album ({count})"
-album-reprint: "<yellow>Left-click to reprint (1 paper)"
+album-reprint: "<yellow>Left-click to reprint"
 album-caption-key: "<yellow>Ctrl+Q: edit the caption"
 album-postcard-key: "<yellow>Q: send as postcard"
 album-title-page: "Album ({count}) · page {page}/{pages}"
-album-reprint-all: "<yellow>Shift-click to reprint the whole picture ({maps} paper)"
+album-reprint-all: "<yellow>Shift-click to reprint the whole picture · {maps}"
 album-previous: "<yellow>« Page {page}"
 album-next: "<yellow>Page {page} »"
 camera-lore-settings: "<gray>Film: <white>{style}</white> · {format} · <white>{frame}"
@@ -50,7 +50,7 @@ camera-lore-sneak-menu: "<dark_gray>Sneak + right-click: camera menu"
 camera-lore-timer: "<gray>Self-timer: <white>{seconds} s"
 camera-menu-timer: "<yellow>Self-timer {seconds} s <gray>(step into the picture)"
 camera-menu-timer-off: "<yellow>No self-timer"
-timer-countdown: "<gold>📷 Self-timer: <yellow>{seconds}</yellow> …"
+timer-countdown: "<gold>📷 Self-timer: <yellow>{seconds}</yellow> … Press the shutter again to cancel."
 timer-running: "<gray>The self-timer is already running."
 camera-menu-title: "Camera"
 camera-menu-format: "<yellow>Format {format} <gray>({maps} maps)"
@@ -73,7 +73,7 @@ gallery-likes: "<red>❤ <gray>{likes}"
 gallery-likes-yours: "<red>❤ <gray>{likes} (you like it)"
 gallery-like: "<yellow>Click to like"
 gallery-unlike: "<yellow>Click to take your like back"
-gallery-print: "<yellow>Shift-click for a print ({maps} paper)"
+gallery-print: "<yellow>Shift-click for a print · {maps}"
 gallery-remove: "<red>Shift-right-click to take it down"
 gallery-sort-new: "<yellow>Newest first"
 gallery-sort-top: "<yellow>Most liked first"
@@ -133,12 +133,21 @@ commands:
           end:
             name: end
             aliases: []
-            description: "End the photo contest now"
+            description: "Confirm before ending voting early"
+            args:
+              confirm: "confirm"
       camera:
         name: camera
         aliases: []
         description: "Film style, format and frame of the camera in your hand"
       gallery:
+        sub:
+          release:
+            name: release
+            aliases: []
+            description: "Release a moderated photo"
+            args:
+              map: ID
         name: gallery
         aliases: []
         description: "Photos everyone put on show, or those of one player"
@@ -173,6 +182,10 @@ commands:
         description: "Give a camera to yourself or a player"
         args:
           player: PLAYER
+      capture-form:
+        name: capture-form
+        aliases: []
+        description: "Open the admin photo capture form"
       capture:
         name: capture
         aliases: []
@@ -218,7 +231,7 @@ collections:
   delete: "Delete album"
   delete-confirm: "Delete this album and its sharing permissions? Original photos and existing prints are kept."
   photo-owner: "Click: print the full photo. Shift-click: remove from this album."
-  photo-reader: "Click to print the full photo using your paper."
+  photo-reader: "Click to print the whole photo."
   result-saved: "<green>Album saved."
   result-missing: "<red>Album or photo not found."
   result-denied: "<red>You do not have access to this album or photo."
@@ -323,6 +336,8 @@ panel:
   quality-desc: "Finer photos look closer at edges and small things; they take longer to develop."
 feature-off: "<red>This feature is switched off on this server."
 switches:
+  shutter-sound: "Nearby players hear the camera shutter"
+  public-results: "Announce contest winners to camera users"
   camera: "The whole plugin: the camera, its menus and commands"
   craftable: "The camera can be crafted"
   film: "Each photo uses film"
@@ -350,7 +365,7 @@ switches:
   postcards: "Postcards with a greeting"
   contest: "Photo contests with votes and a reward"
   admin-photos: "Admin photos from any position and camera gifts"
-  tutorial: "Tutorial in the main menu (needs a restart)"
+  tutorial: "Tutorial in the main menu"
   rankings: "Rankings of photos and likes for Vystorm Boards (Core 0.67.0 or newer)"
 placeholder:
   photos: "Photos in the player's album"
@@ -365,6 +380,8 @@ placeholder:
   camera_cooldown: "Seconds until the player's next photo"
 feature-needs: "<red>This needs “{name}” ({switch}), which is switched off on this server."
 switch-names:
+  shutter-sound: "Shutter sound"
+  public-results: "Public contest results"
   camera: "Camera photos"
   craftable: "Camera recipe"
   film: "Film cost"
@@ -426,3 +443,49 @@ rankings:
 area-flag:
   take-photos: "Photography"
   take-photos-desc: "Deny this flag to prevent players standing in this area from taking photos."
+
+qol:
+  remaining: "Postcards still waiting: {count}."
+  tools: "Album tools"
+  all-worlds: "All worlds"
+  hub: "Hub"
+  community: "Community"
+  clear: "Clear filters"
+  collect: "Collect postcards ({count})"
+  lose-likes: "Take this photo down and lose {count} likes?"
+  end: "End contest?"
+  end-console: "{contest}. To end voting, run /snapshot contest end confirm."
+  capture: "Capture photo"
+storage-error: "Save failed. Please contact the server staff."
+camera-full: "{player} needs a free inventory slot."
+gallery-required: "Contest entry requires an available gallery."
+photo-removed: "Staff removed photo #{map} from the gallery and contest."
+capture-options: "Size: 1x1–8x8. Quality: normal, fine, finer, finest."
+postcard-collected: "Collected {count} postcards."
+timer-cancelled: "Timer cancelled. No film used."
+missing-tile: "Missing map #{map}."
+film-refund: "Returned {count} film from an interrupted shot."
+prints-waiting: "{count} prints waiting. Make room and open your album to collect."
+temporary-photo: "Photo saving is off. This image lasts until restart."
+tile-browser: "Shift + right-click to choose a tile"
+photo-queued: "Queue position {position}. Press the shutter again to cancel."
+shared-by: "Shared by {player}"
+select-photos: "Select album photos"
+save-selection: "Add selected photos ({count})"
+name-error: "Choose a unique name of 1–24 letters, numbers, underscores or hyphens."
+format-fallback: "That format is unavailable. The camera now uses {format}. Press the shutter to continue."
+gallery-held: "Staff hold: {reason}"
+gallery-released: "Photo released for publication."
+moderation-reason: "Why is this photo being held?"
+postcard-blocked: "This recipient does not accept your postcards."
+postcard-limit-time: "Limit {max} per day. Next card in {minutes} min."
+postcard-preview: "Sneak + right-click to view the whole picture"
+preview-photo: "Preview photo"
+likes-summary: "Photo #{map}: {count} new likes"
+replace-entry: "Replace entry #{map}? Its {votes} votes and entry time will be lost."
+partial-print: "Print the {count} available tiles out of {total}?"
+storage-summary: "{maps} stored maps, {bytes} bytes of PNG images."
+archive-preview: "Archive maps {maps}? Gallery {gallery}, contest {contest}, collections {albums}."
+archived: "Archived maps {maps}."
+entry-withdrawn: "Contest entry #{map} withdrawn."
+film-waiting: "{count} refunded film waiting. Make room and open your album."

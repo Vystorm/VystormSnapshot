@@ -11,6 +11,11 @@ import Vystorm.vystorm_core.panel.PanelsInterface;
 final class TestCore {
     private TestCore() {}
 
+    static SnapshotPlugin snapshot(org.mockito.stubbing.Answer<?> defaults) {
+        var host = mock(org.bukkit.plugin.java.JavaPlugin.class);
+        return mock(SnapshotPlugin.class, withSettings().useConstructor(host).defaultAnswer(defaults));
+    }
+
     static API api() {
         API core = mock(API.class);
         GuiInteface gui = mock(GuiInteface.class);

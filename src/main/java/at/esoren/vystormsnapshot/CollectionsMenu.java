@@ -26,9 +26,12 @@ final class CollectionsMenu implements Listener {
     private boolean allowed(Player p) { return SnapshotPlugin.enabled(plugin, Feature.COLLECTIONS) && p.isOnline() && p.hasPermission("vystormsnapshot.use"); }
     private void result(Player p, PhotoCollections.Result r) { lang.send(p, "collections.result-" + r.name().toLowerCase(Locale.ROOT)); }
     void prompt(Player p, String key, String initial, Consumer<String> response) {
+        prompt(p, key, initial, response, () -> list(p, 0));
+    }
+    void prompt(Player p, String key, String initial, Consumer<String> response, Runnable back) {
         p.closeInventory();
-        core.dialogs().prompt(plugin, p, lang.ref("collections.title"), lang.ref("collections." + key), initial,
-                text -> { if (allowed(p)) response.accept(text); }, () -> {}, this::allowed);
+        core.dialogs().prompt(plugin.host, p, lang.ref("collections.title"), lang.ref("collections." + key), initial,
+                text -> { if (allowed(p)) response.accept(text); }, back, this::allowed);
     }
     /** The actions {@link #command} understands, in the order they are suggested. */
     static final List<String> ACTIONS = List.of("create", "open", "add", "title", "share", "unshare", "delete");
@@ -43,7 +46,7 @@ final class CollectionsMenu implements Listener {
         if (!allowed(p)) return;
         if (input == null || input.isBlank()) { list(p, 0); return; }
         String[] args = input.strip().split("\\s+", 3);
-        if (args[0].equalsIgnoreCase("create") && args.length == 2) { result(p, data.create(p.getUniqueId(), args[1])); list(p, 0); return; }
+        if (args[0].equalsIgnoreCase("create") && args.length == 2) { create(p, args[1]); list(p, 0); return; }
         if (args.length < 2) { lang.send(p, "collections.usage"); return; }
         PhotoCollections.Collection c = data.own(p.getUniqueId(), args[1]);
         if (c == null) { result(p, PhotoCollections.Result.MISSING); return; }
@@ -57,7 +60,7 @@ final class CollectionsMenu implements Listener {
                 if (target == null) { lang.send(p, "unknown-player"); return; }
                 result(p, data.share(p.getUniqueId(), c.id(), target.getUniqueId(), args[0].equalsIgnoreCase("share")));
             }
-            case "delete" -> confirmDelete(p, c.id());
+            case "delete" -> confirmDelete(p, c.id(), 0);
             default -> lang.send(p, "collections.usage");
         }
     }
@@ -72,10 +75,13 @@ final class CollectionsMenu implements Listener {
         Holder h = holder(p, lang.component(p, "collections.title"));
         for (int i = at * 45; i < Math.min(visible.size(), (at + 1) * 45); i++) {
             var c = visible.get(i);
-            ItemStack icon = item(Material.BOOK, Component.text(c.title()), lang.component(p, "collections.summary", "count", c.photos().size(), "name", c.name()));
+            Component summary = lang.component(p, "collections.summary", "count", c.photos().size(), "name", c.name());
+            ItemStack icon = c.owner().equals(p.getUniqueId()) ? item(Material.BOOK, Component.text(c.title()), summary)
+                    : item(Material.BOOK, Component.text(c.title()), summary, lang.component(p, "shared-by", "player",
+                            Optional.ofNullable(Bukkit.getOfflinePlayer(c.owner()).getName()).orElse(c.owner().toString())));
             h.set(i % 45, icon, who -> open(who, c.id(), 0));
         }
-        h.set(49, item(p, Material.WRITABLE_BOOK, "create"), who -> prompt(who, "name-prompt", "", text -> { result(who, data.create(who.getUniqueId(), text)); list(who, 0); }));
+        h.set(49, item(p, Material.WRITABLE_BOOK, "create"), who -> prompt(who, "name-prompt", "", text -> { create(who, text); list(who, at); }, () -> list(who, at)));
         if (at > 0) h.set(45, item(p, Material.ARROW, "previous"), who -> list(who, at - 1));
         if ((at + 1) * 45 < visible.size()) h.set(53, item(p, Material.ARROW, "next"), who -> list(who, at + 1));
         p.openInventory(h.inventory);
@@ -104,9 +110,10 @@ final class CollectionsMenu implements Listener {
         h.set(48, item(p, Material.BOOK, "back"), who -> list(who, 0));
         if (c.owner().equals(p.getUniqueId())) {
             h.set(46, item(p, Material.PAPER, "add-held"), who -> { addHeld(who, id); open(who, id, at); });
-            h.set(49, item(p, Material.NAME_TAG, "rename"), who -> prompt(who, "title-prompt", c.title(), text -> { result(who, data.title(who.getUniqueId(), id, text)); open(who, id, at); }));
+            h.set(49, item(p, Material.NAME_TAG, "rename"), who -> prompt(who, "title-prompt", c.title(), text -> { result(who, data.title(who.getUniqueId(), id, text)); open(who, id, at); }, () -> open(who, id, at)));
             h.set(50, item(p, Material.PLAYER_HEAD, "sharing"), who -> sharing(who, id));
-            h.set(51, item(p, Material.BARRIER, "delete"), who -> confirmDelete(who, id));
+            h.set(51, item(p, Material.BARRIER, "delete"), who -> confirmDelete(who, id, at));
+            h.set(47, item(Material.MAP, lang.component(p, "select-photos")), who -> select(who, id, 0, at, new LinkedHashSet<>()));
         }
         if (at > 0) h.set(45, item(p, Material.ARROW, "previous"), who -> open(who, id, at - 1));
         if ((at + 1) * 45 < c.photos().size()) h.set(53, item(p, Material.ARROW, "next"), who -> open(who, id, at + 1));
@@ -136,11 +143,43 @@ final class CollectionsMenu implements Listener {
         h.set(45, item(p, Material.ARROW, "back"), who -> open(who, id, 0));
         p.openInventory(h.inventory);
     }
-    private void confirmDelete(Player p, UUID id) {
+    private void confirmDelete(Player p, UUID id, int page) {
         p.closeInventory();
-        core.dialogs().confirm(plugin, p, lang.ref("collections.delete"), lang.ref("collections.delete-confirm"),
-                () -> { if (allowed(p)) { result(p, data.delete(p.getUniqueId(), id)); list(p, 0); } }, () -> {}, this::allowed);
+        core.dialogs().confirm(plugin.host, p, lang.ref("collections.delete"), lang.ref("collections.delete-confirm"),
+                () -> { if (allowed(p)) { result(p, data.delete(p.getUniqueId(), id)); list(p, 0); } }, () -> open(p, id, page), this::allowed);
     }
+    void create(Player p, String name) {
+        var change = data.create(p.getUniqueId(), name);
+        if (change == PhotoCollections.Result.INVALID) lang.send(p, "name-error");
+        else result(p, change);
+    }
+
+    void select(Player p, UUID id, int page, int origin, Set<Integer> selected) {
+        var c = data.get(id);
+        if (!allowed(p) || c == null || !c.owner().equals(p.getUniqueId())) return;
+        var photos = plugin.ownShots(p);
+        Holder h = holder(p, lang.component(p, "select-photos"));
+        int at = Math.clamp(page, 0, Math.max(0, (photos.size() - 1) / 45));
+        for (int i = at * 45; i < Math.min(photos.size(), (at + 1) * 45); i++) {
+            var photo = photos.get(i);
+            int map = photo.map();
+            String mark = selected.contains(map) || c.photos().contains(map) ? "✓ " : "";
+            h.set(i % 45, item(Material.FILLED_MAP, Component.text(mark + "#" + map + " " + photo.caption())), who -> {
+                if (!selected.remove(map) && !c.photos().contains(map)) selected.add(map);
+                select(who, id, at, origin, selected);
+            });
+        }
+        h.set(48, item(p, Material.ARROW, "back"), who -> open(who, id, origin));
+        h.set(49, item(Material.EMERALD, lang.component(p, "save-selection", "count", selected.size())), who -> {
+            if (selected.stream().allMatch(map -> plugin.albumEntry(map) != null && plugin.albumEntry(map).photographer().equals(who.getUniqueId())))
+                result(who, data.addPhotos(who.getUniqueId(), id, selected));
+            open(who, id, origin);
+        });
+        if (at > 0) h.set(45, item(p, Material.ARROW, "previous"), who -> select(who, id, at - 1, origin, selected));
+        if ((at + 1) * 45 < photos.size()) h.set(53, item(p, Material.ARROW, "next"), who -> select(who, id, at + 1, origin, selected));
+        p.openInventory(h.inventory);
+    }
+
     void addHeld(Player p, UUID id) { addHeld(p, id, p.getInventory().getItemInMainHand()); }
     /** Adds the given photo; a Core screen passes the item of the slot it was opened with (it hides the hand). */
     void addHeld(Player p, UUID id, ItemStack held) {
@@ -173,7 +212,7 @@ final class CollectionsMenu implements Listener {
             if (event.isShiftClick() && c.owner().equals(p.getUniqueId())) {
                 result(p, data.photo(p.getUniqueId(), c.id(), map, photo.photographer(), false)); open(p, c.id(), h.page);
             } else plugin.reprint(p, map, true);
-        } else { Consumer<Player> action = h.actions.get(slot); if (action != null) action.accept(p); }
+        } else { Consumer<Player> action = h.actions.get(slot); if (action != null && event.getClick() == org.bukkit.event.inventory.ClickType.LEFT) action.accept(p); }
     }
     @EventHandler public void drag(InventoryDragEvent event) { if (core.compat().inventory().top(event.getView()).getHolder() instanceof Holder) event.setCancelled(true); }
     private static final class Holder implements InventoryHolder {

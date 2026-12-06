@@ -455,6 +455,15 @@ class VanillaTexturesTest {
         assertEquals("26.2", VanillaTextures.minecraftVersion(" 26.2 "));
     }
 
+    @Test void givenServerApiAndBukkitVersions_whenPicked_thenApiWinsAndParsingIsTheFallback() {
+        assertEquals("26.3", VanillaTextures.pick("26.3", "26.3.build.2659-alpha"));          // Purpur with API version
+        assertEquals("26.3", VanillaTextures.pick(null, "26.3.build.2659-alpha"));            // Purpur, API missing
+        assertEquals("1.21.11", VanillaTextures.pick("1.21.11", "1.21.11-R0.1-SNAPSHOT"));   // Paper
+        assertEquals("1.21.4", VanillaTextures.pick(null, "1.21.4-R0.1-SNAPSHOT"));           // Spigot
+        assertEquals("1.20.6", VanillaTextures.pick("", "1.20.6-R0.1-SNAPSHOT"));             // 1.20.6
+        assertEquals("1.20.6", VanillaTextures.pick("1.20.6-pre1", "1.20.6-R0.1-SNAPSHOT")); // odd API value ignored
+    }
+
     @Test void givenBukkitVersions_whenRead_thenTheMinecraftVersionIsTheFirstPart() {
         assertEquals("26.3", VanillaTextures.minecraftVersion("26.3-R0.1-SNAPSHOT"));
         assertEquals("1.20.6", VanillaTextures.minecraftVersion("1.20.6-R0.1-SNAPSHOT"));

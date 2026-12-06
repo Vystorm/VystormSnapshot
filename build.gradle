@@ -1,6 +1,6 @@
 plugins { id 'java' }
 group = 'at.esoren'
-version = '1.23.0'
+version = '1.24.1'
 repositories {
     mavenCentral()
     maven { url = 'https://repo.papermc.io/repository/maven-public/' }
@@ -40,3 +40,13 @@ tasks.named('check') { dependsOn 'compat1206Test' }
 test { useJUnitPlatform() }
 processResources { inputs.property('version', project.version); filesMatching('plugin.yml') { expand(version: project.version) } }
 jar { archiveFileName = "VystormSnapshot-${project.version}.jar"; from('LICENSE'); from('PROVENANCE.md') }
+
+tasks.register('liteTest', Test) {
+    dependsOn testClasses
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath - files(providers.gradleProperty('vystormCoreJar').getOrElse('libs/Vystorm_Core.jar'))
+    useJUnitPlatform()
+    include '**/StandaloneTest.class'
+}
+test { exclude '**/StandaloneTest.class' }
+tasks.named('check') { dependsOn 'liteTest' }

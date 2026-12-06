@@ -9,8 +9,8 @@ caption-saved: <gray>Captazione salvata per tutta la foto. Le stampe future lo i
 caption-cleared: <gray>Caption rimosso dall'intera foto.
 album-title-world: 'Album: {world} ({count}) · {page}/{pages}'
 camera-name: <gold>Fotocamera
-camera-lore-left: <gray>Clicca a sinistra per scattare una foto (usare 1 carta)
-camera-lore-right: <gray>Fare clic con il pulsante destro del mouse per scattare una foto (utilizza 1 carta)
+camera-lore-left: "<gray>Clicca a sinistra per scattare una foto"
+camera-lore-right: "<gray>Fare clic con il pulsante destro del mouse per scattare una foto"
 photo-name: <gold>Foto
 photo-lore: <gray>📷 {player} · {world} · {date}
 developing: <gray>📷 Sviluppo ...
@@ -36,13 +36,13 @@ photo-where: <dark_gray>{where}
 done-big: '<green>📷 La tua foto {format} è pronta: {maps} mappe, appenderli fianco a fianco.'
 hold-camera: <red>Tenere la fotocamera nella mano principale.
 usage-format: '<gray>/snapshot format FORMAT – disponibile: {formats}'
-format-set: <green>Telecamera impostata a {format} ({maps} mappe e tanto carta per foto).
+format-set: "<green>Telecamera impostata a {format} · {maps}"
 album-title: Album ({count})
-album-reprint: <yellow>Clicca a sinistra per ristampare (1 carta)
+album-reprint: "<yellow>Clicca a sinistra per ristampare"
 album-caption-key: "<yellow>Ctrl+Q: modifica la didascalia"
 album-postcard-key: "<yellow>Q: invia come cartolina"
 album-title-page: Album ({count}) · pagina {page}/{pages}
-album-reprint-all: <yellow>Maiusc-click per ristampare l'intero quadro ({maps} carta)
+album-reprint-all: "<yellow>Maiusc-click per ristampare l'intero quadro · {maps}"
 album-previous: <yellow>« {page}
 album-next: <yellow>{page} »
 camera-lore-settings: '<gray>Film: <white>{style}</white> · {format} · <white>{frame}'
@@ -51,7 +51,7 @@ camera-lore-sneak-menu: '<dark_gray>Sneak + click destro del mouse: menu della f
 camera-lore-timer: '<gray>Self-timer: <white>{seconds}'
 camera-menu-timer: <yellow>Autostima {seconds} s <gray>(passo nella foto)
 camera-menu-timer-off: <yellow>Nessuna autostima
-timer-countdown: '<gold>📷 Self-timer: <yellow>{seconds}</yellow> …'
+timer-countdown: "<gold>📷 Self-timer: <yellow>{seconds}</yellow> … Premi di nuovo per annullare."
 timer-running: <gray>Il self-timer sta già correndo.
 camera-menu-title: Fotocamera
 camera-menu-format: <yellow>Formato {format} <gray>({maps} mappe)
@@ -74,7 +74,7 @@ gallery-likes: <red>❤ <gray>{likes}
 gallery-likes-yours: <red>❤ <gray>{likes} (ti piace)
 gallery-like: <yellow>Fare clic su come
 gallery-unlike: <yellow>Clicca per tornare come
-gallery-print: <yellow>Maiusc-click per una stampa ({maps} carta)
+gallery-print: "<yellow>Maiusc-click per una stampa · {maps}"
 gallery-remove: <red>Fare clic su Shift-right per abbatterlo
 gallery-sort-new: <yellow>Nuovo primo
 gallery-sort-top: <yellow>Più amato prima
@@ -131,12 +131,21 @@ commands:
           end:
             name: end
             aliases: []
-            description: "Termina subito il concorso"
+            description: "Conferma la chiusura anticipata del voto"
+            args:
+              confirm: "confirm"
       camera:
         name: camera
         aliases: []
         description: Stile cinematografico, formato e cornice della fotocamera in mano
       gallery:
+        sub:
+          release:
+            name: release
+            aliases: []
+            description: "Sblocca una foto moderata"
+            args:
+              map: ID
         name: gallery
         aliases: []
         description: Foto tutte messe in mostra, o quelle di un giocatore
@@ -171,6 +180,10 @@ commands:
         description: Dare una fotocamera a te o un giocatore
         args:
           player: PLAYER
+      capture-form:
+        name: capture-form
+        aliases: []
+        description: "Apri il modulo per le foto amministrative"
       capture:
         name: capture
         aliases: []
@@ -215,7 +228,7 @@ collections:
   delete: "Elimina album"
   delete-confirm: "Eliminare album e accessi? Le foto originali e le stampe esistenti restano."
   photo-owner: "Clic: stampa la foto completa. Maiusc-clic: rimuovi dall’album."
-  photo-reader: "Clicca per stampare la foto completa usando la tua carta."
+  photo-reader: "Clicca per stampare tutta la foto."
   result-saved: "<green>Album salvato."
   result-missing: "<red>Album o foto non trovato."
   result-denied: "<red>Non hai accesso a questo album o foto."
@@ -320,6 +333,8 @@ panel:
   quality-desc: "Le foto più fini guardano meglio bordi e piccoli dettagli; richiedono più tempo di sviluppo."
 feature-off: "<red>Questa funzione è disattivata su questo server."
 switches:
+  shutter-sound: "I giocatori vicini sentono lo scatto"
+  public-results: "Annuncia i vincitori ai fotografi"
   camera: "L'intero plugin: la fotocamera, i suoi menu e comandi"
   craftable: "La fotocamera si può fabbricare"
   film: "Ogni foto usa la pellicola"
@@ -347,7 +362,7 @@ switches:
   postcards: "Cartoline con un saluto"
   contest: "Concorsi fotografici con voti e premio"
   admin-photos: "Foto admin da qualsiasi punto e fotocamere in regalo"
-  tutorial: "Tutorial nel menu principale (serve un riavvio)"
+  tutorial: "Tutorial nel menu principale"
   rankings: "Classifiche di foto e mi piace per Vystorm Boards (Core 0.67.0 o più recente)"
 placeholder:
   photos: "Foto nell'album del giocatore"
@@ -362,6 +377,8 @@ placeholder:
   camera_cooldown: "Secondi alla prossima foto del giocatore"
 feature-needs: "<red>Questo richiede «{name}» ({switch}), che è disattivato su questo server."
 switch-names:
+  shutter-sound: "Suono di scatto"
+  public-results: "Risultati pubblici del concorso"
   camera: "Foto della fotocamera"
   craftable: "Ricetta della fotocamera"
   film: "Costo della pellicola"
@@ -423,3 +440,49 @@ rankings:
 area-flag:
   take-photos: "Fotografia"
   take-photos-desc: "Se questa opzione è negata, i giocatori in questa zona non possono scattare foto."
+
+qol:
+  remaining: "Cartoline ancora in attesa: {count}."
+  tools: "Strumenti album"
+  all-worlds: "Tutti i mondi"
+  hub: "Centro"
+  community: "Comunità"
+  clear: "Cancella filtri"
+  collect: "Ritira cartoline ({count})"
+  lose-likes: "Ritirare la foto e perdere {count} mi piace?"
+  end: "Terminare il concorso?"
+  end-console: "{contest}. Per chiudere il voto usa /snapshot contest end confirm."
+  capture: "Scatta foto"
+storage-error: "Salvataggio fallito. Contatta lo staff."
+camera-full: "A {player} serve uno spazio libero."
+gallery-required: "Per partecipare serve una galleria disponibile."
+photo-removed: "Lo staff ha rimosso la foto {map} dalla galleria e dal concorso."
+capture-options: "Dimensioni: 1x1–8x8. Qualità: normal, fine, finer, finest."
+postcard-collected: "Ritirate {count} cartoline."
+timer-cancelled: "Timer annullato senza consumare pellicola."
+missing-tile: "Mappa {map} mancante."
+film-refund: "Restituite {count} unità di pellicola per uno scatto interrotto."
+prints-waiting: "{count} stampe in attesa. Libera spazio e apri il tuo album."
+temporary-photo: "Salvataggio disattivato. La foto dura fino al riavvio."
+tile-browser: "Maiusc + clic destro per scegliere una tessera"
+photo-queued: "Posizione {position}. Premi di nuovo per annullare."
+shared-by: "Condiviso da {player}"
+select-photos: "Scegli foto"
+save-selection: "Aggiungi selezione ({count})"
+name-error: "Scegli un nome univoco di 1–24 lettere, numeri, trattini o trattini bassi."
+format-fallback: "Formato non disponibile. La fotocamera usa {format}. Premi di nuovo per scattare."
+gallery-held: "Bloccata dallo staff: {reason}"
+gallery-released: "Foto sbloccata per la pubblicazione."
+moderation-reason: "Perché bloccare questa foto?"
+postcard-blocked: "Il destinatario non accetta le tue cartoline."
+postcard-limit-time: "Limite di {max} al giorno. Prossima cartolina tra {minutes} min."
+postcard-preview: "Accovacciati e fai clic destro per vedere la foto intera"
+preview-photo: "Anteprima foto"
+likes-summary: "Foto {map}: {count} nuovi mi piace"
+replace-entry: "Sostituire la foto {map}? Perderai {votes} voti e l’orario di iscrizione."
+partial-print: "Stampare le {count} tessere disponibili su {total}?"
+storage-summary: "{maps} mappe salvate, {bytes} byte di immagini PNG."
+archive-preview: "Archiviare le mappe {maps}? Galleria {gallery}, concorso {contest}, raccolte {albums}."
+archived: "Mappe {maps} archiviate."
+entry-withdrawn: "Foto {map} ritirata dal concorso."
+film-waiting: "{count} unità di pellicola da ritirare. Libera spazio e apri il tuo album."

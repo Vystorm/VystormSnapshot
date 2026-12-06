@@ -3,7 +3,8 @@ permission: vystormsnapshot.use
 pages:
   - title: 'Tirar uma foto'
     text: |
-      Segure uma câmera e clique com o botão direito para fotografar. Vira um mapa para pendurar.
+      Confira o comando do obturador na câmera. Por padrão, o botão direito usa a luneta e o esquerdo tira a foto. Coloque o mapa em uma moldura.
+      Se o botão direito for o obturador, mire normalmente e clique com o botão direito.
   - title: 'Álbum e galeria'
     text: |
       /snapshot abre seu álbum. Exponha fotos na galeria ou compartilhe álbuns privados.

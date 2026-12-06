@@ -19,8 +19,14 @@ final class SnapshotPanel {
     record Choice(String id, String label, String selected, List<Option> options, String description) {
         Choice(String id, String label, String selected, List<Option> options) { this(id, label, selected, options, ""); }
     }
+    record AlbumNavigation(boolean tools) {}
     record View(String title, String subtitle, Material icon, List<Row> rows, String selected,
-                int page, int pages, String search, List<Choice> choices, List<Button> footer) {}
+                int page, int pages, String search, List<Choice> choices, List<Button> footer, AlbumNavigation album) {
+        View(String title, String subtitle, Material icon, List<Row> rows, String selected, int page, int pages,
+             String search, List<Choice> choices, List<Button> footer) {
+            this(title, subtitle, icon, rows, selected, page, pages, search, choices, footer, null);
+        }
+    }
     interface Actions {
         Result run(Player player, String action, String value);
         /** Buttons that hand the player over (picker, prompt) get the panel action itself (1.22.0). */
@@ -32,6 +38,22 @@ final class SnapshotPanel {
     static Panel render(PanelContext ctx, View view, Actions actions) {
         Panel panel = Panel.page(view.title()).subtitle(view.subtitle()).icon(Ui.item(view.icon()))
                 .size(view.choices().isEmpty() ? Panel.Size.LARGE : Panel.Size.MEDIUM);
+        if (view.album() != null) {
+            AlbumNavigation nav = view.album();
+            panel.child(Ui.tabs("album-navigation").lazyTab("photos", ctx.text("panel.photos"))
+                    .lazyTab("tools", ctx.text("qol.tools")).lazyTab("hub", ctx.text("qol.hub"))
+                    .select(nav.tools() ? "tools" : "photos").onTab((a, tab) -> {
+                        if (tab.equals("hub")) {
+                            a.closeAndThen(p -> actions.run(p, "hub", ""));
+                            return Result.ok();
+                        }
+                        return change(a, actions, "album-tab", tab);
+                    }));
+            if (nav.tools()) {
+                for (Button button : view.footer()) panel.child(button(ctx, button, actions));
+                return panel;
+            }
+        }
         if (view.search() != null) panel.child(Ui.input("search", ctx.text("panel.search")).value(view.search()).maxLength(200)
                 .search((a, value) -> change(a, actions, "search", value)));
         if (!view.choices().isEmpty()) {
@@ -67,7 +89,7 @@ final class SnapshotPanel {
                     Ui.button("next").label(ctx.text("collections.next")).icon(Ui.item(Material.ARROW)).ghost()
                     .disabled(view.page() + 1 >= view.pages()).onClick(a -> change(a, actions, "page", Integer.toString(view.page() + 1))));
         }
-        for (Button button : view.footer()) panel.footer(button(ctx, button, actions));
+        if (view.album() == null) for (Button button : view.footer()) panel.footer(button(ctx, button, actions));
         return panel;
     }
 

@@ -60,10 +60,17 @@ class PhotoQualityTest {
         int whites = 0;
         for (int x = 0; x < 8; x++) whites += dither.pixel(x, 0x707070, palette);
         assertTrue(whites == 0, "a dark grey the palette cannot show stays black: the own error passed on is capped");
-        Dither gradient = new Dither(64);
+        Dither flat = new Dither(16);
+        int flatLight = 0;
+        for (int y = 0; y < 4; y++) { for (int x = 0; x < 16; x++) flatLight += flat.pixel(x, 0x7D7D7D, palette); flat.nextRow(); }
+        assertEquals(0, flatLight, "a smooth area (a sky) passes no error on: one calm colour instead of speckles");
+        Dither textured = new Dither(16);
         int light = 0;
-        for (int x = 0; x < 64; x++) light += gradient.pixel(x, 0x7D7D7D, palette);
-        assertTrue(light > 0 && light < 64, "close to the threshold the pattern mixes both colours: " + light);
+        for (int y = 0; y < 4; y++) { for (int x = 0; x < 16; x++) light += textured.pixel(x, ((x + y) & 1) == 0 ? 0x7D7D7D : 0x6D6D6D, palette); textured.nextRow(); }
+        assertTrue(light > 0 && light < 64, "where the picture has detail the pattern still mixes both colours: " + light);
+        assertEquals(0f, Dither.share(Dither.CALM));
+        assertEquals(1f, Dither.share(Dither.ACTIVE));
+        assertEquals(0.5f, Dither.share((Dither.CALM + Dither.ACTIVE) / 2));
         Dither framed = new Dither(4);
         framed.pixel(0, 0x7F7F7F, palette);
         framed.skip(1);
@@ -89,7 +96,7 @@ class PhotoQualityTest {
     }
 
     @Test void photosAreWrittenInTheBackgroundAndCloseWaitsForThem(@org.junit.jupiter.api.io.TempDir java.nio.file.Path folder) throws Exception {
-        PhotoStore store = new PhotoStore(folder, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT);
+        PhotoStore store = new PhotoStore(folder, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT::write);
         byte[] pixels = new byte[Optics.SIZE * Optics.SIZE];
         pixels[5] = 1;
         List<Exception> failures = new java.util.concurrent.CopyOnWriteArrayList<>();

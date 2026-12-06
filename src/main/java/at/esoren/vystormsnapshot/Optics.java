@@ -60,6 +60,16 @@ public final class Optics {
             return new double[]{d[0] / length, d[1] / length, d[2] / length};
         }
 
+        boolean inFrame(org.bukkit.util.Vector offset) {
+            double depth = project(offset, f);
+            return depth > 0 && Math.abs(project(offset, right)) <= depth * tan
+                    && Math.abs(project(offset, up)) <= depth * tan * height / width;
+        }
+
+        private static double project(org.bukkit.util.Vector v, double[] axis) {
+            return v.getX() * axis[0] + v.getY() * axis[1] + v.getZ() * axis[2];
+        }
+
         /** Width in blocks of one pixel seen at {@code distance} blocks straight ahead. */
         public double pixelWidth(double distance) { return distance * 2 * tan / width; }
     }

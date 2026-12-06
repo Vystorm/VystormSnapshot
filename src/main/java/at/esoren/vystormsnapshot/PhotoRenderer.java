@@ -14,26 +14,38 @@ import org.bukkit.map.MapView;
 final class PhotoRenderer extends MapRenderer {
     private Supplier<byte[]> source;
     private boolean drawn;
+    private long retryAt;
+    private final java.util.function.LongSupplier clock;
+
 
     PhotoRenderer(byte[] pixels) {
         this(() -> pixels);
     }
 
-    /** {@code source} is asked once, on the first render; null means the photo cannot be read and the map stays empty. */
+    /** A failed read retains the supplier so a repaired image can be drawn on a later visit. */
     PhotoRenderer(Supplier<byte[]> source) {
+        this(source, System::currentTimeMillis);
+    }
+
+    PhotoRenderer(Supplier<byte[]> source, java.util.function.LongSupplier clock) {
         super(false);
         this.source = source;
+        this.clock = clock;
     }
 
     @Override
     @SuppressWarnings({"deprecation", "removal"})
     public void render(MapView map, MapCanvas canvas, Player player) {
         if (drawn) return;
-        drawn = true;
-        Supplier<byte[]> from = source;
+        long now = clock.getAsLong();
+        if (now < retryAt) return;
+        byte[] pixels = source.get();
+        if (pixels == null) {
+            retryAt = now + 30_000;
+            return;
+        }
         source = null;
-        byte[] pixels = from == null ? null : from.get();
-        if (pixels == null) return;
+        drawn = true;
         for (int i = 0; i < pixels.length; i++) canvas.setPixel(i % Optics.SIZE, i / Optics.SIZE, pixels[i]);
     }
 }

@@ -35,7 +35,7 @@ class StatusTest {
     }
 
     private SnapshotPlugin plugin(SnapshotPlugin.TextureState state, SkinCache skins) throws Exception {
-        SnapshotPlugin snapshot = mock(SnapshotPlugin.class, CALLS_REAL_METHODS);
+        SnapshotPlugin snapshot = TestCore.snapshot(CALLS_REAL_METHODS);
         field(snapshot, "lang", mock(Lang.class));
         field(snapshot, "textureState", state);
         field(snapshot, "textureProblem", "");

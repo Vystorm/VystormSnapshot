@@ -45,13 +45,13 @@ class CameraStagesTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        snapshot = mock(SnapshotPlugin.class, CALLS_REAL_METHODS);
+        snapshot = TestCore.snapshot(CALLS_REAL_METHODS);
         NamespacedKey key = NamespacedKey.minecraft("camera");
         var field = SnapshotPlugin.class.getDeclaredField("cameraKey");
         field.setAccessible(true);
         field.set(snapshot, key);
-        doReturn("VystormSnapshot").when(snapshot).getName();
-        doReturn(true).when(snapshot).isEnabled();
+        doReturn("VystormSnapshot").when(snapshot.host).getName();
+        doReturn(true).when(snapshot.host).isEnabled();
         doNothing().when(snapshot).openCameraMenu(any());
         ItemMeta meta = mock(ItemMeta.class);
         PersistentDataContainer data = mock(PersistentDataContainer.class);
@@ -80,7 +80,7 @@ class CameraStagesTest {
         field.setAccessible(true);
         field.set(snapshot, flags);
         when(player.isSneaking()).thenReturn(false);
-        var click = new PlayerInteractEvent(player, Action.RIGHT_CLICK_BLOCK, camera,
+        var click = new PlayerInteractEvent(player, Action.LEFT_CLICK_BLOCK, camera,
                 mock(Block.class), BlockFace.UP, EquipmentSlot.HAND);
 
         stages.fire(click);

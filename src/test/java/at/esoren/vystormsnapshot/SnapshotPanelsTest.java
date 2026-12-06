@@ -33,7 +33,7 @@ class SnapshotPanelsTest {
     }
 
     @BeforeEach void setup() throws Exception {
-        plugin = mock(SnapshotPlugin.class); when(plugin.isEnabled()).thenReturn(true); when(plugin.getName()).thenReturn("VystormSnapshot");
+        plugin = TestCore.snapshot(org.mockito.Mockito.RETURNS_DEFAULTS); when(plugin.host.isEnabled()).thenReturn(true); when(plugin.host.getName()).thenReturn("VystormSnapshot");
         owner = player(); reader = player();
         when(plugin.galleryOn(any())).thenReturn(true); when(plugin.galleryPrints()).thenReturn(true);
         when(plugin.contestEnabled()).thenReturn(true);
@@ -47,10 +47,38 @@ class SnapshotPanelsTest {
         doAnswer(call -> { registered.put(call.getArgument(0), call.getArgument(1)); return null; }).when(panels).register(anyString(), any());
         var core = TestCore.api();
         try (var factory = mockStatic(Panels.class)) {
-            factory.when(() -> Panels.of(plugin)).thenReturn(panels);
+            factory.when(() -> Panels.of(plugin.host)).thenReturn(panels);
             screens = new SnapshotPanels(plugin, core, lang, album, gallery, contest, new CollectionsMenu(plugin, core, data, lang));
         }
         screens.register();
+    }
+
+    @Test void albumFiltersAndDestinationsFollowCurrentState() throws Exception {
+        photo(1, owner);
+        var s = new SnapshotPanels.State();
+        s.tools = true;
+        when(plugin.activeContest()).thenReturn(true);
+        when(plugin.contestTitle(owner)).thenReturn("Contest: Coast (20 min left)");
+        var doc = document(owner, "album", s);
+        assertTrue(PanelTesting.find(doc, "contest").toString().contains("Coast"));
+        assertTrue(PanelTesting.find(doc, "world").toString().contains("world"));
+        screens.open(owner, "album", 2, "world", "coast", null, null, false);
+        assertTrue(screens.run(owner, "album", "world", "").success());
+        verify(plugin).pickAlbumWorld(eq(owner), eq("coast"), any());
+        screens.run(owner, "album", "clear", "");
+        registered.get("album").fallback().accept(owner);
+        verify(plugin).openAlbumChest(owner, 0, null, null);
+        screens.run(owner, "album", "contest", "");
+        verify(plugin).openContest(owner);
+        screens.run(owner, "album", "hub", "");
+        verify(plugin).openHub(owner);
+        var switches = SnapshotPlugin.class.getDeclaredField("switches");
+        switches.setAccessible(true);
+        switches.set(plugin, Feature.Switches.without(Feature.SEARCH, Feature.COLLECTIONS));
+        assertNull(PanelTesting.find(document(owner, "album", s), "collections"));
+        assertFalse(screens.run(owner, "album", "collections", "").success());
+        s.tools = false;
+        assertNull(PanelTesting.find(document(owner, "album", s), "search"));
     }
 
     private void photo(int id, Player photographer) {
@@ -75,7 +103,7 @@ class SnapshotPanelsTest {
     @Test void givenUnavailableOrFailingPanels_whenAlbumOpened_thenOriginalFilteredChestIsUsed() throws Exception {
         doCallRealMethod().when(plugin).openPanel(any(), anyString(), anyInt(), any(), any(), any(), any(), anyBoolean());
         doCallRealMethod().when(plugin).openAlbum(any(), anyInt(), any(), any());
-        when(plugin.getLogger()).thenReturn(Logger.getAnonymousLogger());
+        when(plugin.host.getLogger()).thenReturn(Logger.getAnonymousLogger());
         // No registered Panels: the original opener remains usable.
         plugin.openAlbum(owner, 2, "world", "castle");
         verify(plugin).openAlbumChest(owner, 2, "world", "castle");
@@ -133,7 +161,7 @@ class SnapshotPanelsTest {
         assertNotNull(PanelTesting.find(document(reader, "contest-picker", s), "empty"));
         contest.close();
         assertFalse(screens.run(reader, "contest", "vote", "1").success());
-        verify(plugin, never()).contestVote(any(), anyInt(), anyBoolean());
+        verify(plugin, never()).contestVote(any(), anyInt());
     }
 
     @Test void givenSharedCollection_whenAccessRevoked_thenStalePrintAndEditAreRejected() throws Exception {
@@ -195,7 +223,7 @@ class SnapshotPanelsTest {
         when(plugin.formats()).thenReturn(List.of("1x1")); when(plugin.formats(any())).thenReturn(List.of("1x1")); when(plugin.formatOf(any())).thenReturn("1x1");
         when(plugin.frames()).thenReturn(List.of(Style.Frame.NONE)); when(plugin.frameOf(any())).thenReturn(Style.Frame.NONE);
         when(plugin.timers()).thenReturn(List.of(0));
-        when(plugin.getConfig()).thenReturn(new org.bukkit.configuration.file.YamlConfiguration());
+        when(plugin.host.getConfig()).thenReturn(new org.bukkit.configuration.file.YamlConfiguration());
         assertTrue(screens.open(owner, "camera", 0, null, null, null, null, false));
         screenHidesHand(owner, selected, 5);
         assertTrue(registered.get("camera").access().test(owner), "the open camera menu must stay allowed");

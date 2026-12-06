@@ -120,7 +120,7 @@ class SwitchesTest {
     }
 
     private SnapshotPlugin plugin(Feature... off) throws Exception {
-        SnapshotPlugin snapshot = mock(SnapshotPlugin.class, CALLS_REAL_METHODS);
+        SnapshotPlugin snapshot = TestCore.snapshot(CALLS_REAL_METHODS);
         field(snapshot, "cameraKey", NamespacedKey.minecraft("camera"));
         field(snapshot, "lang", mock(Lang.class));
         field(snapshot, "core", mock(API.class, RETURNS_DEEP_STUBS));
@@ -128,9 +128,9 @@ class SwitchesTest {
         field(snapshot, "leftClick", true);
         field(snapshot, "lastShot", new HashMap<UUID, Long>());
         field(snapshot, "textureHinted", java.util.concurrent.ConcurrentHashMap.newKeySet());
-        doReturn("VystormSnapshot").when(snapshot).getName();
-        doReturn(true).when(snapshot).isEnabled();
-        doReturn(new YamlConfiguration()).when(snapshot).getConfig();
+        doReturn("VystormSnapshot").when(snapshot.host).getName();
+        doReturn(true).when(snapshot.host).isEnabled();
+        doReturn(new YamlConfiguration()).when(snapshot.host).getConfig();
         return snapshot;
     }
 
@@ -238,9 +238,9 @@ class SwitchesTest {
         YamlConfiguration config = new YamlConfiguration();
         config.set(Feature.TEXTURES.path, false);
         config.set(Feature.CRAFTABLE.path, false);
-        doReturn(config).when(snapshot).getConfig();
-        doNothing().when(snapshot).reloadConfig();
-        doNothing().when(snapshot).saveConfig();
+        doReturn(config).when(snapshot.host).getConfig();
+        doNothing().when(snapshot.host).reloadConfig();
+        doNothing().when(snapshot.host).saveConfig();
         var load = SnapshotPlugin.class.getDeclaredMethod("load");
         load.setAccessible(true);
         try (var bukkit = mockStatic(org.bukkit.Bukkit.class)) {
@@ -257,15 +257,15 @@ class SwitchesTest {
 
     @Test void givenTutorialOff_whenThePluginStarts_thenNoTutorialIsRegistered() throws Exception {
         for (boolean enabled : List.of(true, false)) {
-            SnapshotPlugin plugin = mock(SnapshotPlugin.class);
+            SnapshotPlugin plugin = TestCore.snapshot(org.mockito.Mockito.RETURNS_DEFAULTS);
             API core = mock(API.class);
             field(plugin, "core", core);
             YamlConfiguration config = new YamlConfiguration();
             config.set("tutorial.enabled", enabled);
-            when(plugin.getConfig()).thenReturn(config);
+            when(plugin.host.getConfig()).thenReturn(config);
             doCallRealMethod().when(plugin).registerTutorial();
             plugin.registerTutorial();
-            verify(core, times(enabled ? 1 : 0)).registerTutorial(plugin);
+            verify(core, times(enabled ? 1 : 0)).registerTutorial(plugin.host);
         }
     }
 

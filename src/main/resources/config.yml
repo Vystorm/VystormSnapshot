@@ -3,7 +3,7 @@
 # arrives as a map. Photos are stored as PNG files in plugins/VystormSnapshot/photos/<map id>.png.
 #
 # Every feature has an on/off switch (all on by default). They are listed in Vystorm Core's /vadmin features and
-# apply at once without a restart, except tutorial.enabled. A switched-off feature does nothing, its commands answer
+# apply at once without a restart. A switched-off feature does nothing, its commands answer
 # "This feature is switched off on this server." and its placeholders are empty. Photos, albums, captions,
 # collections, the gallery, postcards and contests stay saved and are used again when the switch is turned back on.
 
@@ -15,6 +15,8 @@ camera:
   material: SPYGLASS
   # left-click or right-click
   trigger: left-click
+  # Play the shutter sound to nearby players when a photo is taken.
+  shutter-sound: true
   # Recipe: III / IGI / IRI (I = iron ingot, G = glass pane, R = redstone). false: only /snapshot give.
   craftable: true
   # Swap-hand key (F) with the camera in the main hand opens the camera menu (film style, format, frame, album).
@@ -177,6 +179,8 @@ postcards:
   per-day: 10
 
 contest:
+  # Announce results to photographers with camera access. Turn off to notify only entrants and subscribers.
+  public-results: true
   # Photo contest: /snapshot contest start <hours> <theme> (admins) opens a contest. Players enter one of their
   # gallery photos in /snapshot contest and vote once per photo (not for their own). When the time is up the photo with
   # the most votes wins (on a tie the earlier entry); everyone is told, and with Vystorm Core news on, a news post.
@@ -190,7 +194,7 @@ contest:
 admin-photos:
   enabled: true
 
-# Tutorial in the Vystorm Core main menu (/vmenu -> Tutorials). Needs a server restart to apply.
+# Tutorial in the Vystorm Core main menu (/vmenu -> Tutorials). Updated on reload with current Vystorm Core.
 tutorial:
   enabled: true
 

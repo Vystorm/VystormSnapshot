@@ -8,8 +8,8 @@ caption-saved: "<gray>已为整张照片保存说明，新的副本将包含说�
 caption-cleared: "<gray>已移除整张照片的说明。"
 album-title-world: "相册：{world}（{count}）· {page}/{pages}"
 camera-name: "<gold>相机"
-camera-lore-left: "<gray>左键拍照（消耗 1 张纸）"
-camera-lore-right: "<gray>右键拍照（消耗 1 张纸）"
+camera-lore-left: "<gray>左键拍照"
+camera-lore-right: "<gray>右键拍照"
 photo-name: "<gold>照片"
 photo-lore: "<gray>📷 {player} · {world} · {date}"
 developing: "<gray>📷 冲洗中……"
@@ -35,13 +35,13 @@ photo-where: "<dark_gray>{where}"
 done-big: "<green>📷 你的 {format} 照片已冲洗好：共 {maps} 张地图，请并排挂起来。"
 hold-camera: "<red>请将相机拿在主手。"
 usage-format: "<gray>/snapshot format FORMAT – 可用：{formats}"
-format-set: "<green>相机已设为 {format}（每张照片消耗 {maps} 张地图和同样数量的纸）。"
+format-set: "<green>相机已设为 {format} · {maps}"
 album-title: "相册（{count}）"
-album-reprint: "<yellow>左键重印（1 张纸）"
+album-reprint: "<yellow>左键重印"
 album-caption-key: "<yellow>Ctrl+Q：编辑说明"
 album-postcard-key: "<yellow>Q：作为明信片寄出"
 album-title-page: "相册（{count}）· 第 {page}/{pages} 页"
-album-reprint-all: "<yellow>Shift + 点击重印整张照片（{maps} 张纸）"
+album-reprint-all: "<yellow>Shift + 点击重印整张照片 · {maps}"
 album-previous: "<yellow>« 第 {page} 页"
 album-next: "<yellow>第 {page} 页 »"
 camera-lore-settings: "<gray>胶片：<white>{style}</white> · {format} · <white>{frame}"
@@ -50,7 +50,7 @@ camera-lore-sneak-menu: "<dark_gray>潜行 + 右键：相机菜单"
 camera-lore-timer: "<gray>自拍定时：<white>{seconds} 秒"
 camera-menu-timer: "<yellow>自拍定时 {seconds} 秒 <gray>（自己也能入镜）"
 camera-menu-timer-off: "<yellow>不使用自拍定时"
-timer-countdown: "<gold>📷 自拍定时：<yellow>{seconds}</yellow> ……"
+timer-countdown: "<gold>📷 自拍定时：<yellow>{seconds}</yellow> …… 再次按快门即可取消。"
 timer-running: "<gray>自拍定时已在进行中。"
 camera-menu-title: "相机"
 camera-menu-format: "<yellow>画幅 {format} <gray>（{maps} 张地图）"
@@ -73,7 +73,7 @@ gallery-likes: "<red>❤ <gray>{likes}"
 gallery-likes-yours: "<red>❤ <gray>{likes}（你已点赞）"
 gallery-like: "<yellow>点击点赞"
 gallery-unlike: "<yellow>点击取消点赞"
-gallery-print: "<yellow>Shift + 点击打印一份（{maps} 张纸）"
+gallery-print: "<yellow>Shift + 点击打印一份 · {maps}"
 gallery-remove: "<red>Shift + 右键撤下"
 gallery-sort-new: "<yellow>最新优先"
 gallery-sort-top: "<yellow>最多点赞优先"
@@ -133,12 +133,21 @@ commands:
           end:
             name: end
             aliases: []
-            description: "立即结束摄影比赛"
+            description: "确认提前结束投票"
+            args:
+              confirm: "confirm（确认）"
       camera:
         name: 相机设置
         aliases: []
         description: "手中相机的胶片风格、格式和相框"
       gallery:
+        sub:
+          release:
+            name: release
+            aliases: []
+            description: "解除照片的发布限制"
+            args:
+              map: ID
         name: 画廊
         aliases: []
         description: "所有人展出的照片，或某位玩家的照片"
@@ -173,6 +182,10 @@ commands:
         description: "给自己或一名玩家一台相机"
         args:
           player: 玩家
+      capture-form:
+        name: 拍摄表单
+        aliases: []
+        description: "打开管理员拍摄表单"
       capture:
         name: 拍摄
         aliases: []
@@ -218,7 +231,7 @@ collections:
   delete: "删除照片集"
   delete-confirm: "删除此照片集及分享权限？原始照片和已打印照片会保留。"
   photo-owner: "点击打印整张照片；Shift点击从照片集中移除。"
-  photo-reader: "点击消耗你的纸张打印整张照片。"
+  photo-reader: "点击打印整张照片。"
   result-saved: "<green>照片集已保存。"
   result-missing: "<red>未找到照片集或照片。"
   result-denied: "<red>你无权访问此照片集或照片。"
@@ -323,6 +336,8 @@ panel:
   quality-desc: "更精细的照片会更仔细地处理边缘和细小物体，冲洗时间更长。"
 feature-off: "<red>此功能在本服务器上已关闭。"
 switches:
+  shutter-sound: "附近玩家可听到拍照声"
+  public-results: "向摄影玩家公布获奖者"
   camera: "整个插件：相机、菜单和命令"
   craftable: "可以合成相机"
   film: "每张照片消耗胶片"
@@ -350,7 +365,7 @@ switches:
   postcards: "附问候的明信片"
   contest: "带投票和奖励的摄影比赛"
   admin-photos: "管理员任意位置拍照和赠送相机"
-  tutorial: "主菜单中的教程（需要重启）"
+  tutorial: "主菜单中的教程"
   rankings: "Vystorm Boards 的照片和点赞排行榜（需要 Core 0.67.0 或更新版本）"
 placeholder:
   photos: "玩家相册中的照片数"
@@ -365,6 +380,8 @@ placeholder:
   camera_cooldown: "距玩家下一张照片的秒数"
 feature-needs: "<red>这需要 “{name}”（{switch}），但它已在本服务器上关闭。"
 switch-names:
+  shutter-sound: "快门声"
+  public-results: "公开比赛结果"
   camera: "相机拍照"
   craftable: "相机配方"
   film: "胶卷消耗"
@@ -426,3 +443,49 @@ rankings:
 area-flag:
   take-photos: "拍照"
   take-photos-desc: "禁用后，站在此区域内的玩家无法拍照。"
+
+qol:
+  remaining: "仍待领取的明信片：{count}。"
+  tools: "相册工具"
+  all-worlds: "所有世界"
+  hub: "中心"
+  community: "社区"
+  clear: "清除筛选"
+  collect: "领取明信片（{count}）"
+  lose-likes: "撤下照片并失去 {count} 个赞吗？"
+  end: "结束比赛？"
+  end-console: "{contest}。要结束投票，请输入 /snapshot contest end confirm。"
+  capture: "拍摄照片"
+storage-error: "保存失败，请联系管理员。"
+camera-full: "{player} 需要一个空背包栏位。"
+gallery-required: "参赛需要可用的影展。"
+photo-removed: "管理员已从影展和比赛中移除照片 {map}。"
+capture-options: "尺寸：1x1–8x8。画质：normal、fine、finer、finest。"
+postcard-collected: "已领取 {count} 张明信片。"
+timer-cancelled: "自拍倒计时已取消，未消耗胶卷。"
+missing-tile: "缺少地图 {map}。"
+film-refund: "已为中断的拍摄退回 {count} 份胶卷。"
+prints-waiting: "有 {count} 张照片待领取。腾出背包空间后打开相册。"
+temporary-photo: "照片保存已关闭，此图像只保留到服务器重启。"
+tile-browser: "Shift + 右键选择分块"
+photo-queued: "排队位置 {position}。再次按快门即可取消。"
+shared-by: "由 {player} 分享"
+select-photos: "选择相册照片"
+save-selection: "添加已选照片（{count}）"
+name-error: "请输入唯一名称，长度 1 至 24，可使用字母、数字、下划线和连字符。"
+format-fallback: "该尺寸不可用，相机已调整为 {format}。再次按快门即可拍摄。"
+gallery-held: "管理员已禁止再次发布：{reason}"
+gallery-released: "照片已解除发布限制。"
+moderation-reason: "请输入禁止发布此照片的原因。"
+postcard-blocked: "收件人不接受你的明信片。"
+postcard-limit-time: "每天最多 {max} 张。再等 {minutes} 分钟即可发送。"
+postcard-preview: "潜行并右键查看完整照片"
+preview-photo: "预览照片"
+likes-summary: "照片 {map} 收到 {count} 个新赞"
+replace-entry: "替换参赛照片 {map}？原有的 {votes} 票及提交时间将被清除。"
+partial-print: "只打印 {total} 个分块中的 {count} 个可用分块？"
+storage-summary: "已保存 {maps} 张地图，PNG 图像共 {bytes} 字节。"
+archive-preview: "归档地图 {maps}？影展 {gallery}，比赛 {contest}，收藏集 {albums}。"
+archived: "已归档地图 {maps}。"
+entry-withdrawn: "参赛照片 {map} 已撤回。"
+film-waiting: "有 {count} 份退还的胶卷待领取。腾出背包空间后打开相册。"

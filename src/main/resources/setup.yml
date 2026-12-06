@@ -197,13 +197,13 @@
     {
       "id": "contest",
       "text": {
-        "en": "Allow photo contests (admins start them, players enter and vote)?",
-        "de": "Fotowettbewerbe erlauben (Admins starten, Spieler reichen ein und stimmen ab)?",
-        "fr": "Autoriser les concours photo (les admins lancent, les joueurs participent et votent) ?",
-        "it": "Consentire i concorsi fotografici (gli admin li avviano, i giocatori partecipano e votano)?",
-        "pt_br": "Permitir concursos de fotos (admins iniciam, jogadores participam e votam)?",
-        "ru": "Разрешить фотоконкурсы (админы запускают, игроки участвуют и голосуют)?",
-        "zh_cn": "允许摄影比赛（管理员发起，玩家参赛并投票）？"
+        "en": "Enable contests? Entries require the gallery.",
+        "de": "Wettbewerbe aktivieren? Beiträge brauchen die Galerie.",
+        "fr": "Activer les concours ? La galerie est nécessaire pour participer.",
+        "it": "Attivare i concorsi? Per partecipare serve la galleria.",
+        "pt_br": "Ativar concursos? As inscrições precisam da galeria.",
+        "ru": "Включить конкурсы? Для участия нужна галерея.",
+        "zh_cn": "启用比赛？参赛需要影展。"
       },
       "type": "choice",
       "recommended": "on",
@@ -282,6 +282,73 @@
           },
           "set": {
             "config.yml:postcards.enabled": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "textures",
+      "text": {
+        "en": "How should blocks look in photos?",
+        "de": "Wie sollen Blöcke auf Fotos aussehen?",
+        "fr": "Comment afficher les blocs sur les photos ?",
+        "it": "Come mostrare i blocchi nelle foto?",
+        "pt_br": "Como mostrar blocos nas fotos?",
+        "ru": "Как показывать блоки на фото?",
+        "zh_cn": "照片中的方块应如何显示？"
+      },
+      "type": "choice",
+      "recommended": "local",
+      "options": [
+        {
+          "id": "flat",
+          "label": {
+            "en": "Flat colours",
+            "de": "Flache Farben",
+            "fr": "Couleurs unies",
+            "it": "Colori uniformi",
+            "pt_br": "Cores sólidas",
+            "ru": "Сплошные цвета",
+            "zh_cn": "纯色"
+          },
+          "set": {
+            "config.yml:block-textures.enabled": false,
+            "config.yml:rendering.vanilla-textures.download": false,
+            "config.yml:rendering.vanilla-textures.accept-download": false
+          }
+        },
+        {
+          "id": "local",
+          "label": {
+            "en": "Local textures.zip",
+            "de": "Lokale textures.zip",
+            "fr": "Fichier textures.zip local",
+            "it": "textures.zip locale",
+            "pt_br": "textures.zip local",
+            "ru": "Локальный textures.zip",
+            "zh_cn": "本地 textures.zip"
+          },
+          "set": {
+            "config.yml:block-textures.enabled": true,
+            "config.yml:rendering.vanilla-textures.download": false,
+            "config.yml:rendering.vanilla-textures.accept-download": false
+          }
+        },
+        {
+          "id": "mojang",
+          "label": {
+            "en": "Allow downloading the Minecraft client from Mojang for its textures · I accept the Minecraft EULA",
+            "de": "Download des Minecraft-Clients von Mojang für Texturen erlauben · Ich akzeptiere die Minecraft-EULA",
+            "fr": "Autoriser le téléchargement du client Minecraft depuis Mojang pour ses textures · J’accepte le CLUF de Minecraft",
+            "it": "Consenti il download del client Minecraft da Mojang per le texture · Accetto l’EULA di Minecraft",
+            "pt_br": "Permitir baixar o cliente Minecraft da Mojang para obter texturas · Aceito o EULA do Minecraft",
+            "ru": "Разрешить загрузку клиента Minecraft с серверов Mojang для текстур · Я принимаю лицензионное соглашение Minecraft",
+            "zh_cn": "允许从 Mojang 下载 Minecraft 客户端以提取纹理 · 我接受 Minecraft 最终用户许可协议"
+          },
+          "set": {
+            "config.yml:block-textures.enabled": true,
+            "config.yml:rendering.vanilla-textures.download": true,
+            "config.yml:rendering.vanilla-textures.accept-download": true
           }
         }
       ]

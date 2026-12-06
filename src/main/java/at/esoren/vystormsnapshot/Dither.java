@@ -15,13 +15,26 @@ final class Dither {
      * coarse speckle; this keeps such areas calm and still smooths gradients the palette can follow.
      */
     static final int OWN_ERROR = 10;
+    /**
+     * Error is passed on only where the picture itself has detail: up to {@code CALM} (largest channel difference to the
+     * already developed neighbours left, up-left, up and up-right) nothing, from {@code ACTIVE} on the full share, linear
+     * in between. A smooth sky the palette cannot follow then gets clean colour steps instead of coloured speckles, while
+     * textures and edges keep their dithered detail. Looks only at pixels already developed, so it costs O(1) per pixel.
+     */
+    static final int CALM = 4, ACTIVE = 16;
+    private static final int NONE = -1;
     private final int width;
     private float[] current, next;
+    private int[] above, row;
 
     Dither(int width) {
         this.width = width;
         current = new float[(width + 2) * 3];
         next = new float[(width + 2) * 3];
+        above = new int[width];
+        row = new int[width];
+        java.util.Arrays.fill(above, NONE);
+        java.util.Arrays.fill(row, NONE);
     }
 
     /** The palette index for pixel {@code x} of the current row; call {@link #nextRow()} after the last pixel of a row. */
@@ -33,7 +46,10 @@ final class Dither {
         int wr = Math.round(Math.clamp(r, 0, 255)), wg = Math.round(Math.clamp(g, 0, 255)), wb = Math.round(Math.clamp(b, 0, 255));
         byte index = palette.matchFine(wr, wg, wb);
         int shown = palette.shown(index);
-        spread(x, own(r - (shown >> 16 & 255)), own(g - (shown >> 8 & 255)), own(b - (shown & 255)));
+        int input = rgb & 0xFFFFFF;
+        float share = share(activity(x, input));
+        row[x] = input;
+        if (share > 0) spread(x, own(r - (shown >> 16 & 255)) * share, own(g - (shown >> 8 & 255)) * share, own(b - (shown & 255)) * share);
         return index;
     }
 
@@ -41,6 +57,7 @@ final class Dither {
     void skip(int x) {
         int at = (x + 1) * 3;
         current[at] = current[at + 1] = current[at + 2] = 0;
+        row[x] = NONE;
     }
 
     void nextRow() {
@@ -48,6 +65,30 @@ final class Dither {
         current = next;
         next = done;
         java.util.Arrays.fill(next, 0);
+        int[] seen = above;
+        above = row;
+        row = seen;
+        java.util.Arrays.fill(row, NONE);
+    }
+
+    /** Largest channel difference of the input to the neighbours already developed (frames and borders count as none). */
+    private int activity(int x, int input) {
+        int most = difference(input, above[x]);
+        if (x > 0) most = Math.max(most, Math.max(difference(input, row[x - 1]), difference(input, above[x - 1])));
+        if (x + 1 < width) most = Math.max(most, difference(input, above[x + 1]));
+        return most;
+    }
+
+    private static int difference(int a, int b) {
+        if (b == NONE) return 0;
+        return Math.max(Math.abs((a >> 16 & 255) - (b >> 16 & 255)), Math.max(Math.abs((a >> 8 & 255) - (b >> 8 & 255)), Math.abs((a & 255) - (b & 255))));
+    }
+
+    /** The share of the error a pixel passes on for its activity. */
+    static float share(int activity) {
+        if (activity <= CALM) return 0;
+        if (activity >= ACTIVE) return 1;
+        return (activity - CALM) / (float) (ACTIVE - CALM);
     }
 
     private void spread(int x, float er, float eg, float eb) {

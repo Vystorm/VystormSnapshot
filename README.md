@@ -15,7 +15,7 @@
 - Photos remember where they were taken (coordinates and compass direction in the lore).
 - `/snapshot capture <world> <x> <y> <z> <yaw> <pitch>`: admins and the console take photos from any position (spawn boards, news, events).
 - Texts in seven languages (`lang/en.yml`, `de`, `fr`, `it`, `pt_br`, `ru` and `zh_cn`) through the Vystorm Core language system (player language, `/vadmin language audit`); `config.yml` is editable in game with `/vadmin config`.
-- Needs [Vystorm Core](https://www.spigotmc.org/resources/139848/) 0.66.0 or newer (free). What the build checks: Java 21 bytecode (`--release 21`), compiled against the Paper API 1.21.11 and, in `compat1206` and `compat1206Test`, against Paper 1.20.6. Use the Java version your server needs.
+- The craftable camera works in Lite mode when Core is missing or too old. Left-click to take a single-map photo. Install [Vystorm Core](https://www.spigotmc.org/resources/139848/) 0.66.0 or newer for settings, menus, albums, galleries and the other full-mode features. What the build checks: Java 21 bytecode (`--release 21`), compiled against the Paper API 1.21.11 and, in `compat1206` and `compat1206Test`, against Paper 1.20.6. Use the Java version your server needs.
 - Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2.
 
 ## Photo contest (1.15.0)
@@ -124,7 +124,7 @@ With Vystorm Core 0.74.0 or newer and Vystorm Protect, open **Plugins** in Prote
 
 ## Switches
 
-Every feature has an on/off switch in `config.yml` (all on by default except `rendering.vanilla-textures.download`, listed in Vystorm Core's `/vadmin features`, applied without a restart except `tutorial.enabled`): `camera.enabled` (the whole plugin), `camera.craftable`, `film-cost.enabled`, `saved-photos.enabled`, `big-photos.enabled`, `camera-menu.enabled`, `camera.menu-key`, `film-styles.enabled`, `photo-frames.enabled`, `self-timer.enabled`, `telephoto.enabled`, `selfie`, `flash.enabled`, `show-location`, `block-textures.enabled`, `rendering.player-skins`, `rendering.vanilla-textures.download` (off by default, also needs `rendering.vanilla-textures.accept-download`), `album.enabled`, `caption-search.enabled`, `captions.enabled`, `collections.enabled`, `gallery.enabled`, `gallery.prints`, `postcards.enabled`, `contest.enabled`, `admin-photos.enabled`, `rankings.enabled`, `tutorial.enabled`. A switched-off feature answers "This feature is switched off on this server."; `/snapshot search` with `album.enabled` off names that switch; photos, albums, captions, collections, the gallery, postcards and contests stay saved.
+Every feature has an on/off switch in `config.yml` (all on by default except `rendering.vanilla-textures.download`, listed in Vystorm Core's `/vadmin features`, applied on reload with current Core): `camera.enabled` (the whole plugin), `camera.craftable`, `film-cost.enabled`, `saved-photos.enabled`, `big-photos.enabled`, `camera-menu.enabled`, `camera.menu-key`, `film-styles.enabled`, `photo-frames.enabled`, `self-timer.enabled`, `telephoto.enabled`, `selfie`, `flash.enabled`, `show-location`, `block-textures.enabled`, `rendering.player-skins`, `rendering.vanilla-textures.download` (off by default, also needs `rendering.vanilla-textures.accept-download`), `album.enabled`, `caption-search.enabled`, `captions.enabled`, `collections.enabled`, `gallery.enabled`, `gallery.prints`, `postcards.enabled`, `contest.enabled`, `admin-photos.enabled`, `rankings.enabled`, `tutorial.enabled`. A switched-off feature answers "This feature is switched off on this server."; `/snapshot search` with `album.enabled` off names that switch; photos, albums, captions, collections, the gallery, postcards and contests stay saved.
 
 ## Placeholders
 
@@ -147,7 +147,7 @@ elements:
   - {type: top, source: "snapshot:photos", x: 16, y: 48, rows: 10}
 ```
 
-`rankings.enabled: false` removes both rankings at the next `/snapshot reload`. `/vadmin placeholders rankings snapshot` lists them. On a Core older than 0.67.0 the plugin runs as before and offers no rankings; it still needs Vystorm Core 0.66.0 or newer.
+`rankings.enabled: false` removes both rankings at the next `/snapshot reload`. `/vadmin placeholders rankings snapshot` lists them. With Core 0.66.x, full mode runs without rankings.
 
 ## Configuration
 
@@ -189,3 +189,18 @@ Copyright (c) 2026 Esoren / Vystorm
 
 Versions after 1.17.1 are licensed under the GNU General Public License v3.0 (GPL-3.0), see [LICENSE](LICENSE).
 Version 1.17.1 and earlier were released under the MIT License ([LICENSE-MIT-until-1.17.1.txt](LICENSE-MIT-until-1.17.1.txt)) and stay available under those terms.
+
+### Photo pickup and sharing
+
+Open your album after making inventory space to collect waiting prints. `/snapshot camera pickup` also collects prints and refundable film. A second shutter press cancels a queued shot or countdown. The camera describes the format and film cost for its current holder.
+
+Use `/snapshot camera swap-menu` to toggle the F-key shortcut, `sneak-selfie` to toggle the crouch gesture, or `selfie-mode` to switch the lens explicitly. These preferences stay with the player. Hold a photo and use `/snapshot camera location` to preview its coordinates and change whether new shared copies show them. Use `like-alerts` and `contest-news` under the same command to change notifications.
+
+Use `/snapshot postcards inbox` for pickup on demand or `auto` for immediate delivery. Use `block PLAYER` or `unblock PLAYER` to change sender permissions. Sneak and right-click a postcard from a wall photo to preview the full picture.
+
+### Photo administration
+
+- `/snapshot status storage` reports the map count and total PNG size. Append a map ID to preview a wall’s tiles and references. Append `archive` after the ID to move the originals to `photos/archive/`. Archived prints still render and their album metadata stays available.
+- `/snapshot reload album` and `/snapshot reload gallery` validate the repaired file before applying it. Restore the repaired data at its original path and retain your backup. Use `/snapshot reload map ID` to refresh a repaired PNG immediately.
+- `/snapshot gallery release ID` releases a moderation hold. Players can then publish the picture again.
+- `/snapshot capture WORLD X Y Z YAW PITCH WxH QUALITY PLAYER` sends the full set in wall order to the named online player.

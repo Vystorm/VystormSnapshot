@@ -12,13 +12,13 @@ final class GalleryMenuEntries {
     private GalleryMenuEntries() {}
 
     static void register(SnapshotPlugin plugin, PlayerMenuInterface playerMenu, Gallery gallery, Lang lang) {
-        playerMenu.register(plugin, PlayerMenuEntry.builder("photos")
+        playerMenu.register(plugin.host, PlayerMenuEntry.builder("photos")
                 .priority(220)
                 .visibleWhen((viewer, target) -> plugin.galleryOn(viewer) && gallery.count(target.getUniqueId()) > 0)
                 .icon((viewer, target) -> lang.lore(lang.name(new ItemStack(Material.PAINTING), viewer, "menu-photos", "player", target.getName()),
                         viewer, "menu-photos-lore", "count", Integer.toString(gallery.count(target.getUniqueId()))))
                 .onClick((viewer, target, click) -> {
-                    plugin.openGallery(viewer, 0, false, target.getUniqueId(), target.getName());
+                    plugin.openGallery(viewer, 0, plugin.preference(viewer, "gallery-top", false), target.getUniqueId(), target.getName());
                     return PlayerMenu.Result.KEEP;
                 })
                 .build());

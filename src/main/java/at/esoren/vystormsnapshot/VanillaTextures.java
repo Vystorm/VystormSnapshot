@@ -165,6 +165,19 @@ final class VanillaTextures implements AutoCloseable {
      * {@code 26.3-R0.1-SNAPSHOT} gives {@code 26.3}; Purpur's {@code 26.3.build.2659-alpha} also gives {@code 26.3}
      * (only the leading numeric version, which is what Mojang's version list knows).
      */
+    static String serverMinecraftVersion() {
+        String api = null;
+        try { api = org.bukkit.Bukkit.getMinecraftVersion(); }
+        catch (RuntimeException | LinkageError notThere) { /* Spigot or an old API: parse the Bukkit version */ }
+        return pick(api, org.bukkit.Bukkit.getBukkitVersion());
+    }
+
+    /** The game version from the server API when it is a plain version number, else parsed from the Bukkit version. */
+    static String pick(String apiVersion, String bukkitVersion) {
+        if (apiVersion != null && apiVersion.trim().matches("[0-9]+(?:[.][0-9]+)+")) return apiVersion.trim();
+        return minecraftVersion(bukkitVersion);
+    }
+
     static String minecraftVersion(String bukkitVersion) {
         if (bukkitVersion == null || bukkitVersion.isBlank()) return null;
         int dash = bukkitVersion.indexOf('-');

@@ -21,6 +21,8 @@ final class Postcards {
     private final Path file;
     private final AtomicFilesInterface files;
     private final Map<UUID, List<Card>> pending = new HashMap<>();
+    private final Set<UUID> inboxOnly = new HashSet<>();
+    private final Map<UUID, Set<UUID>> blocked = new HashMap<>();
     private final Map<UUID, List<Long>> sent = new HashMap<>();
 
     Postcards(Path file, AtomicFilesInterface files) {
@@ -30,6 +32,25 @@ final class Postcards {
         // a corrupt postcards.yml is set aside by Core instead of being overwritten by the next save
         YamlConfiguration yaml = files.readYaml(file, java.util.logging.Logger.getLogger("VystormSnapshot"));
         if (yaml == null) return;
+        for (String id : yaml.getStringList("inbox-only")) {
+            try { inboxOnly.add(UUID.fromString(id)); } catch (IllegalArgumentException ignored) {}
+        }
+        var filters = yaml.getConfigurationSection("blocked");
+        if (filters != null) for (String id : filters.getKeys(false)) {
+            try {
+                Set<UUID> ids = new HashSet<>();
+                for (String sender : filters.getStringList(id)) ids.add(UUID.fromString(sender));
+                blocked.put(UUID.fromString(id), ids);
+            } catch (IllegalArgumentException ignored) {}
+        }
+        ConfigurationSection history = yaml.getConfigurationSection("sent");
+        if (history != null) for (String id : history.getKeys(false)) {
+            try {
+                var times = new ArrayList<>(history.getLongList(id));
+                times.removeIf(time -> System.currentTimeMillis() - time >= 86_400_000L);
+                if (!times.isEmpty()) sent.put(UUID.fromString(id), times);
+            } catch (IllegalArgumentException ignored) { /* damaged sender id */ }
+        }
         ConfigurationSection all = yaml.getConfigurationSection("pending");
         if (all != null) for (String key : all.getKeys(false)) try {
             List<Card> cards = new ArrayList<>();
@@ -56,42 +77,85 @@ final class Postcards {
 
     boolean mayBeSent(UUID sender, long now, int perDay) { return allowed(sent.getOrDefault(sender, List.of()), now, perDay); }
 
-    void sentBy(UUID sender, long now) {
-        List<Long> times = sent.computeIfAbsent(sender, k -> new ArrayList<>());
-        times.removeIf(t -> now - t >= 86_400_000L);
-        times.add(now);
+    boolean inboxOnly(UUID owner) { return inboxOnly.contains(owner); }
+    boolean blocked(UUID owner, UUID sender) { return blocked.getOrDefault(owner, Set.of()).contains(sender); }
+
+    boolean deliveryMode(UUID owner, boolean inbox) {
+        boolean before = inboxOnly(owner);
+        if (inbox) inboxOnly.add(owner); else inboxOnly.remove(owner);
+        if (save()) return true;
+        if (before) inboxOnly.add(owner); else inboxOnly.remove(owner);
+        return false;
+    }
+
+    boolean block(UUID owner, UUID sender, boolean block) {
+        var ids = blocked.computeIfAbsent(owner, k -> new HashSet<>());
+        boolean before = ids.contains(sender);
+        if (block) ids.add(sender); else ids.remove(sender);
+        if (save()) return true;
+        if (before) ids.add(sender); else ids.remove(sender);
+        return false;
+    }
+
+    long minutesUntilAllowed(UUID owner, long now, int limit) {
+        var times = sent.getOrDefault(owner, List.of()).stream().filter(t -> now - t < 86_400_000L).sorted().toList();
+        return times.size() < limit ? 0 : (times.get(times.size() - limit) + 86_400_000L - now + 59_999) / 60_000;
     }
 
     int pending(UUID player) { return pending.getOrDefault(player, List.of()).size(); }
 
     /** Keeps a card for later; false when the recipient's mailbox is full or the file could not be written. */
     boolean keep(UUID to, Card card) {
+        return keep(to, card, false);
+    }
+
+    boolean keep(UUID to, Card card, boolean recordSend) {
         List<Card> cards = pending.computeIfAbsent(to, k -> new ArrayList<>());
         if (cards.size() >= MAX_PENDING) return false;
         cards.add(card);
+        if (recordSend) sent.computeIfAbsent(card.from(), key -> new ArrayList<>()).add(card.sent());
         if (save()) return true;
+        if (recordSend) sent.getOrDefault(card.from(), new ArrayList<>()).remove(Long.valueOf(card.sent()));
         cards.remove(card);
         if (cards.isEmpty()) pending.remove(to);
         return false;
     }
 
-    /** Takes up to {@code max} waiting cards (oldest first). */
-    List<Card> take(UUID to, int max) {
-        List<Card> cards = pending.get(to);
-        if (cards == null || max <= 0) return List.of();
-        List<Card> out = new ArrayList<>(cards.subList(0, Math.min(max, cards.size())));
-        cards.subList(0, out.size()).clear();
-        if (cards.isEmpty()) pending.remove(to);
-        save();
-        return out;
+    List<Card> waiting(UUID to) {
+        return List.copyOf(pending.getOrDefault(to, List.of()));
     }
+
+    boolean acknowledge(UUID to, Card card) {
+        List<Card> cards = pending.get(to);
+        int index = cards == null ? -1 : cards.indexOf(card);
+        if (index < 0) return false;
+        cards.remove(index);
+        if (save()) {
+            if (cards.isEmpty()) pending.remove(to);
+            return true;
+        }
+        cards.add(index, card);
+        return false;
+    }
+
+    private boolean writeFailed;
 
     private boolean save() {
         YamlConfiguration y = new YamlConfiguration();
+        long now = System.currentTimeMillis();
+        sent.values().forEach(times -> times.removeIf(time -> now - time >= 86_400_000L));
+        sent.values().removeIf(List::isEmpty);
+        sent.forEach((id, times) -> y.set("sent." + id, times));
+        y.set("inbox-only", inboxOnly.stream().map(UUID::toString).toList());
+        blocked.forEach((id, senders) -> y.set("blocked." + id, senders.stream().map(UUID::toString).toList()));
         y.createSection("pending");
         pending.forEach((to, cards) -> y.set("pending." + to, cards.stream().map(c -> Map.of("map", c.map(), "from", c.from().toString(),
                 "name", c.fromName(), "text", c.text(), "sent", c.sent())).toList()));
-        try { files.write(file, y); return true; }
-        catch (IOException failure) { return false; }
+        try { files.write(file, y); writeFailed = false; return true; }
+        catch (IOException | RuntimeException failure) {
+            if (!writeFailed) java.util.logging.Logger.getLogger("VystormSnapshot").warning("Could not save postcards.yml: " + failure);
+            writeFailed = true;
+            return false;
+        }
     }
 }

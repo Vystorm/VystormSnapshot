@@ -31,6 +31,14 @@ import org.junit.jupiter.api.Test;
 
 /** /snapshot through Core's command tree with the real language files: names, routing, completion and help. */
 class SnapshotCommandsTest {
+    @Test void permanentAliasAndPlayerFormats() throws Exception {
+        assertTrue(SnapshotPlugin.commandSpec(null).aliases().contains("vsnapshot"));
+        var p = mock(SnapshotPlugin.class);
+        var viewer = player(Locale.US, "vystormsnapshot.use");
+        when(p.formats(viewer)).thenReturn(List.of("1x1"));
+        assertEquals(List.of("1x1"), registration(p).suggest(viewer, "vsnapshot", new String[]{"format", ""}));
+    }
+
     private final List<String> chat = new ArrayList<>();
 
     private static String read(String name) throws Exception {
@@ -66,7 +74,7 @@ class SnapshotCommandsTest {
         CommandRegistration r = registration(null);
         String[] none = {""};
         assertEquals(List.of("albums", "search", "album", "camera", "contest", "gallery", "format", "caption", "help"), r.suggest(player(Locale.US, "vystormsnapshot.use"), "snapshot", none));
-        assertEquals(List.of("albums", "suchen", "album", "kamera", "contest", "galerie", "format", "beschriftung", "geben", "aufnehmen", "status", "neuladen", "hilfe"),
+        assertEquals(List.of("albums", "suchen", "album", "kamera", "contest", "galerie", "format", "beschriftung", "geben", "aufnahmeformular", "aufnehmen", "status", "neuladen", "hilfe"),
                 r.suggest(player(Locale.GERMANY, "vystormsnapshot.use", "vystormsnapshot.admin"), "schnappschuss", none));
         assertEquals(List.of("albums", "搜索", "相册", "相机设置", "contest", "画廊", "格式", "说明", "帮助"), r.suggest(player(Locale.SIMPLIFIED_CHINESE, "vystormsnapshot.use"), "相机", none));
         assertEquals(List.of(), r.suggest(player(Locale.US), "snapshot", none), "without vystormsnapshot.use nothing");
@@ -213,7 +221,7 @@ class SnapshotCommandsTest {
     @Test
     void givenRootAliases_whenRead_thenGermanAndChinese() throws Exception {
         CommandRegistration r = registration(null);
-        assertEquals(List.of(), r.fixedAliases());
+        assertEquals(List.of("vsnapshot"), r.fixedAliases());
         assertEquals("schnappschuss", r.lang().raw("de", "commands.snapshot.aliases"));
         assertEquals("相机", r.lang().raw("zh_cn", "commands.snapshot.aliases"));
     }

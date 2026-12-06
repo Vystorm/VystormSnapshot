@@ -3,7 +3,8 @@ permission: vystormsnapshot.use
 pages:
   - title: 'Take a photo'
     text: |
-      Hold a camera and right-click to take a photo of what you see. It becomes a map you can hang in an item frame.
+      Read the shutter gesture on your camera. By default, right-click looks through the spyglass and left-click takes a photo. Hang the resulting map in an item frame.
+      With a right-click shutter, aim normally and right-click to shoot.
   - title: 'Album and gallery'
     text: |
       /snapshot opens your album. Put photos on show in the gallery or share private albums with friends.

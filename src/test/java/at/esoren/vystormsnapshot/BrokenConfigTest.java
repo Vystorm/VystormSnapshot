@@ -30,7 +30,7 @@ class BrokenConfigTest {
 
     /** The plugin with Bukkit's JavaPlugin config behaviour: reloadConfig() swallows parse errors and leaves an empty config. */
     SnapshotPlugin plugin() {
-        SnapshotPlugin plugin = mock(SnapshotPlugin.class, CALLS_REAL_METHODS);
+        SnapshotPlugin plugin = TestCore.snapshot(CALLS_REAL_METHODS);
         FileConfiguration[] config = {null};
         File file = folder.resolve("config.yml").toFile();
         Logger logger = Logger.getAnonymousLogger();
@@ -40,11 +40,11 @@ class BrokenConfigTest {
             @Override public void flush() { }
             @Override public void close() { }
         });
-        doReturn(folder.toFile()).when(plugin).getDataFolder();
-        doReturn(logger).when(plugin).getLogger();
-        doAnswer(call -> { config[0] = bukkitLoad(file); return null; }).when(plugin).reloadConfig();
-        doAnswer(call -> { if (config[0] == null) config[0] = bukkitLoad(file); return config[0]; }).when(plugin).getConfig();
-        doAnswer(call -> { config[0].save(file); return null; }).when(plugin).saveConfig();
+        doReturn(folder.toFile()).when(plugin.host).getDataFolder();
+        doReturn(logger).when(plugin.host).getLogger();
+        doAnswer(call -> { config[0] = bukkitLoad(file); return null; }).when(plugin.host).reloadConfig();
+        doAnswer(call -> { if (config[0] == null) config[0] = bukkitLoad(file); return config[0]; }).when(plugin.host).getConfig();
+        doAnswer(call -> { config[0].save(file); return null; }).when(plugin.host).saveConfig();
         return plugin;
     }
 
@@ -62,19 +62,19 @@ class BrokenConfigTest {
         SnapshotPlugin plugin = plugin();
         for (boolean reload : new boolean[]{false, true}) {
             logged.clear();
-            String problem = SnapshotPlugin.readConfig(plugin, reload);
+            String problem = SnapshotPlugin.readConfig(plugin.host, reload);
             assertNotNull(problem, "the error is reported");
             assertArrayEquals(before, Files.readAllBytes(file), "config.yml was changed (reload=" + reload + ")");
             assertEquals(1, logged.stream().filter(r -> r.getLevel() == Level.SEVERE).count(), "one SEVERE line per load");
             assertTrue(logged.getFirst().getMessage().contains("line 4, column"), logged.getFirst().getMessage());
         }
-        verify(plugin, never()).saveConfig();
+        verify(plugin.host, never()).saveConfig();
     }
 
     @Test void givenValidConfigWithoutCaptionLength_whenRead_thenTheDefaultIsStillAdded() throws Exception {
         Path file = folder.resolve("config.yml");
         Files.writeString(file, "cooldown-seconds: 5\n", StandardCharsets.UTF_8);
-        assertNull(SnapshotPlugin.readConfig(plugin(), false));
+        assertNull(SnapshotPlugin.readConfig(plugin().host, false));
         assertEquals(80, YamlConfiguration.loadConfiguration(file.toFile()).getInt("captions.max-length"));
     }
 

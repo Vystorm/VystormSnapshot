@@ -32,6 +32,8 @@ enum Feature {
     /** Older key that keeps its name; declared as a feature. */
     SELFIE("selfie"),
     FLASH("flash.enabled"),
+    SHUTTER_SOUND("camera.shutter-sound"),
+    PUBLIC_RESULTS("contest.public-results"),
     /** Older key that keeps its name; declared as a feature. */
     SHOW_LOCATION("show-location"),
     TEXTURES("block-textures.enabled"),
@@ -51,7 +53,6 @@ enum Feature {
     ADMIN_PHOTOS("admin-photos.enabled"),
     /** Rankings for Vystorm Boards and placeholders (Core 0.67.0 or newer); applies on reload. */
     RANKINGS("rankings.enabled"),
-    /** Read once when the plugin starts. */
     TUTORIAL("tutorial.enabled");
 
     final String path;
@@ -77,9 +78,6 @@ enum Feature {
 
     /** Language key of the readable name shown in {@code /vadmin features}. */
     String label() { return "switch-names." + name().toLowerCase(Locale.ROOT).replace('_', '-'); }
-
-    /** Applies only after a server restart. */
-    boolean needsRestart() { return this == TUTORIAL; }
 
     /** The switches as read from a config; a missing key counts as on. */
     static final class Switches {

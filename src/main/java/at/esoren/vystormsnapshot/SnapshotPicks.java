@@ -41,7 +41,7 @@ final class SnapshotPicks {
             if (!picks.chosen().isEmpty()) chosen[0] = picks.chosen().getFirst();
             return Result.ok();
         }).build();
-        core.gui().pickers().players(plugin, player, pick, PickReturn.to(p -> {
+        core.gui().pickers().players(plugin.host, player, pick, PickReturn.to(p -> {
             if (chosen[0] == null) back.run();
             else plugin.greetingThenSend(p, map, plugin.byId(chosen[0].id()), chosen[0].name(), back);
         }));

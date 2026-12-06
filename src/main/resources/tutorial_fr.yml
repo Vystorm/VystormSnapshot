@@ -3,7 +3,8 @@ permission: vystormsnapshot.use
 pages:
   - title: 'Prendre une photo'
     text: |
-      Tenez un appareil et faites un clic droit pour photographier ce que vous voyez. La photo devient une carte à accrocher.
+      Le geste du déclencheur est indiqué sur l’appareil. Par défaut, le clic droit vise avec la longue-vue et le clic gauche prend la photo. Place la carte dans un cadre.
+      Si le clic droit déclenche la photo, visez normalement puis faites un clic droit.
   - title: 'Album et galerie'
     text: |
       /snapshot ouvre votre album. Exposez des photos dans la galerie ou partagez des albums privés.

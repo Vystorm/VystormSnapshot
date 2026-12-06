@@ -9,8 +9,8 @@ caption-saved: <gray>Запись сохранена для всей фотог�
 caption-cleared: <gray>Запись удалена со всей фотографии.
 album-title-world: 'Альбом: {world} ({count}) · {page}/{pages}'
 camera-name: <gold>Камера
-camera-lore-left: <gray>Левый клик, чтобы сделать фотографию (использует бумагу 1)
-camera-lore-right: <gray>Щелкните правой кнопкой мыши, чтобы сделать фотографию (используется бумага 1)
+camera-lore-left: "<gray>Левый клик, чтобы сделать фотографию"
+camera-lore-right: "<gray>Щелкните правой кнопкой мыши, чтобы сделать фотографию"
 photo-name: <gold>Фотография
 photo-lore: <gray>📷 {player} · {world} · {date}
 developing: <gray>Развитие ...
@@ -36,13 +36,13 @@ photo-where: <dark_gray>{where}
 done-big: '<green>Ваша фотография {format} готова: {maps} карты, повесьте их рядом.'
 hold-camera: <red>Держите камеру в главной руке.
 usage-format: '<gray>/snapshot format FORMAT – доступный: {formats}'
-format-set: <green>Камера установлена на {format} ({maps} карты и столько же бумаги на фото).
+format-set: "<green>Камера установлена на {format} · {maps}"
 album-title: Альбом ({count})
-album-reprint: <yellow>Левый клик для перепечатки (1 бумаг)
+album-reprint: "<yellow>Левый клик для перепечатки"
 album-caption-key: "<yellow>Ctrl+Q: изменить подпись"
 album-postcard-key: "<yellow>Q: отправить открыткой"
 album-title-page: Альбом ({count}) · страница {page}/{pages}
-album-reprint-all: <yellow>Shift-click для перепечатки всей картины ({maps})
+album-reprint-all: "<yellow>Shift-click для перепечатки всей картины · {maps}"
 album-previous: <yellow>« Страница {page}
 album-next: <yellow>Страница {page} »
 camera-lore-settings: '<gray>Фильм: <white>{style}</white> · {format} · <white>{frame}'
@@ -51,7 +51,7 @@ camera-lore-sneak-menu: '<dark_gray>Sneak + правый клик: меню ка
 camera-lore-timer: '<gray>Самостоятельный таймер: <white>{seconds} с'
 camera-menu-timer: <yellow>Самостоятельный таймер {seconds} с <gray>(Перейти к картине)
 camera-menu-timer-off: <yellow>Нет таймера
-timer-countdown: '<gold>- Самостоятельный таймер: <yellow>{seconds}</yellow> …'
+timer-countdown: "<gold>- Самостоятельный таймер: <yellow>{seconds}</yellow> … Нажмите спуск ещё раз для отмены."
 timer-running: <gray>Самовремя уже работает.
 camera-menu-title: Камера
 camera-menu-format: <yellow>Формат {format} <gray>({maps} карт)
@@ -74,7 +74,7 @@ gallery-likes: <red>❤ <gray>{likes}
 gallery-likes-yours: <red>❤ <gray>{likes} (понравилось)
 gallery-like: <yellow>Кликните, чтобы понравиться
 gallery-unlike: <yellow>Click to take your like скачать
-gallery-print: <yellow>Shift-click для печати ({maps})
+gallery-print: "<yellow>Shift-click для печати · {maps}"
 gallery-remove: <red>Shift-right-click скачать
 gallery-sort-new: <yellow>Первый новый
 gallery-sort-top: <yellow>Сначала понравилось
@@ -131,12 +131,21 @@ commands:
           end:
             name: end
             aliases: []
-            description: "Завершить фотоконкурс сейчас"
+            description: "Подтвердить досрочное завершение голосования"
+            args:
+              confirm: "confirm"
       camera:
         name: camera
         aliases: []
         description: Стиль фильма, формат и кадр камеры в руке
       gallery:
+        sub:
+          release:
+            name: release
+            aliases: []
+            description: "Разрешить публикацию заблокированного фото"
+            args:
+              map: ID
         name: gallery
         aliases: []
         description: Фотографии, которые все ставят на шоу, или фотографии одного игрока
@@ -171,6 +180,10 @@ commands:
         description: Дайте камеру себе или игроку
         args:
           player: PLAYER
+      capture-form:
+        name: capture-form
+        aliases: []
+        description: "Открыть форму съёмки для администратора"
       capture:
         name: capture
         aliases: []
@@ -215,7 +228,7 @@ collections:
   delete: "Удалить альбом"
   delete-confirm: "Удалить альбом и разрешения? Оригиналы и уже выданные копии сохранятся."
   photo-owner: "Нажать: распечатать всё фото. Shift-клик: убрать из альбома."
-  photo-reader: "Нажмите, чтобы распечатать всё фото за свою бумагу."
+  photo-reader: "Нажмите, чтобы напечатать всё фото."
   result-saved: "<green>Альбом сохранён."
   result-missing: "<red>Альбом или фото не найдены."
   result-denied: "<red>Нет доступа к этому альбому или фото."
@@ -320,6 +333,8 @@ panel:
   quality-desc: "Более качественные фото точнее передают края и мелкие детали; они проявляются дольше."
 feature-off: "<red>Эта функция выключена на этом сервере."
 switches:
+  shutter-sound: "Игроки поблизости слышат затвор"
+  public-results: "Объявлять победителей всем фотографам"
   camera: "Весь плагин: камера, её меню и команды"
   craftable: "Камеру можно скрафтить"
   film: "Каждое фото тратит плёнку"
@@ -347,7 +362,7 @@ switches:
   postcards: "Открытки с приветом"
   contest: "Фотоконкурсы с голосами и наградой"
   admin-photos: "Фото админа с любой точки и камеры в подарок"
-  tutorial: "Обучение в главном меню (нужен перезапуск)"
+  tutorial: "Обучение в главном меню"
   rankings: "Рейтинги фотографий и лайков для Vystorm Boards (Core 0.67.0 или новее)"
 placeholder:
   photos: "Фото в альбоме игрока"
@@ -362,6 +377,8 @@ placeholder:
   camera_cooldown: "Секунд до следующего фото игрока"
 feature-needs: "<red>Для этого нужна функция «{name}» ({switch}), а она отключена на этом сервере."
 switch-names:
+  shutter-sound: "Звук затвора"
+  public-results: "Публичные результаты конкурса"
   camera: "Фото с камеры"
   craftable: "Рецепт камеры"
   film: "Расход плёнки"
@@ -423,3 +440,49 @@ rankings:
 area-flag:
   take-photos: "Фотосъёмка"
   take-photos-desc: "Если съёмка запрещена, игроки в этой области не смогут делать фотографии."
+
+qol:
+  remaining: "Открыток осталось в очереди: {count}."
+  tools: "Инструменты альбома"
+  all-worlds: "Все миры"
+  hub: "Главное меню"
+  community: "Сообщество"
+  clear: "Сбросить фильтры"
+  collect: "Забрать открытки ({count})"
+  lose-likes: "Снять фото с выставки и потерять отметки «Нравится» ({count})?"
+  end: "Завершить конкурс?"
+  end-console: "{contest}. Чтобы завершить голосование, введите /snapshot contest end confirm."
+  capture: "Сделать снимок"
+storage-error: "Не удалось сохранить данные. Обратитесь к администрации."
+camera-full: "Игроку {player} нужна свободная ячейка."
+gallery-required: "Для участия нужна доступная галерея."
+photo-removed: "Администрация сняла фото №{map} с выставки и конкурса."
+capture-options: "Размер: 1x1–8x8. Качество: normal, fine, finer, finest."
+postcard-collected: "Получено открыток: {count}."
+timer-cancelled: "Таймер отменён без расхода плёнки."
+missing-tile: "Карта №{map} отсутствует."
+film-refund: "Возвращено единиц плёнки за прерванный снимок: {count}."
+prints-waiting: "Ожидают выдачи: {count}. Освободите место и откройте альбом."
+temporary-photo: "Сохранение выключено. Снимок исчезнет после перезапуска."
+tile-browser: "Shift + правая кнопка: выбрать часть"
+photo-queued: "Место в очереди: {position}. Нажмите спуск ещё раз для отмены."
+shared-by: "Автор общего альбома: {player}"
+select-photos: "Выбрать снимки"
+save-selection: "Добавить выбранные ({count})"
+name-error: "Выберите уникальное имя: 1–24 буквы, цифры, дефисы или подчёркивания."
+format-fallback: "Формат недоступен. Установлен {format}. Нажмите спуск ещё раз."
+gallery-held: "Заблокировано модератором: {reason}"
+gallery-released: "Публикация фото разрешена."
+moderation-reason: "Почему фото заблокировано?"
+postcard-blocked: "Получатель не принимает ваши открытки."
+postcard-limit-time: "Лимит: {max} за сутки. Следующая открытка через {minutes} мин."
+postcard-preview: "Крадитесь и нажмите правую кнопку, чтобы увидеть всю фотографию"
+preview-photo: "Просмотр фото"
+likes-summary: "Фото №{map}: новых отметок {count}"
+replace-entry: "Заменить фото №{map}? Голоса ({votes}) и время подачи будут потеряны."
+partial-print: "Напечатать доступные части: {count} из {total}?"
+storage-summary: "Сохранено карт: {maps}, объём PNG: {bytes} байт."
+archive-preview: "Архивировать карты {maps}? Галерея {gallery}, конкурс {contest}, коллекции {albums}."
+archived: "Карты {maps} архивированы."
+entry-withdrawn: "Фото №{map} снято с конкурса."
+film-waiting: "К возврату единиц плёнки: {count}. Освободите место и откройте альбом."

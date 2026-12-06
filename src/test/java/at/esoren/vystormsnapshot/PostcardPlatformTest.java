@@ -26,7 +26,7 @@ import org.junit.jupiter.api.Test;
 class PostcardPlatformTest {
     @Test
     void givenAHeldPhoto_whenThePostcardNamesAnUnknownPlayer_thenTheLookupGoesThroughCoresPlatformPart() throws Exception {
-        SnapshotPlugin plugin = mock(SnapshotPlugin.class, CALLS_REAL_METHODS);
+        SnapshotPlugin plugin = TestCore.snapshot(CALLS_REAL_METHODS);
         Path folder = Files.createTempDirectory("snapshot-postcard");
         Album album = new Album(folder.resolve("album.yml"), java.util.logging.Logger.getAnonymousLogger(),
                 Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT, PlatformCompatInterface.DEFAULT);
@@ -41,7 +41,7 @@ class PostcardPlatformTest {
         set(plugin, "album", album);
         set(plugin, "lang", lang);
         set(plugin, "core", core);
-        doReturn(new YamlConfiguration()).when(plugin).getConfig();
+        doReturn(new YamlConfiguration()).when(plugin.host).getConfig();
 
         MapView view = mock(MapView.class);
         when(view.getId()).thenReturn(7);
@@ -58,6 +58,41 @@ class PostcardPlatformTest {
         assertDoesNotThrow(() -> plugin.postcard(sender, "Bob", null));
         verify(platform).getOfflinePlayerIfCached("Bob");
         verify(lang).send(sender, "postcard.unknown", "player", "Bob");
+    }
+
+    @Test void missingMapStaysQueuedWhileTheNextCardIsDelivered(@org.junit.jupiter.api.io.TempDir Path folder) throws Exception {
+        var plugin = TestCore.snapshot(CALLS_REAL_METHODS);
+        var core = mock(API.class, RETURNS_DEEP_STUBS);
+        var lang = mock(Lang.class);
+        var mailbox = new Postcards(folder.resolve("postcards.yml"), Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT);
+        set(plugin, "core", core);
+        set(plugin, "lang", lang);
+        set(plugin, "album", mock(Album.class));
+        set(plugin, "postcards", mailbox);
+        doReturn(new YamlConfiguration()).when(plugin.host).getConfig();
+        Player viewer = mock(Player.class, RETURNS_DEEP_STUBS);
+        UUID id = UUID.randomUUID();
+        when(viewer.getUniqueId()).thenReturn(id);
+        var missing = new Postcards.Card(1, UUID.randomUUID(), "Alex", "", 0);
+        var ready = new Postcards.Card(2, UUID.randomUUID(), "Sam", "", 1);
+        assertTrue(mailbox.keep(id, missing));
+        assertTrue(mailbox.keep(id, ready));
+        when(viewer.getInventory().firstEmpty()).thenReturn(0);
+        var map = mock(MapView.class);
+        var item = mock(ItemStack.class);
+        PlatformCompatInterface platform = core.compat().platform();
+        when(platform.lore(item)).thenReturn(java.util.List.of());
+        when(lang.component(eq(viewer), eq("postcard.lore"), any(Object[].class)))
+                .thenReturn(net.kyori.adventure.text.Component.empty());
+        try (var maps = mockStatic(org.bukkit.Bukkit.class); var icons = mockStatic(Album.class)) {
+            maps.when(() -> org.bukkit.Bukkit.getMap(2)).thenReturn(map);
+            icons.when(() -> Album.icon(platform, map, null, lang, viewer)).thenReturn(item);
+            plugin.collectPostcards(viewer, true);
+        }
+        verify(viewer.getInventory()).setItem(0, item);
+        assertEquals(java.util.List.of(missing), new Postcards(folder.resolve("postcards.yml"),
+                Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT).waiting(id));
+        verify(lang).send(viewer, "qol.remaining", "count", 1);
     }
 
     private static void set(Object target, String name, Object value) throws Exception {

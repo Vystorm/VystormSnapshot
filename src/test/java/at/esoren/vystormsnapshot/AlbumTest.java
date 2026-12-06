@@ -61,10 +61,10 @@ class AlbumTest {
     @Test
     void pages() {
         assertEquals(1, Album.pages(0));
-        assertEquals(1, Album.pages(54));
-        assertEquals(54, Album.perPage(54));
+        assertEquals(2, Album.pages(54));
+        assertEquals(1, Album.pages(45));
         assertEquals(2, Album.pages(55));
-        assertEquals(45, Album.perPage(55));
+        assertEquals(2, Album.pages(46));
         assertEquals(2, Album.pages(90));
         assertEquals(3, Album.pages(91));
     }

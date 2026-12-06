@@ -4,6 +4,11 @@ import Vystorm.vystorm_core.API;
 import Vystorm.vystorm_core.CoreApi;
 import Vystorm.vystorm_core._coreMethods.eventRegulator.EventStage;
 import Vystorm.vystorm_core._coreMethods.eventRegulator.EventStages;
+import Vystorm.vystorm_core._uiMethods.admin.AdminAction;
+import Vystorm.vystorm_core._uiMethods.admin.AdminModule;
+import Vystorm.vystorm_core.compat.dialog.DialogButton;
+import Vystorm.vystorm_core.compat.dialog.DialogInput;
+import Vystorm.vystorm_core.compat.dialog.DialogRequest;
 import Vystorm.vystorm_core.commands.Arg;
 import Vystorm.vystorm_core.commands.CommandSpec;
 import Vystorm.vystorm_core.lang.Lang;
@@ -15,7 +20,9 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -49,7 +56,11 @@ import org.bukkit.scheduler.BukkitTask;
  * Vystorm Snapshot: a craftable camera that turns what you see into a map. Photos render a few rows per tick, are
  * stored as PNG files and survive restarts; the photo item works in item frames like any map.
  */
-public final class SnapshotPlugin extends JavaPlugin implements Listener {
+public final class SnapshotPlugin implements Listener {
+    final JavaPlugin host;
+
+    SnapshotPlugin(JavaPlugin host) { this.host = host; }
+
     private Lang lang;
     private SnapshotFlags flags;
     private SnapshotPanels panelMenus;
@@ -57,7 +68,12 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
     private final Palette palette = new Palette();
     private NamespacedKey cameraKey, recipeKey;
     private final List<PhotoJob> jobs = new ArrayList<>();
+    private final java.util.LinkedHashMap<UUID, UUID> queue = new java.util.LinkedHashMap<>();
+    private record Saving(List<CompletableFuture<Boolean>> writes, java.util.function.Consumer<Boolean> finish) {}
+    private final List<Saving> saving = new ArrayList<>();
+    private final Map<PhotoJob, UUID> developingPlayers = new HashMap<>();
     private final Map<UUID, Long> lastShot = new HashMap<>();
+    private final Map<UUID, String> formatWarnings = new HashMap<>();
     private final Map<Integer, Boolean> attached = new HashMap<>();
     private BukkitTask worker;
     private BukkitTask gallerySaver;
@@ -75,6 +91,7 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
     private API core;
     private Album album;
     private Postcards postcards;
+    private PhotoPickup pickup;
     private CollectionsMenu collections;
     private NamespacedKey styleKey, frameKey, timerKey, qualityKey;
     // 1.23.0 photo quality: choices, the level of cameras without one, worst-case samples per photo, main-thread budget
@@ -88,12 +105,14 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
     /** The last finished photos for /snapshot status, newest first: format, quality, rays, milliseconds, ticks, seconds. */
     private final java.util.Deque<String[]> recentRenders = new java.util.ArrayDeque<>();
     private List<Integer> timers = List.of(0, 3, 10);
-    private final java.util.Set<UUID> timerRunning = new java.util.HashSet<>();
+    private final Map<UUID, Object> timerRunning = new HashMap<>();
     private List<Style> styles = List.of(Style.values());
     private List<Style.Frame> frames = List.of(Style.Frame.values());
     private boolean menuKey = true;
     private Gallery gallery;
+    private final Map<Integer, Integer> pendingLikes = new HashMap<>();
     private PhotoContest contest;
+    private final Map<String, Long> pendingContestEnds = new HashMap<>();
     private boolean galleryEnabled = true, galleryPrints = true;
     private int galleryMax = 20;
     private int captionMax = 80;
@@ -105,9 +124,6 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
     private boolean playerSkins = true;
     /** Every feature switch as read in load(); null (= every feature at its default) until then and in tests that build the plugin by hand. */
     private Feature.Switches switches;
-
-    /** Minimum Vystorm Core: placeholders through api.placeholders(). */
-    static final String MIN_CORE = "0.66.0";
 
     /** Whether a feature (and camera.enabled) is on; static so menus and mocked plugins in tests read the real field. */
     static boolean enabled(SnapshotPlugin plugin, Feature feature) {
@@ -134,73 +150,80 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         return true;
     }
 
-    @Override
     public void onEnable() {
-        if (!CoreApi.atLeast(MIN_CORE)) {
-            getLogger().severe("Vystorm Core " + MIN_CORE + " or newer is required; please update Core first.");
-            getServer().getPluginManager().disablePlugin(this);
-            return;
-        }
         core = CoreApi.api().orElseThrow();
 
-        core.admin().updates().spigot(this, 140051);
-        cameraKey = new NamespacedKey(this, "camera");
-        recipeKey = new NamespacedKey(this, "camera");
-        formatKey = new NamespacedKey(this, "format");
-        styleKey = new NamespacedKey(this, "style");
-        frameKey = new NamespacedKey(this, "frame");
-        timerKey = new NamespacedKey(this, "timer");
-        qualityKey = new NamespacedKey(this, "quality");
-        store = new PhotoStore(getDataFolder().toPath().resolve("photos"), core.data().files());
-        album = new Album(getDataFolder().toPath().resolve("photos").resolve("album.yml"), getLogger(), core.data().files(), core.compat().platform());
-        postcards = new Postcards(getDataFolder().toPath().resolve("postcards.yml"), core.data().files());
-        gallery = new Gallery(getDataFolder().toPath().resolve("photos").resolve("gallery.yml"), getLogger(), core.data().files(), core.compat().platform());
-        contest = new PhotoContest(getDataFolder().toPath().resolve("photos").resolve("contest.yml"), core.data().files());
-        saveDefaultConfig();
-        lang = core.lang().register(this);
+        core.admin().updates().spigot(host, 140051);
+        cameraKey = new NamespacedKey(host, "camera");
+        recipeKey = new NamespacedKey(host, "camera");
+        formatKey = new NamespacedKey(host, "format");
+        styleKey = new NamespacedKey(host, "style");
+        frameKey = new NamespacedKey(host, "frame");
+        timerKey = new NamespacedKey(host, "timer");
+        qualityKey = new NamespacedKey(host, "quality");
+        store = new PhotoStore(host.getDataFolder().toPath().resolve("photos"), core.data().files()::write);
+        album = new Album(host.getDataFolder().toPath().resolve("photos").resolve("album.yml"), host.getLogger(), core.data().files(), core.compat().platform());
+        pickup = new PhotoPickup(host.getDataFolder().toPath().resolve("pickup"), core.data().files()::write);
+        postcards = new Postcards(host.getDataFolder().toPath().resolve("postcards.yml"), core.data().files());
+        gallery = new Gallery(host.getDataFolder().toPath().resolve("photos").resolve("gallery.yml"), host.getLogger(), core.data().files(), core.compat().platform());
+        contest = new PhotoContest(host.getDataFolder().toPath().resolve("photos").resolve("contest.yml"), core.data().files());
+        host.saveDefaultConfig();
+        lang = core.lang().register(host);
         registerTutorial();
-        collections = new CollectionsMenu(this, core, new PhotoCollections(getDataFolder().toPath().resolve("photos/collections.yml"), getLogger(), core.data().files()), lang);
-        assets=new SkinCache(core.compat().platform(), getLogger());
-        vanilla = new VanillaTextures(getDataFolder().toPath().resolve("cache"), core.data().files(), getLogger());
+        collections = new CollectionsMenu(this, core, new PhotoCollections(host.getDataFolder().toPath().resolve("photos/collections.yml"), host.getLogger(), core.data().files()), lang);
+        assets=new SkinCache(core.compat().platform(), host.getLogger());
+        vanilla = new VanillaTextures(host.getDataFolder().toPath().resolve("cache"), core.data().files(), host.getLogger());
         load();
         if(playerSkins) for(Player player:Bukkit.getOnlinePlayers())assets.request(player);
-        getServer().getPluginManager().registerEvents(this, this);
+        host.getServer().getPluginManager().registerEvents(this, host);
         handleSharedEvents(core.priority().stages());
-        getServer().getPluginManager().registerEvents(new Album.Clicks(this, core.compat().inventory()), this);
-        getServer().getPluginManager().registerEvents(collections, this);
-        getServer().getPluginManager().registerEvents(new CameraMenu.Clicks(this, core.compat().inventory()), this);
-        getServer().getPluginManager().registerEvents(new Gallery.Clicks(this, core.compat().inventory()), this);
-        getServer().getPluginManager().registerEvents(new ContestMenu.Clicks(this, core.compat().inventory()), this);
-        Bukkit.getScheduler().runTaskTimer(this, this::contestTick, 1200L, 1200L);
+        host.getServer().getPluginManager().registerEvents(new Album.Clicks(this, core.compat().inventory()), host);
+        host.getServer().getPluginManager().registerEvents(collections, host);
+        host.getServer().getPluginManager().registerEvents(new CameraMenu.Clicks(this, core.compat().inventory()), host);
+        host.getServer().getPluginManager().registerEvents(new Gallery.Clicks(this, core.compat().inventory()), host);
+        host.getServer().getPluginManager().registerEvents(new ContestMenu.Clicks(this, core.compat().inventory()), host);
+        Bukkit.getScheduler().runTaskTimer(host, this::contestTick, 1200L, 1200L);
         registerPanels();
         try {
             var gui = core.gui();
             String group = Vystorm.vystorm_core._uiMethods.menu.MenuCategory.COMMUNITY.group();
-            gui.registerMenu(this, "album", lang.ref("menu-album"), Material.BOOK, p -> on(Feature.ALBUM) && p.hasPermission("vystormsnapshot.use"),
+            gui.registerMenu(host, "album", lang.ref("menu-album"), Material.BOOK, p -> on(Feature.ALBUM) && p.hasPermission("vystormsnapshot.use"),
                     p -> openAlbum(p, 0), group, lang.ref("menu-album-desc"));
-            gui.registerMenu(this, "collections", lang.ref("collections.title"), Material.WRITABLE_BOOK, p -> on(Feature.COLLECTIONS) && p.hasPermission("vystormsnapshot.use"),
+            gui.registerMenu(host, "collections", lang.ref("collections.title"), Material.WRITABLE_BOOK, p -> on(Feature.COLLECTIONS) && p.hasPermission("vystormsnapshot.use"),
                     p -> collections.list(p, 0), group, lang.ref("collections.description"));
-            gui.registerMenu(this, "gallery", lang.ref("menu-gallery"), Material.PAINTING, this::galleryOn,
-                    p -> openGallery(p, 0, false, null, null), group, lang.ref("menu-gallery-desc"));
+            gui.registerMenu(host, "gallery", lang.ref("menu-gallery"), Material.PAINTING, this::galleryOn,
+                    p -> openGallery(p, 0, preference(p, "gallery-top", false), null, null), group, lang.ref("menu-gallery-desc"));
+            try {
+                gui.registerMenu(host, "contest", this::contestTitle, Material.GOLD_INGOT,
+                        p -> activeContest() && p.hasPermission("vystormsnapshot.use"), this::openContest, group, this::contestTitle);
+            } catch (NoSuchMethodError olderCore) {
+                gui.registerMenu(host, "contest", lang.ref("commands.snapshot.sub.contest.description"), Material.GOLD_INGOT,
+                        p -> activeContest() && p.hasPermission("vystormsnapshot.use"), this::openContest, group);
+            }
         } catch (RuntimeException noMainMenu) {
-            getLogger().fine("Vystorm Core main menu not available: " + noMainMenu);
+            host.getLogger().fine("Vystorm Core main menu not available: " + noMainMenu);
         }
         GalleryMenuEntries.register(this, core.gui().playerMenu(), gallery, lang);
-        core.settings().config().register(this, "config.yml", this::load);
+        core.settings().config().register(host, "config.yml", this::load);
         declareSwitches();
         try { registerPlaceholders(core.placeholders()); }
-        catch (RuntimeException failure) { getLogger().log(Level.WARNING, "Placeholders not registered", failure); }
+        catch (RuntimeException failure) { host.getLogger().log(Level.WARNING, "Placeholders not registered", failure); }
         rankingsReady = true;
         applyRankings();
         registerCommands();
-        worker = core.tasks().of(this, "photo-developing").timer(1L, 1L, this::work);
-        gallerySaver = core.tasks().of(this, "gallery-save").timer(200L, 200L, gallery::flush);
+        String admin = "vystormsnapshot.admin";
+        core.admin().register(host, new AdminModule("snapshot", "Vystorm Snapshot", host.getName(), "snapshot", admin,
+                "snapshot capture-form", List.of(
+                    new AdminAction("capture", lang.ref("qol.capture"), admin, "capture-form", "", "", false),
+                    new AdminAction("give", lang.ref("commands.snapshot.sub.give.description"), admin, "give", "PLAYER", "Steve", true))));
+        worker = core.tasks().of(host, "photo-developing").timer(1L, 1L, this::work);
+        gallerySaver = core.tasks().of(host, "gallery-save").timer(200L, 200L, gallery::flush);
         try { for (int id : store.ids()) attach(Bukkit.getMap(id)); }
-        catch (IOException failure) { getLogger().log(Level.WARNING, "Could not list stored photos", failure); }
+        catch (IOException failure) { host.getLogger().log(Level.WARNING, "Could not list stored photos", failure); }
     }
 
-    @Override
     public void onDisable() {
+        if (core != null) core.admin().unregister(host);
         assetGeneration++;
         if(assets!=null)assets.close();
         if (vanilla != null) vanilla.close();
@@ -209,35 +232,35 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         if (gallery != null) gallery.flush();
         jobs.clear();
         // photos still queued for writing are written before the server goes on stopping
-        if (store != null && !store.close(30_000)) getLogger().warning("Some photos could not be written to plugins/VystormSnapshot/photos in 30 s.");
+        if (store != null && !store.close(30_000)) host.getLogger().warning("Some photos could not be written to plugins/VystormSnapshot/photos in 30 s.");
+        finishWrites();
         if (recipeKey != null) Bukkit.removeRecipe(recipeKey);
     }
 
-    /** The tutorial in /vmenu unless tutorial.enabled is false; read once, because Core lists tutorials when a plugin starts. */
+    /** Registers the enabled tutorial during startup or after the switch changes. */
     void registerTutorial() {
-        if (!getConfig().getBoolean(Feature.TUTORIAL.path, true)) return;
-        try { core.registerTutorial(this); } catch (RuntimeException noTutorial) { getLogger().fine("Tutorial not registered: " + noTutorial); }
+        if (!host.getConfig().getBoolean(Feature.TUTORIAL.path, true)) return;
+        try { core.registerTutorial(host); } catch (RuntimeException noTutorial) { host.getLogger().fine("Tutorial not registered: " + noTutorial); }
     }
 
     /** Every switch in /vadmin features with its one-line description in the admin's language. */
-    private void declareSwitches() { declareSwitches(core.settings().config(), this, lang); }
+    private void declareSwitches() { declareSwitches(core.settings().config(), host, lang); }
 
     /** What Core receives for {@code /vadmin features} (FeatureLabelsTest runs exactly this). */
     static void declareSwitches(Vystorm.vystorm_core._uiMethods.settings.ConfigEditorInterface config, org.bukkit.plugin.Plugin plugin, Lang lang) {
         for (Feature feature : Feature.values()) {
             config.feature(plugin, feature.path, lang.ref(feature.label()), lang.ref(feature.description()));
-            if (feature.needsRestart()) config.activation(plugin, feature.path, Vystorm.vystorm_core._uiMethods.settings.SettingPolicy.Activation.RESTART);
         }
     }
 
     /** Registers /snapshot once; the subcommands of switched-off features stay out of help and tab completion (asked live). */
     private void registerCommands() {
-        core.command().register(this, lang, commandSpec(this));
+        core.command().register(host, lang, commandSpec(this));
     }
 
     /** The namespace {@code snapshot}: album, gallery, collections, contest and the camera (server thread; empty while switched off). */
     void registerPlaceholders(Vystorm.vystorm_core._advancedMethods.placeholderHandler.PlaceholderInterface registry) {
-        SnapshotPlaceholders.register(registry, this, new SnapshotPlaceholders.Source() {
+        SnapshotPlaceholders.register(registry, host, new SnapshotPlaceholders.Source() {
             @Override public boolean on(Feature feature) { return SnapshotPlugin.this.on(feature); }
             @Override public int photos(UUID player) { return album == null ? 0 : album.of(player, null, null).size(); }
             @Override public Gallery gallery() { return gallery; }
@@ -266,10 +289,10 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         if (!rankingsReady || core == null) return;
         boolean has;
         try { has = CoreApi.has("placeholder-rankings"); } catch (RuntimeException | LinkageError old) { has = false; }
-        SnapshotPlaceholders.rankings(core.placeholders(), this, has, this::on, new SnapshotPlaceholders.RankingData() {
+        SnapshotPlaceholders.rankings(core.placeholders(), host, has, this::on, new SnapshotPlaceholders.RankingData() {
             @Override public java.util.Collection<Album.Entry> albumEntries() { return album == null ? List.of() : album.all(); }
             @Override public java.util.Collection<Gallery.Exhibit> exhibits() { return gallery == null || gallery.broken() != null ? List.of() : gallery.all(); }
-        }, key -> lang == null ? key : lang.ref(key), getLogger());
+        }, key -> lang == null ? key : lang.ref(key), host.getLogger());
     }
 
     private void registerPanels() {
@@ -278,7 +301,7 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
             created.register();
             panelMenus = created;
         } catch (RuntimeException unavailable) {
-            getLogger().fine("Snapshot panels unavailable: " + unavailable);
+            host.getLogger().fine("Snapshot panels unavailable: " + unavailable);
         }
     }
 
@@ -286,7 +309,7 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         if (panelMenus == null) return false;
         try { return panelMenus.open(player, name, page, world, query, target, targetName, top); }
         catch (RuntimeException unavailable) {
-            getLogger().fine("Snapshot panel could not open: " + unavailable);
+            host.getLogger().fine("Snapshot panel could not open: " + unavailable);
             return false;
         }
     }
@@ -309,62 +332,77 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
     private boolean configLoaded;
 
     private String load() {
-        String problem = readConfig(this, configLoaded);
+        String problem = readConfig(host, configLoaded);
         if (problem != null && configLoaded) return problem;
         configLoaded = true;
         Feature.Switches before = switches;
-        switches = Feature.Switches.read(getConfig());
+        switches = Feature.Switches.read(host.getConfig());
+        if (before != null && before.on(Feature.TUTORIAL) != switches.on(Feature.TUTORIAL)) {
+            if (switches.on(Feature.TUTORIAL)) registerTutorial();
+            else try { core.gui().unregisterMenu(host, "tutorial"); }
+            catch (NoSuchMethodError olderCore) { host.getLogger().info("Restart to hide the tutorial on this Core version."); }
+        }
         loadTextures();
-        captionMax = Math.clamp(getConfig().getInt("captions.max-length", 80), 1, 200);
+        captionMax = Math.clamp(host.getConfig().getInt("captions.max-length", 80), 1, 200);
         if (lang != null) {
             lang.reload();
-            flags = SnapshotFlags.register(core, this, lang);
+            flags = SnapshotFlags.register(core, host, lang);
         }
-        Material material = core.compat().server().material(getConfig().getString("camera.material", "SPYGLASS"), Material.SPYGLASS);
+        String cameraName = host.getConfig().getString("camera.material", "SPYGLASS");
+        Material material = core.compat().server().material(cameraName, null);
+        if ((material == null || !material.isItem()) && !cameraName.equalsIgnoreCase("SPYGLASS"))
+            host.getLogger().warning("camera.material=" + cameraName + " is unavailable; using SPYGLASS.");
         cameraMaterial = material == null || !material.isItem() ? Material.SPYGLASS : material;
-        leftClick = !"right-click".equalsIgnoreCase(getConfig().getString("camera.trigger", "left-click"));
-        String filmName = getConfig().getString("film", "PAPER");
+        leftClick = !"right-click".equalsIgnoreCase(host.getConfig().getString("camera.trigger", "left-click"));
+        String trigger = host.getConfig().getString("camera.trigger", "left-click");
+        if (!List.of("left-click", "right-click").contains(trigger.toLowerCase(Locale.ROOT))) host.getLogger().warning("camera.trigger=" + trigger + " is invalid; using left-click.");
+        String filmName = host.getConfig().getString("film", "PAPER");
         // film-cost.enabled off: photos are free, whatever film says
-        film = !on(Feature.FILM) || "none".equalsIgnoreCase(filmName) ? null : core.compat().server().material(filmName, Material.PAPER);
-        if (film != null && !film.isItem()) film = Material.PAPER;
-        fov = Math.clamp(getConfig().getDouble("field-of-view", 70), 20, 120);
-        distance = Math.clamp(getConfig().getDouble("view-distance", 96), 16, 256);
-        rowsPerTick = Math.clamp(getConfig().getInt("rows-per-tick", 8), 1, 128);
-        maxJobs = Math.clamp(getConfig().getInt("max-parallel-photos", 3), 1, 32);
-        cooldownMillis = Math.max(0, getConfig().getInt("cooldown-seconds", 5)) * 1000L;
-        zoomFov = Math.clamp(getConfig().getDouble("zoom-field-of-view", 30), 5, 120);
-        flashRange = on(Feature.FLASH) ? Math.clamp(getConfig().getDouble("flash.range", 16), 2, 64) : 0;
+        film = !on(Feature.FILM) || "none".equalsIgnoreCase(filmName) ? null : core.compat().server().material(filmName, null);
+        if (on(Feature.FILM) && !"none".equalsIgnoreCase(filmName) && (film == null || !film.isItem())) {
+            if (!filmName.equalsIgnoreCase("PAPER")) host.getLogger().warning("film=" + filmName + " is unavailable; using PAPER.");
+            film = Material.PAPER;
+        }
+        fov = Math.clamp(host.getConfig().getDouble("field-of-view", 70), 20, 120);
+        distance = Math.clamp(host.getConfig().getDouble("view-distance", 96), 16, 256);
+        rowsPerTick = Math.clamp(host.getConfig().getInt("rows-per-tick", 8), 1, 128);
+        maxJobs = Math.clamp(host.getConfig().getInt("max-parallel-photos", 3), 1, 32);
+        cooldownMillis = Math.max(0, host.getConfig().getInt("cooldown-seconds", 5)) * 1000L;
+        zoomFov = Math.clamp(host.getConfig().getDouble("zoom-field-of-view", 30), 5, 120);
+        flashRange = on(Feature.FLASH) ? Math.clamp(host.getConfig().getDouble("flash.range", 16), 2, 64) : 0;
         selfie = on(Feature.SELFIE);
         showLocation = on(Feature.SHOW_LOCATION);
+        if (album != null) album.showLocation = showLocation;
         List<String> wanted = new ArrayList<>();
-        for (String format : getConfig().getStringList("formats")) if (Format.parse(format) != null) wanted.add(format.toLowerCase(Locale.ROOT));
+        for (String format : host.getConfig().getStringList("formats")) if (Format.parse(format) != null) wanted.add(format.toLowerCase(Locale.ROOT));
         formats = wanted.isEmpty() || !on(Feature.BIG_PHOTOS) ? List.of("1x1") : List.copyOf(wanted);
-        maxMapsWithoutPermission = Math.clamp(getConfig().getInt("big-photos.max-maps", 16), 1, 64);
+        maxMapsWithoutPermission = Math.clamp(host.getConfig().getInt("big-photos.max-maps", 16), 1, 64);
         // photo-quality.enabled off: every photo in normal quality, exactly as before 1.23.0
-        qualities = on(Feature.PHOTO_QUALITY) ? Quality.list(getConfig().isList("photo-quality.levels")
-                ? getConfig().getStringList("photo-quality.levels") : List.of("normal", "fine", "finer", "finest")) : List.of(Quality.NORMAL);
-        Quality configured = Quality.parse(getConfig().getString("photo-quality.default", "fine"));
+        qualities = on(Feature.PHOTO_QUALITY) ? Quality.list(host.getConfig().isList("photo-quality.levels")
+                ? host.getConfig().getStringList("photo-quality.levels") : List.of("normal", "fine", "finer", "finest")) : List.of(Quality.NORMAL);
+        Quality configured = Quality.parse(host.getConfig().getString("photo-quality.default", "fine"));
         defaultQuality = configured != null && qualities.contains(configured) ? configured : qualities.getFirst();
-        maxSamples = Math.clamp(getConfig().getLong("photo-quality.max-samples-per-photo", 1_048_576L), 16_384L, 67_108_864L);
-        tickBudgetMs = Math.clamp(getConfig().getDouble("render-milliseconds-per-tick", 5), 0.5, 40);
-        dithering = getConfig().getBoolean("photo-quality.dithering", true);
+        maxSamples = Math.clamp(host.getConfig().getLong("photo-quality.max-samples-per-photo", 1_048_576L), 16_384L, 67_108_864L);
+        tickBudgetMs = Math.clamp(host.getConfig().getDouble("render-milliseconds-per-tick", 5), 0.5, 40);
+        dithering = host.getConfig().getBoolean("photo-quality.dithering", true);
         menuKey = on(Feature.MENU_KEY) && on(Feature.CAMERA_MENU);
         List<Style> wantedStyles = new ArrayList<>();
-        for (String name : getConfig().getStringList("styles")) {
+        for (String name : host.getConfig().getStringList("styles")) {
             Style style = Style.parse(name);
             if (style != null && !wantedStyles.contains(style)) wantedStyles.add(style);
         }
         styles = wantedStyles.isEmpty() || !on(Feature.STYLES) ? List.of(Style.COLOR) : List.copyOf(wantedStyles);
         List<Style.Frame> wantedFrames = new ArrayList<>();
-        for (String name : getConfig().getStringList("frames")) {
+        for (String name : host.getConfig().getStringList("frames")) {
             Style.Frame frame = Style.Frame.parse(name);
             if (frame != null && !wantedFrames.contains(frame)) wantedFrames.add(frame);
         }
         frames = wantedFrames.isEmpty() || !on(Feature.FRAMES) ? List.of(Style.Frame.NONE) : List.copyOf(wantedFrames);
-        timers = on(Feature.TIMER) ? Format.timers(getConfig().isList("timers") ? getConfig().getIntegerList("timers") : List.of(0, 3, 10)) : List.of(0);
+        timers = on(Feature.TIMER) ? Format.timers(host.getConfig().isList("timers") ? host.getConfig().getIntegerList("timers") : List.of(0, 3, 10)) : List.of(0);
+        if (timers.size() > 3 || formats.size() > 18) host.getLogger().warning("The chest camera menu shows only the first 3 timers and 18 formats.");
         galleryEnabled = on(Feature.GALLERY);
         galleryPrints = on(Feature.PRINTS);
-        galleryMax = Math.max(0, getConfig().getInt("gallery.max-per-player", 20));
+        galleryMax = Math.max(0, host.getConfig().getInt("gallery.max-per-player", 20));
         Bukkit.removeRecipe(recipeKey);
         if (on(Feature.CRAFTABLE)) {
             ShapedRecipe recipe = new ShapedRecipe(recipeKey, camera(null));
@@ -376,9 +414,13 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
             for (Player player : Bukkit.getOnlinePlayers()) player.discoverRecipe(recipeKey);
         }
         // help and tab completion ask the switches live; only send online players their command list again
+        if (before != null) for (Player online : Bukkit.getOnlinePlayers()) {
+            ItemStack held = online.getInventory().getItemInMainHand();
+            if (isCamera(held)) describe(held, online);
+        }
         if (before != null && !before.equals(switches)) {
             try { core.command().refresh(); }
-            catch (RuntimeException failure) { getLogger().log(Level.WARNING, "Command list not sent again", failure); }
+            catch (RuntimeException failure) { host.getLogger().log(Level.WARNING, "Command list not sent again", failure); }
         }
         applyRankings();
         return problem;
@@ -403,15 +445,15 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
             startVanilla(null);
             return;
         }
-        var pack = getDataFolder().toPath().resolve(getConfig().getString("rendering.resource-pack", "textures.zip"));
+        var pack = host.getDataFolder().toPath().resolve(host.getConfig().getString("rendering.resource-pack", "textures.zip"));
         texturePack = pack;
         boolean fetching = startVanilla(pack);
         if (!java.nio.file.Files.isRegularFile(pack)) {
             blockTextures = BlockTextures.EMPTY;
             textureState = TextureState.MISSING;
-            if (fetching) getLogger().info("Camera texture pack missing: " + pack + ". Photos use flat map colours until the download from Mojang"
+            if (fetching) host.getLogger().info("Camera texture pack missing: " + pack + ". Photos use flat map colours until the download from Mojang"
                     + " (rendering.vanilla-textures) has written it.");
-            else getLogger().warning("Camera texture pack missing: " + pack + ". Photos use flat map colours until you put a textures.zip"
+            else host.getLogger().warning("Camera texture pack missing: " + pack + ". Photos use flat map colours until you put a textures.zip"
                     + " (assets/minecraft/textures/block, models/block, blockstates from a Minecraft client jar) there and run /snapshot reload,"
                     + " or set rendering.vanilla-textures.download and rendering.vanilla-textures.accept-download to true to let the plugin"
                     + " download them from Mojang.");
@@ -425,15 +467,15 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
                     blockTextures = loaded;
                     textureState = loaded.size() > 0 ? TextureState.LOADED : TextureState.FAILED;
                     textureProblem = loaded.size() > 0 ? "" : "no block textures inside (assets/minecraft/textures/block)";
-                    if (loaded.size() > 0) getLogger().info("Camera textures loaded: " + loaded.size());
-                    else getLogger().warning("Camera texture pack " + pack + " has no block textures in assets/minecraft/textures/block; photos use map colours.");
+                    if (loaded.size() > 0) host.getLogger().info("Camera textures loaded: " + loaded.size());
+                    else host.getLogger().warning("Camera texture pack " + pack + " has no block textures in assets/minecraft/textures/block; photos use map colours.");
                 }
             } catch (IOException | RuntimeException failure) {
                 if (generation == assetGeneration) {
                     textureState = TextureState.FAILED;
                     textureProblem = String.valueOf(failure.getMessage() == null ? failure.getClass().getSimpleName() : failure.getMessage());
                 }
-                getLogger().log(Level.WARNING, "Could not load camera textures; previous textures remain active", failure);
+                host.getLogger().log(Level.WARNING, "Could not load camera textures; previous textures remain active", failure);
             }
         });
         if (!queued) { textureState = TextureState.FAILED; textureProblem = "the loader is busy, run /snapshot reload again"; }
@@ -446,14 +488,14 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
      */
     private boolean startVanilla(java.nio.file.Path pack) {
         if (vanilla == null) return false;
-        var config = getConfig();
+        var config = host.getConfig();
         var settings = new VanillaTextures.Settings(pack != null && on(Feature.VANILLA_TEXTURES),
                 config.getBoolean("rendering.vanilla-textures.accept-download", false),
                 config.getString("rendering.vanilla-textures.version", VanillaTextures.AUTO),
-                VanillaTextures.minecraftVersion(Bukkit.getBukkitVersion()), pack);
+                VanillaTextures.serverMinecraftVersion(), pack);
         return vanilla.start(settings, () -> {
             try {
-                Bukkit.getScheduler().runTask(this, () -> { if (isEnabled()) loadTextures(); });
+                Bukkit.getScheduler().runTask(host, () -> { if (host.isEnabled()) loadTextures(); });
             } catch (RuntimeException stopped) { /* plugin disabled meanwhile: the next start loads the zip */ }
         });
     }
@@ -483,7 +525,7 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
     /** {@code /snapshot status}: block textures and player skins as the photos see them now. */
     void status(CommandSender sender) {
         lang.send(sender, "status.title");
-        String path = String.valueOf(texturePack == null ? getDataFolder().toPath().resolve("textures.zip") : texturePack);
+        String path = String.valueOf(texturePack == null ? host.getDataFolder().toPath().resolve("textures.zip") : texturePack);
         switch (textureState) {
             case OFF -> lang.send(sender, "status.textures-off");
             case MISSING -> lang.send(sender, "status.textures-missing", "path", path);
@@ -563,7 +605,6 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
     ItemStack camera(Player forLanguage) {
         ItemStack item = new ItemStack(cameraMaterial);
         ItemMeta meta = item.getItemMeta();
-        core.compat().platform().displayName(meta, lang.component(forLanguage, "camera-name").decoration(TextDecoration.ITALIC, false));
         meta.getPersistentDataContainer().set(cameraKey, PersistentDataType.BYTE, (byte) 1);
         item.setItemMeta(meta);
         describe(item, forLanguage);
@@ -573,18 +614,92 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
     /** Camera lore: how to shoot, the current film style, format and frame, and how to open the camera menu. */
     private void describe(ItemStack camera, Player viewer) {
         List<Component> lore = new ArrayList<>();
-        lore.add(lang.component(viewer, leftClick ? "camera-lore-left" : "camera-lore-right"));
+        String format = effectiveFormat(viewer, camera);
+        int[] dimensions = Format.parse(format);
+        lore.add(lang.component(viewer, leftClick ? "camera-lore-left" : "camera-lore-right")
+                .append(Component.text(" · ")).append(price(viewer, dimensions[0] * dimensions[1])));
         lore.add(lang.component(viewer, "camera-lore-settings", "style", lang.plain(viewer, "style-" + styleOf(camera).id),
-                "format", formatOf(camera), "frame", lang.plain(viewer, "frame-" + frameOf(camera).id)));
-        if (qualities.size() > 1) lore.add(lang.component(viewer, "camera-lore-quality", "quality", lang.plain(viewer, "quality-" + qualityOf(camera).id)));
+                "format", format, "frame", lang.plain(viewer, "frame-" + frameOf(camera).id)));
+        if (qualities.size() > 1) lore.add(lang.component(viewer, "camera-lore-quality", "quality", lang.plain(viewer, "quality-" + effectiveQuality(format, qualityOf(camera)).id)));
         int timer = timerOf(camera);
+        if (selfie && on(Feature.CAMERA_MENU)) lore.add(Component.text("/snapshot camera selfie-mode"));
         if (timer > 0) lore.add(lang.component(viewer, "camera-lore-timer", "seconds", Integer.toString(timer)));
-        lore.add(lang.component(viewer, "camera-lore-sneak-menu"));
-        if (menuKey) lore.add(lang.component(viewer, "camera-lore-menu"));
-        core.compat().platform().editMeta(camera, meta -> core.compat().platform().lore(meta, lore.stream().map(line -> line.decoration(TextDecoration.ITALIC, false)).toList()));
+        if (on(Feature.CAMERA_MENU)) lore.add(lang.component(viewer, "camera-lore-sneak-menu"));
+        if (menuKey && preference(viewer, "swap-menu", true)) lore.add(lang.component(viewer, "camera-lore-menu"));
+        core.compat().platform().editMeta(camera, meta -> {
+            core.compat().platform().displayName(meta, lang.component(viewer, "camera-name").decoration(TextDecoration.ITALIC, false));
+            core.compat().platform().lore(meta, lore.stream().map(line -> line.decoration(TextDecoration.ITALIC, false)).toList());
+        });
+    }
+
+    public void onEquip(org.bukkit.event.player.PlayerItemHeldEvent event) {
+        ItemStack camera = event.getPlayer().getInventory().getItem(event.getNewSlot());
+        if (isCamera(camera)) describe(camera, event.getPlayer());
+    }
+
+    public void onCraft(org.bukkit.event.inventory.PrepareItemCraftEvent event) {
+        ItemStack result = event.getInventory().getResult();
+        if (isCamera(result) && !event.getViewers().isEmpty() && event.getViewers().getFirst() instanceof Player player) {
+            describe(result, player);
+            event.getInventory().setResult(result);
+        }
+    }
+
+    boolean preference(Player player, String key, boolean fallback) {
+        if (player == null || player.getPersistentDataContainer() == null) return fallback;
+        Byte setting = player.getPersistentDataContainer().get(new NamespacedKey(host, key), PersistentDataType.BYTE);
+        return setting == null ? fallback : setting != 0;
+    }
+
+    void preference(Player player, String key, boolean value, boolean notify) {
+        player.getPersistentDataContainer().set(new NamespacedKey(host, key), PersistentDataType.BYTE, (byte) (value ? 1 : 0));
+        if (notify) player.sendMessage(key + " " + (value ? "✓" : "✗"));
+    }
+
+    private void cameraOption(Player player, String key) {
+        if (key == null) { openCameraMenu(player); return; }
+        if (key.equals("pickup")) { collectPrints(player); return; }
+        if (key.equals("location")) {
+            ItemStack held = player.getInventory().getItemInMainHand();
+            if (!(held.getItemMeta() instanceof org.bukkit.inventory.meta.MapMeta meta) || meta.getMapView() == null) { lang.send(player, "postcard.no-photo"); return; }
+            int map = meta.getMapView().getId();
+            Album.Entry photo = album.entry(map);
+            if (photo == null || !photo.photographer().equals(player.getUniqueId()) || photo.where().isEmpty()) { lang.send(player, "denied"); return; }
+            core.dialogs().confirm(host, player, lang.ref("panel.location"), photo.where() + " · " + (photo.sharedLocation() ? "✗" : "✓"),
+                    () -> { if (!album.shareLocation(player.getUniqueId(), map, !photo.sharedLocation())) lang.send(player, "storage-error"); },
+                    () -> {}, who -> showLocation);
+            return;
+        }
+        if (!List.of("swap-menu", "sneak-selfie", "selfie-mode", "like-alerts", "contest-news").contains(key)) { lang.send(player, "hold-camera"); return; }
+        boolean fallback = !key.equals("selfie-mode") && !key.equals("contest-news");
+        preference(player, key, !preference(player, key, fallback), true);
+        ItemStack held = player.getInventory().getItemInMainHand();
+        if (isCamera(held)) describe(held, player);
     }
 
     List<Style> styles() { return styles; }
+
+    String effectiveFormat(Player player, ItemStack camera) {
+        String requested = formatOf(camera);
+        return formats.contains(requested) && mayUse(player, requested) ? requested : "1x1";
+    }
+
+    Quality effectiveQuality(String format, Quality requested) {
+        int[] size = Format.parse(format);
+        int maps = size == null ? 1 : size[0] * size[1];
+        return Quality.fitting(requested, (long) maps * Optics.SIZE * Optics.SIZE, maxSamples);
+    }
+
+    Component price(Player player, int units) {
+        if (film == null || (player != null && player.getGameMode() == GameMode.CREATIVE)) return Component.text("0");
+        return Component.text(units + " × ").append(Component.translatable(film.getTranslationKey()));
+    }
+
+    private void shortage(Player player, int units) {
+        Component line = lang.component(player, "no-film", "film", "◊")
+                .replaceText(change -> change.matchLiteral("◊").replacement(price(player, units)));
+        core.compat().platform().sendActionBar(player, line);
+    }
 
     List<String> formats() { return formats; }
 
@@ -655,7 +770,7 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
      */
     void cameraSetting(Player player, ItemStack camera, String setting, boolean reopen) {
         if (setting.equals("album")) { openAlbum(player, 0); return; }
-        if (setting.equals("gallery")) { if (galleryOn(player)) openGallery(player, 0, false, null, null); return; }
+        if (setting.equals("gallery")) { if (galleryOn(player)) openGallery(player, 0, preference(player, "gallery-top", false), null, null); return; }
         if (!isCamera(camera)) { player.closeInventory(); lang.send(player, "hold-camera"); return; }
         String[] parts = setting.split(":", 2);
         if (parts[0].equals("timer")) {
@@ -685,7 +800,7 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onSwapHands(PlayerSwapHandItemsEvent event) {
         // swap-hand key (F) with the camera in the main hand opens the camera menu instead of moving it
-        if (!menuKey || !isCamera(event.getPlayer().getInventory().getItemInMainHand())) return;
+        if (!menuKey || !preference(event.getPlayer(), "swap-menu", true) || !isCamera(event.getPlayer().getInventory().getItemInMainHand())) return;
         if (!event.getPlayer().hasPermission("vystormsnapshot.use")) return;
         event.setCancelled(true);
         openCameraMenu(event.getPlayer());
@@ -700,13 +815,20 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         if (on(Feature.CRAFTABLE)) event.getPlayer().discoverRecipe(recipeKey);
         if(playerSkins)assets.request(event.getPlayer());
         Player joined = event.getPlayer();
-        if (postcards != null && postcardsEnabled() && postcards.pending(joined.getUniqueId()) > 0)
-            Bukkit.getScheduler().runTaskLater(this, () -> { if (joined.isOnline()) collectPostcards(joined, false); }, 60L);
+        if (preference(joined, "timer-pending", false)) {
+            preference(joined, "timer-pending", false, false);
+            lang.send(joined, "timer-cancelled");
+        }
+        collectPrints(joined);
+        int prize = contest.claimXp(joined.getUniqueId());
+        if (prize > 0) joined.giveExp(prize);
+        if (postcards != null && postcardsEnabled() && !postcards.inboxOnly(joined.getUniqueId()) && postcards.pending(joined.getUniqueId()) > 0)
+            Bukkit.getScheduler().runTaskLater(host, () -> { if (joined.isOnline()) collectPostcards(joined, false); }, 60L);
     }
 
     // ---- postcards ----
 
-    private boolean postcardsEnabled() { return on(Feature.POSTCARDS) && getConfig().getBoolean(Feature.POSTCARDS.path, true); }
+    private boolean postcardsEnabled() { return on(Feature.POSTCARDS) && host.getConfig().getBoolean(Feature.POSTCARDS.path, true); }
 
     /** {@code /snapshot postcard PLAYER [greeting]}: sends a copy of the held photo. */
     void postcard(Player sender, String to, String greeting) {
@@ -739,22 +861,21 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         if (album.entry(map) == null) return new Msg(false, "postcard.no-photo");
         if (target == null || (!target.hasPlayedBefore() && !target.isOnline())) return new Msg(false, "postcard.unknown", "player", to == null ? "?" : to);
         if (target.getUniqueId().equals(sender.getUniqueId())) return new Msg(false, "postcard.self");
+        if (postcards.blocked(target.getUniqueId(), sender.getUniqueId())) return new Msg(false, "postcard-blocked");
         String text = Postcards.clean(greeting);
         if (text == null) return new Msg(false, "postcard.too-long", "max", Postcards.MAX_TEXT);
         long now = System.currentTimeMillis();
-        int perDay = Math.clamp(getConfig().getInt("postcards.per-day", 10), 1, 1000);
-        if (!sender.hasPermission("vystormsnapshot.admin") && !postcards.mayBeSent(sender.getUniqueId(), now, perDay)) return new Msg(false, "postcard.limit", "max", perDay);
-        Postcards.Card card = new Postcards.Card(map, sender.getUniqueId(), sender.getName(), text, now);
+        int perDay = Math.clamp(host.getConfig().getInt("postcards.per-day", 10), 1, 1000);
+        if (!sender.hasPermission("vystormsnapshot.admin") && !postcards.mayBeSent(sender.getUniqueId(), now, perDay)) return new Msg(false, "postcard-limit-time", "max", perDay, "minutes", postcards.minutesUntilAllowed(sender.getUniqueId(), now, perDay));
+        Postcards.Card card = new Postcards.Card(album.set(map).getFirst(), sender.getUniqueId(), sender.getName(), text, now);
         Player online = target.getPlayer();
-        if (online != null && online.getInventory().firstEmpty() >= 0) {
-            deliver(online, card);
-        } else {
-            if (!postcards.keep(target.getUniqueId(), card)) return new Msg(false, "postcard.mailbox-full", "player", target.getName());
+        if (postcards.pending(target.getUniqueId()) >= Postcards.MAX_PENDING) return new Msg(false, "postcard.mailbox-full", "player", target.getName());
+        if (!postcards.keep(target.getUniqueId(), card, true)) return new Msg(false, "storage-error");
+        if (online == null || postcards.inboxOnly(target.getUniqueId()) || !deliver(online, card, true, true)) {
             if (online != null) lang.send(online, "postcard.waiting", "count", postcards.pending(online.getUniqueId()));
-            else try { core.message().inbox().send(this, target.getUniqueId(), "postcard.inbox", "player", sender.getName()); }
-            catch (RuntimeException noInbox) { getLogger().fine("Inbox unavailable: " + noInbox); }
+            else try { core.message().inbox().send(host, target.getUniqueId(), "postcard.inbox", "player", sender.getName()); }
+            catch (RuntimeException noInbox) { host.getLogger().fine("Inbox unavailable: " + noInbox); }
         }
-        postcards.sentBy(sender.getUniqueId(), now);
         return new Msg(true, "postcard.sent", "player", target.getName() == null ? to : target.getName());
     }
 
@@ -771,7 +892,7 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         player.closeInventory();
         if (playerPicker()) {
             try { SnapshotPicks.postcardFromChest(core, this, lang, player, map, back); return; }
-            catch (LinkageError olderCore) { getLogger().fine("Player picker not available: " + olderCore); }
+            catch (LinkageError olderCore) { host.getLogger().fine("Player picker not available: " + olderCore); }
         }
         postcardByName(player, map, null, back);
     }
@@ -807,11 +928,11 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
     /** A Core text prompt; on Cores that cannot show one the command is named instead. */
     private void prompt(Player player, String questionKey, String initial, String command, java.util.function.Consumer<String> submit, Runnable cancel) {
         try {
-            core.dialogs().prompt(this, player, lang.ref("menu-album"), lang.ref(questionKey), initial == null ? "" : initial,
-                    text -> { if (player.isOnline() && isEnabled()) submit.accept(text == null ? "" : text); },
-                    () -> { if (player.isOnline() && isEnabled()) cancel.run(); }, Player::isOnline);
+            core.dialogs().prompt(host, player, lang.ref("menu-album"), lang.ref(questionKey), initial == null ? "" : initial,
+                    text -> { if (player.isOnline() && host.isEnabled()) submit.accept(text == null ? "" : text); },
+                    () -> { if (player.isOnline() && host.isEnabled()) cancel.run(); }, Player::isOnline);
         } catch (RuntimeException | LinkageError noDialog) {
-            getLogger().fine("Text prompt not available: " + noDialog);
+            host.getLogger().fine("Text prompt not available: " + noDialog);
             lang.send(player, "panel.prompt-failed", "command", command);
         }
     }
@@ -821,29 +942,68 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         if (!postcardsEnabled()) { if (manual) lang.send(player, "feature-off"); return; }
         int waiting = postcards.pending(player.getUniqueId());
         if (waiting == 0) { if (manual) lang.send(player, "postcard.none"); return; }
-        int free = 0;
-        for (ItemStack slot : player.getInventory().getStorageContents()) if (slot == null || slot.getType().isAir()) free++;
-        List<Postcards.Card> cards = postcards.take(player.getUniqueId(), free);
-        for (Postcards.Card card : cards) deliver(player, card);
-        int left = postcards.pending(player.getUniqueId());
-        if (left > 0) lang.send(player, "postcard.inventory-full", "count", left);
+        for (Postcards.Card card : postcards.waiting(player.getUniqueId())) {
+            if (player.getInventory().firstEmpty() < 0) break;
+            deliver(player, card, true);
+        }
+        int left = waitingPostcards(player);
+        if (waiting > left) {
+            player.playSound(player.getLocation(), "minecraft:item.book.page_turn", 0.8f, 1.1f);
+            lang.send(player, "postcard-collected", "count", waiting - left);
+        }
+        if (manual || left > 0) lang.send(player, "qol.remaining", "count", left);
     }
 
-    private void deliver(Player player, Postcards.Card card) {
+    private void postcardMode(Player player, String option, String name) {
+        if (!postcardsOn(player)) { lang.send(player, "feature-off"); return; }
+        boolean saved;
+        switch (option.toLowerCase(Locale.ROOT)) {
+            case "auto", "inbox" -> saved = postcards.deliveryMode(player.getUniqueId(), option.equalsIgnoreCase("inbox"));
+            case "block", "unblock" -> {
+                var target = name == null ? null : core.compat().platform().getOfflinePlayerIfCached(name);
+                if (target == null) { lang.send(player, "unknown-player"); return; }
+                saved = postcards.block(player.getUniqueId(), target.getUniqueId(), option.equalsIgnoreCase("block"));
+            }
+            default -> { player.sendMessage("/snapshot postcards auto|inbox|block PLAYER|unblock PLAYER"); return; }
+        }
+        if (saved) player.sendMessage("✓ " + option + (name == null ? "" : " " + name));
+        else lang.send(player, "storage-error");
+    }
+
+    int waitingPostcards(Player player) { return postcards.pending(player.getUniqueId()); }
+
+    private boolean deliver(Player player, Postcards.Card card, boolean queued) {
+        return deliver(player, card, queued, !queued);
+    }
+
+    private boolean deliver(Player player, Postcards.Card card, boolean queued, boolean announce) {
+        int slot = player.getInventory().firstEmpty();
+        if (slot < 0) return false;
         MapView view = Bukkit.getMap(card.map());
-        if (view == null) return;
+        if (view == null) return false;
         ItemStack item = Album.icon(core.compat().platform(), view, album.entry(card.map()), lang, player);
         List<net.kyori.adventure.text.Component> lore = new ArrayList<>(java.util.Optional.ofNullable(core.compat().platform().lore(item)).orElse(List.of()));
         lore.addFirst(lang.component(player, "postcard.lore", "player", card.fromName()).decoration(net.kyori.adventure.text.format.TextDecoration.ITALIC, false));
         if (!card.text().isEmpty()) lore.add(1, net.kyori.adventure.text.Component.text("„" + card.text() + "“").decoration(net.kyori.adventure.text.format.TextDecoration.ITALIC, true));
+        if (album.set(card.map()).size() > 1) lore.add(lang.component(player, "postcard-preview"));
         core.compat().platform().lore(item, lore);
-        player.getInventory().addItem(item).values().forEach(rest -> player.getWorld().dropItemNaturally(player.getLocation(), rest));
+        core.compat().platform().editMeta(item, meta -> meta.getPersistentDataContainer().set(new NamespacedKey(host, "postcard"), PersistentDataType.BYTE, (byte) 1));
+        player.getInventory().setItem(slot, item);
+        if (queued && !postcards.acknowledge(player.getUniqueId(), card)) {
+            player.getInventory().setItem(slot, null);
+            return false;
+        }
+        if (!announce) return true;
         lang.send(player, card.text().isEmpty() ? "postcard.received" : "postcard.received-text", "player", card.fromName(), "text", card.text());
         player.playSound(player.getLocation(), "minecraft:item.book.page_turn", 0.8f, 1.1f);
+        return true;
     }
 
     @EventHandler
     public void onSkinQuit(org.bukkit.event.player.PlayerQuitEvent event) {
+        queue.remove(event.getPlayer().getUniqueId());
+        formatWarnings.remove(event.getPlayer().getUniqueId());
+        timerRunning.remove(event.getPlayer().getUniqueId());
         assets.forget(event.getPlayer().getUniqueId());
         textureHinted.remove(event.getPlayer().getUniqueId());
     }
@@ -854,13 +1014,25 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
      * into the air always does.
      */
     void handleSharedEvents(EventStages stages) {
-        stages.handle(this, PlayerInteractEvent.class, EventStage.ACT, true, this::onUse);
+        stages.handle(host, PlayerInteractEvent.class, EventStage.ACT, true, this::onUse);
+        stages.handle(host, org.bukkit.event.player.PlayerItemHeldEvent.class, EventStage.ACT, this::onEquip);
+        stages.handle(host, org.bukkit.event.inventory.PrepareItemCraftEvent.class, EventStage.ACT, this::onCraft);
     }
 
     /** Stage ACT, registered in {@link #handleSharedEvents} for cancelled clicks too. */
     public void onUse(PlayerInteractEvent event) {
         if (!on(Feature.CAMERA)) return; // camera.enabled off: the camera is an ordinary item
-        if (event.getHand() != EquipmentSlot.HAND || !isCamera(event.getItem())) return;
+        if (event.getHand() != EquipmentSlot.HAND) return;
+        ItemStack held = event.getItem();
+        if (held != null && held.getType() == Material.FILLED_MAP && event.getPlayer().isSneaking()
+                && (event.getAction() == Action.RIGHT_CLICK_AIR || event.getAction() == Action.RIGHT_CLICK_BLOCK)
+                && held.getItemMeta() instanceof org.bukkit.inventory.meta.MapMeta meta && meta.getMapView() != null
+                && meta.getPersistentDataContainer().has(new NamespacedKey(host, "postcard"), PersistentDataType.BYTE)) {
+            event.setCancelled(true);
+            preview(event.getPlayer(), meta.getMapView().getId(), who -> who.isOnline() && postcardsEnabled(), () -> {});
+            return;
+        }
+        if (!isCamera(held)) return;
         Action action = event.getAction();
         boolean left = action == Action.LEFT_CLICK_AIR || action == Action.LEFT_CLICK_BLOCK;
         boolean right = action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK;
@@ -877,24 +1049,52 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
     }
 
     private void shoot(Player player) {
+        shoot(player, false);
+    }
+
+    private void shoot(Player player, boolean acceptsTemporary) {
         if (!player.hasPermission("vystormsnapshot.use")) { lang.send(player, "denied"); return; }
+        if (queue.remove(player.getUniqueId()) != null || timerRunning.remove(player.getUniqueId()) != null) {
+            preference(player, "timer-pending", false, false);
+            lang.send(player, "timer-cancelled");
+            lastShot.remove(player.getUniqueId());
+            return;
+        }
         long now = System.currentTimeMillis();
         Long last = lastShot.get(player.getUniqueId());
         if (last != null && now - last < cooldownMillis) {
             core.compat().platform().sendActionBar(player, lang.component(player, "cooldown", "seconds", Long.toString((cooldownMillis - (now - last) + 999) / 1000)));
             return;
         }
-        if (timerRunning.contains(player.getUniqueId())) { core.compat().platform().sendActionBar(player, lang.component(player, "timer-running")); return; }
-        if (jobs.size() >= maxJobs) { core.compat().platform().sendActionBar(player, lang.component(player, "busy")); return; }
-        int[] format = Format.parse(formatOf(player.getInventory().getItemInMainHand()));
-        if (format == null || !formats.contains(format[0] + "x" + format[1]) || !mayUse(player, format[0] + "x" + format[1])) format = new int[]{1, 1};
+        if (jobs.size() + timerRunning.size() >= maxJobs) {
+            if (queue.size() >= maxJobs * 4) { lang.send(player, "busy"); return; }
+            queue.put(player.getUniqueId(), player.getWorld().getUID());
+            lang.send(player, "photo-queued", "position", queue.size());
+            return;
+        }
+        ItemStack held = player.getInventory().getItemInMainHand();
+        String effective = effectiveFormat(player, held);
+        String requested = formatOf(held);
+        if (!effective.equals(requested) && !requested.equals(formatWarnings.put(player.getUniqueId(), requested))) {
+            describe(held, player);
+            lang.send(player, "format-fallback", "format", effective);
+            return;
+        }
+        if (effective.equals(requested)) formatWarnings.remove(player.getUniqueId());
+        int[] format = Format.parse(effective);
         int cost = format[0] * format[1];
         boolean free = film == null || player.getGameMode() == GameMode.CREATIVE;
         if (!free && !player.getInventory().containsAtLeast(new ItemStack(film), cost)) {
-            core.compat().platform().sendActionBar(player, lang.component(player, "no-film", "film", cost + "× " + film.name().toLowerCase(Locale.ROOT).replace('_', ' ')));
+            shortage(player, cost);
             return;
         }
-        if (!free) player.getInventory().removeItem(new ItemStack(film, cost));
+        if (!on(Feature.SAVED_PHOTOS) && !acceptsTemporary && !free) {
+            core.dialogs().confirm(host, player, lang.ref("photo-name"), lang.plain(player, "temporary-photo"),
+                    () -> {
+                        if (isCamera(player.getInventory().getItemInMainHand()) && flags.mayTakePhoto(player)) shoot(player, true);
+                    }, () -> {}, who -> who.isOnline() && on(Feature.CAMERA));
+            return;
+        }
         lastShot.put(player.getUniqueId(), now);
         int timer = timerOf(player.getInventory().getItemInMainHand());
         if (timer > 0) { startTimer(player, timer, format); return; }
@@ -909,42 +1109,66 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         UUID id = player.getUniqueId();
         Location eye = player.getEyeLocation();
         ItemStack camera = player.getInventory().getItemInMainHand().clone();
-        timerRunning.add(id);
+        Object reservation = new Object();
+        timerRunning.put(id, reservation);
+        preference(player, "timer-pending", true, false);
         int[] left = {seconds};
         core.compat().platform().sendActionBar(player, lang.component(player, "timer-countdown", "seconds", Integer.toString(left[0])));
-        eye.getWorld().playSound(eye, Sound.BLOCK_NOTE_BLOCK_HAT, 0.8f, 1.6f);
-        Bukkit.getScheduler().runTaskTimer(this, task -> {
+        player.playSound(eye, Sound.BLOCK_NOTE_BLOCK_HAT, 0.8f, 1.6f);
+        Bukkit.getScheduler().runTaskTimer(host, task -> {
+            if (timerRunning.get(id) != reservation) { task.cancel(); return; }
             left[0]--;
             Player now = Bukkit.getPlayer(id);
-            if (now == null || !now.getWorld().equals(eye.getWorld())) { timerRunning.remove(id); task.cancel(); return; }
+            if (now == null || !now.getWorld().equals(eye.getWorld())) {
+                timerRunning.remove(id);
+                task.cancel();
+                if (now != null) { preference(now, "timer-pending", false, false); lang.send(now, "timer-cancelled"); }
+                return;
+            }
             if (left[0] > 0) {
                 core.compat().platform().sendActionBar(now, lang.component(now, "timer-countdown", "seconds", Integer.toString(left[0])));
-                eye.getWorld().playSound(eye, Sound.BLOCK_NOTE_BLOCK_HAT, 0.8f, left[0] <= 2 ? 2.0f : 1.6f);
+                now.playSound(eye, Sound.BLOCK_NOTE_BLOCK_HAT, 0.8f, left[0] <= 2 ? 2.0f : 1.6f);
                 return;
             }
             timerRunning.remove(id);
             task.cancel();
+            preference(now, "timer-pending", false, false);
+            if (!on(Feature.CAMERA) || !now.hasPermission("vystormsnapshot.use") || !flags.mayTakePhoto(now)) { lang.send(now, "timer-cancelled"); return; }
             capture(now, eye, camera, format, true);
         }, 20L, 20L);
     }
 
     /** Takes the photo from {@code eye} with the settings of {@code camera}; {@code timed} keeps the photographer in it. */
     private void capture(Player player, Location eye, ItemStack camera, int[] format, boolean timed) {
+        int cost = format[0] * format[1];
+        UUID ticket;
+        if (film != null && player.getGameMode() != GameMode.CREATIVE) {
+            ItemStack payment = new ItemStack(film, cost);
+            if (!player.getInventory().containsAtLeast(payment, cost)) { shortage(player, cost); return; }
+            try { ticket = pickup.reserve(player.getUniqueId(), film.name(), cost); }
+            catch (IOException failure) { pickupError(player, failure); return; }
+            player.getInventory().removeItem(payment);
+        } else ticket = null;
         // telephoto while looking through the spyglass
-        boolean zoomed = !timed && on(Feature.TELEPHOTO) && player.isHandRaised() && player.getItemInUse() != null && player.getItemInUse().getType() == Material.SPYGLASS;
+        boolean zoomed = false;
+        if (!timed && on(Feature.TELEPHOTO)) {
+            try {
+                var active = player.getItemInUse();
+                zoomed = player.isHandRaised() && active != null && active.getType() == Material.SPYGLASS;
+            } catch (LinkageError olderApi) { zoomed = false; }
+        }
         double angle = zoomed ? zoomFov : fov;
         // selfie: sneaking turns the camera around, three blocks in front of the face
-        boolean turned = !timed && selfie && player.isSneaking();
+        boolean turned = !timed && selfie && (preference(player, "selfie-mode", false) || (player.isSneaking() && preference(player, "sneak-selfie", true)));
         var cameraAt = eye.clone();
         if (turned) {
             cameraAt = Format.selfie(eye);
         }
         boolean dark = eye.getBlock().getLightLevel() < 8;
         double flashUsed = dark ? flashRange : 0;
-        eye.getWorld().playSound(eye, Sound.BLOCK_IRON_TRAPDOOR_CLOSE, 0.8f, 1.8f);
-        eye.getWorld().playSound(eye, Sound.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, 0.6f, 1.4f);
+        if (on(Feature.SHUTTER_SOUND)) eye.getWorld().playSound(eye, Sound.BLOCK_IRON_TRAPDOOR_CLOSE, 0.8f, 1.8f);
         var flash = eye.clone().add(eye.getDirection().multiply(0.6));
-        try { eye.getWorld().spawnParticle(Particle.FLASH, flash, 1, 0, 0, 0, 0, org.bukkit.Color.WHITE); }
+        if (flashUsed > 0) try { eye.getWorld().spawnParticle(Particle.FLASH, flash, 1, 0, 0, 0, 0, org.bukkit.Color.WHITE); }
         catch (IllegalArgumentException noColour) { eye.getWorld().spawnParticle(Particle.FLASH, flash, 1, 0, 0, 0, 0); }
         UUID photographer = player.getUniqueId();
         String name = player.getName();
@@ -953,9 +1177,11 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         int tilesX = format[0], tilesY = format[1];
         Quality chosen = qualityOf(camera);
         Quality quality = Quality.fitting(chosen, (long) tilesX * tilesY * Optics.SIZE * Optics.SIZE, maxSamples);
-        jobs.add(dithered(new PhotoJob(cameraAt, turned || timed ? null : player, player, angle, distance, tilesX, tilesY, flashUsed, styleOf(camera), frameOf(camera),
+        PhotoJob job = dithered(new PhotoJob(cameraAt, turned || timed ? null : player, player, angle, distance, tilesX, tilesY, flashUsed, styleOf(camera), frameOf(camera),
                 blockTextures,playerSkins?assets:null, quality,
-                pixels -> deliver(photographer, name, world, where, pixels, tilesX, tilesY))));
+                pixels -> deliver(ticket, photographer, name, world, where, pixels, tilesX, tilesY)));
+        jobs.add(job);
+        developingPlayers.put(job, photographer);
         core.compat().platform().sendActionBar(player, quality == chosen ? lang.component(player, "developing")
                 : lang.component(player, "developing-lowered", "quality", lang.plain(player, "quality-" + quality.id)));
         textureHint(player);
@@ -982,7 +1208,10 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         lang.send(player, "format-set", "format", chosen, "maps", Integer.toString(size[0] * size[1]));
     }
 
-    void openAlbum(Player player, int page) { openAlbum(player, page, null); }
+    void openAlbum(Player player, int page) {
+        if (on(Feature.ALBUM)) collectPrints(player);
+        openAlbum(player, page, null);
+    }
 
     void openAlbum(Player player, int page, String world) {
         openAlbum(player, page, world, null);
@@ -994,8 +1223,58 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         openAlbumChest(player, page, world, query);
     }
 
+    List<Album.Entry> ownShots(Player player) { return album.shots(player.getUniqueId(), null, null); }
+
+    void preview(Player player, int map, java.util.function.Predicate<Player> access, Runnable back) {
+        if (!access.test(player)) return;
+        var photo = album.entry(map);
+        List<Integer> ids = album.set(map);
+        int across = photo != null && photo.width() > 0 && ids.size() % photo.width() == 0 ? photo.width() : ids.size();
+        if (!assets.background(() -> {
+            try {
+                var image = store.preview(ids, across);
+                var body = Component.text();
+                for (int y = 0; y < image.length; y++) {
+                    if (y > 0) body.append(Component.newline());
+                    for (int rgb : image[y]) body.append(Component.text("█", net.kyori.adventure.text.format.TextColor.color(rgb)));
+                }
+                Bukkit.getScheduler().runTask(host, () -> {
+                    if (!player.isOnline() || !access.test(player)) return;
+                    var button = new DialogButton(lang.component(player, "collections.back"), (who, response) -> back.run());
+                    core.dialogs().open(host, player, new DialogRequest(lang.component(player, "photo-name"),
+                            List.of(Vystorm.vystorm_core.compat.dialog.DialogBody.plainMessage(body.build(), 400)),
+                            List.of(), List.of(button), access, back));
+                });
+            } catch (IOException failure) {
+                Bukkit.getScheduler().runTask(host, () -> { if (player.isOnline()) lang.send(player, "missing-tile", "map", map); });
+            }
+        })) lang.send(player, "busy");
+    }
+
+    void tiles(Player player, int map, int page, Runnable back) { album.tiles(this, lang, player, map, page, back); }
+
     void openAlbumChest(Player player, int page, String world, String query) {
-        player.openInventory(album.menu(lang, player, page, galleryOn(player) ? gallery : null, world, query, postcardsOn(player), captionsOn()));
+        var inventory = album.menu(lang, player, page, galleryOn(player) ? gallery : null, world, query, postcardsOn(player), captionsOn(), n -> price(player, n));
+        album.footer(inventory, this, lang, player);
+        player.openInventory(inventory);
+    }
+
+    void openHub(Player player) {
+        try { core.gui().hub().open(player, null); }
+        catch (LinkageError olderCore) { community(player); }
+    }
+
+    void community(Player player) {
+        core.gui().openDirectory(player, 0, Vystorm.vystorm_core._uiMethods.menu.MenuCategory.COMMUNITY.group());
+    }
+
+    void pickAlbumWorld(Player player, String query, Runnable back) {
+        if (!off(player, Feature.ALBUM)) album.worldPicker(this, lang, player, query, back, 0);
+    }
+
+    void searchAlbum(Player player, String world, String query, Runnable back) {
+        if (!off(player, Feature.SEARCH)) prompt(player, "panel.search", query, "/snapshot search TEXT",
+                text -> openAlbum(player, 0, world, text.isBlank() ? null : text.strip()), back);
     }
 
     List<String> albumWorlds(Player player) { return album.worlds(player.getUniqueId()); }
@@ -1025,12 +1304,13 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         player.openInventory(gallery.menu(this, lang, player, page, top, onlyBy, onlyName));
     }
 
-    /** Right-click in the album: put a photo (a big photo as a whole) on show, or take it down again. */
-    void togglePublish(Player player, int map) {
+    /** Publish the whole photo, including when a tile other than the first was selected. */
+    void publish(Player player, int map) {
         int first = album.set(map).getFirst();
         Album.Entry entry = album.entry(first);
         if (entry == null || !entry.photographer().equals(player.getUniqueId())) return;
-        if (gallery.remove(first)) { core.compat().platform().sendActionBar(player, lang.component(player, "gallery-taken-down")); return; }
+        if (!galleryOn(player) || gallery.shown(first)) return;
+        if (gallery.hold(first) != null) { lang.send(player, "gallery-held", "reason", gallery.hold(first)); return; }
         if (galleryMax > 0 && gallery.count(player.getUniqueId()) >= galleryMax) {
             core.compat().platform().sendActionBar(player, lang.component(player, "gallery-full", "max", Integer.toString(galleryMax)));
             return;
@@ -1040,18 +1320,60 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         player.playSound(player.getLocation(), Sound.ENTITY_ITEM_FRAME_ADD_ITEM, 0.8f, 1.2f);
     }
 
+    void chestPublish(Player player, int map, Runnable back) {
+        int first = album.set(map).getFirst();
+        if (gallery.shown(first)) confirmUnpublish(player, first, back);
+        else { publish(player, first); back.run(); }
+    }
+
+    void confirmUnpublish(Player player, int map, Runnable back) {
+        Gallery.Exhibit shown = gallery.exhibit(map);
+        if (shown == null || !galleryOn(player) || !(shown.photographer.equals(player.getUniqueId())
+                || player.hasPermission("vystormsnapshot.gallery.moderate"))) return;
+        int likes = shown.likes.size();
+        core.dialogs().confirm(host, player, lang.ref("panel.unpublish"), lang.plain(player, "qol.lose-likes", "count", likes),
+                () -> {
+                    if (galleryOn(player) && gallery.exhibit(map) == shown) {
+                        if (shown.likes.size() != likes) { confirmUnpublish(player, map, back); return; }
+                        unpublish(player, map);
+                    }
+                    back.run();
+                }, back, this::galleryOn);
+    }
+
     /** Shift-right-click in the gallery: the photographer or a moderator takes a photo down. */
     void unpublish(Player player, int map) {
         Gallery.Exhibit exhibit = gallery.exhibit(map);
         if (exhibit == null) return;
         if (!exhibit.photographer.equals(player.getUniqueId()) && !player.hasPermission("vystormsnapshot.gallery.moderate")) return;
+        if (!exhibit.photographer.equals(player.getUniqueId())) {
+            prompt(player, "moderation-reason", "", "", reason -> {
+                if (!PhotoCollections.validText(reason, 120) || gallery.exhibit(map) != exhibit
+                        || !player.hasPermission("vystormsnapshot.gallery.moderate")) return;
+                if (!contest.withdraw(map) || !gallery.moderate(map, reason.strip())) { lang.send(player, "storage-error"); return; }
+                core.message().inbox().send(host, exhibit.photographer, "photo-removed", "map", map);
+                lang.send(player, "gallery-taken-down");
+            }, () -> {});
+            return;
+        }
+        boolean entered = contest != null && contest.entries().stream().anyMatch(e -> e.map == map);
+        if (entered && !contest.withdraw(map)) { lang.send(player, "storage-error"); return; }
         gallery.remove(map);
+        if (entered) lang.send(player, "entry-withdrawn", "map", map);
         core.compat().platform().sendActionBar(player, lang.component(player, "gallery-taken-down"));
     }
 
     // ---- photo contest ----
 
-    boolean contestEnabled() { return on(Feature.CONTEST) && getConfig().getBoolean(Feature.CONTEST.path, true); }
+    boolean contestEnabled() { return on(Feature.CONTEST) && host.getConfig().getBoolean(Feature.CONTEST.path, true); }
+
+    boolean activeContest() { return contestEnabled() && contest.running(System.currentTimeMillis()); }
+
+    String contestTitle(CommandSender sender) {
+        if (contest.theme() == null) return lang.plain(sender, "commands.snapshot.sub.contest.description");
+        long minutes = Math.max(0, (contest.ends() - System.currentTimeMillis() + 59_999) / 60_000);
+        return lang.plain(sender, "contest.title", "theme", contest.theme(), "time", duration(minutes));
+    }
 
     /** "2 h 15 min", "45 min". */
     static String duration(long minutes) {
@@ -1064,7 +1386,9 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         openContestChest(player);
     }
 
-    void openContestChest(Player player) {
+    void openContestChest(Player player) { openContestChest(player, 0); }
+
+    void openContestChest(Player player, int page) {
         if (!contestEnabled()) { lang.send(player, "feature-off"); return; }
         long now = System.currentTimeMillis();
         if (!contest.running(now)) {
@@ -1073,40 +1397,59 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
             else lang.send(player, "contest.none");
             return;
         }
-        player.openInventory(ContestMenu.entries(core.compat().platform(), this, lang, player, contest));
+        player.openInventory(ContestMenu.entries(core.compat().platform(), this, lang, player, contest, page));
     }
 
     void openContestPicker(Player player) {
+        if (!galleryOn(player)) { lang.send(player, "gallery-required"); return; }
         if (openPanel(player, "contest-picker", 0, null, null, null, null, false)) return;
         openContestPickerChest(player);
     }
 
-    void openContestPickerChest(Player player) {
-        if (!contest.running(System.currentTimeMillis())) { openContest(player); return; }
+    void openContestPickerChest(Player player) { openContestPickerChest(player, 0); }
+
+    void openContestPickerChest(Player player, int page) {
+        if (!galleryOn(player)) { lang.send(player, "gallery-required"); return; }
+        if (!activeContest()) { openContest(player); return; }
         List<Integer> own = new ArrayList<>();
         for (Gallery.Exhibit e : gallery.order(false, player.getUniqueId())) own.add(e.map);
         if (own.isEmpty()) { player.closeInventory(); lang.send(player, "contest.no-photos"); return; }
-        player.openInventory(ContestMenu.picker(core.compat().platform(), this, lang, player, own));
+        player.openInventory(ContestMenu.picker(core.compat().platform(), this, lang, player, own, page));
     }
 
     void contestEnter(Player player, int map) { contestEnter(player, map, true); }
 
     String contestEnter(Player player, int map, boolean reopen) {
+        if (!galleryOn(player) || !activeContest()) { lang.send(player, "contest.enter-closed"); return "closed"; }
         Gallery.Exhibit exhibit = gallery.exhibit(map);
         if (exhibit == null || !exhibit.photographer.equals(player.getUniqueId())) return "taken";
+        PhotoContest.Entry old = contest.entries().stream().filter(e -> e.photographer.equals(player.getUniqueId())).findFirst().orElse(null);
+        if (old != null && old.map != map) {
+            long round = contest.round();
+            int votes = old.votes.size();
+            core.dialogs().confirm(host, player, lang.ref("contest.enter-button"),
+                    lang.plain(player, "replace-entry", "map", old.map, "votes", votes),
+                    () -> {
+                        if (!activeContest() || !galleryOn(player) || gallery.exhibit(map) != exhibit || contest.round() != round) return;
+                        if (!contest.entries().contains(old) || old.votes.size() != votes) { contestEnter(player, map, true); return; }
+                        saveEntry(player, map, true);
+                    }, () -> openContestPicker(player), this::galleryOn);
+            return "pending";
+        }
+        return saveEntry(player, map, reopen);
+    }
+
+    private String saveEntry(Player player, int map, boolean reopen) {
         String result = contest.enter(map, player.getUniqueId(), player.getName(), System.currentTimeMillis());
-        lang.send(player, "contest.enter-" + result);
+        lang.send(player, result.equals("unavailable") ? "storage-error" : "contest.enter-" + result);
         if (reopen) openContest(player);
         return result;
     }
 
-    void contestVote(Player player, int map) { contestVote(player, map, true); }
-
-    String contestVote(Player player, int map, boolean reopen) {
+    String contestVote(Player player, int map) {
         String result = contest.vote(map, player.getUniqueId(), System.currentTimeMillis());
         if (result.equals("voted")) player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6f, 1.4f);
-        else core.compat().platform().sendActionBar(player, lang.component(player, "contest.vote-" + result));
-        if (reopen) openContest(player);
+        else core.compat().platform().sendActionBar(player, lang.component(player, result.equals("unavailable") ? "storage-error" : "contest.vote-" + result));
         return result;
     }
 
@@ -1114,43 +1457,74 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
     void contestAdmin(CommandSender sender, String action, String hours, String theme) {
         if (!contestEnabled()) { lang.send(sender, "feature-off"); return; }
         if ("end".equals(action)) {
-            if (contest.theme() == null) { lang.send(sender, "contest.none"); return; }
-            PhotoContest.Result result = finishContest();
-            if (!(sender instanceof Player) && result != null) lang.send(sender, result.map() < 0 ? "contest.ended-empty" : "contest.winner",
-                    "theme", result.theme(), "player", result.name(), "votes", result.votes());
+            requestContestEnd(sender, hours);
             return;
         }
         double h;
         try { h = Double.parseDouble(hours == null ? "" : hours.replace(',', '.')); } catch (NumberFormatException bad) { h = -1; }
         String clean = theme == null ? "" : theme.replace('§', '&').strip();
         if (h < 0.25 || h > 24 * 14 || clean.isEmpty() || clean.length() > 48) { lang.send(sender, "contest.start-usage"); return; }
-        if (!contest.start(clean, System.currentTimeMillis(), (long) (h * 3_600_000L))) { lang.send(sender, "contest.already"); return; }
+        if (!galleryEnabled || gallery.broken() != null) { lang.send(sender, "gallery-required"); return; }
+        if (!contest.start(clean, System.currentTimeMillis(), (long) (h * 3_600_000L))) { lang.send(sender, contest.theme() == null ? "storage-error" : "contest.already"); return; }
         for (Player online : Bukkit.getOnlinePlayers()) if (online.hasPermission("vystormsnapshot.use"))
             lang.send(online, "contest.started", "theme", clean, "time", duration(Math.round(h * 60)));
         if (!(sender instanceof Player)) lang.send(sender, "contest.started", "theme", clean, "time", duration(Math.round(h * 60)));
+    }
+
+    private void requestContestEnd(CommandSender sender, String confirmation) {
+        if (contest.theme() == null) { lang.send(sender, "contest.none"); return; }
+        long round = contest.round();
+        if (sender instanceof Player player) {
+            core.dialogs().confirm(host, player, lang.ref("qol.end"), contestTitle(sender),
+                    () -> settleConfirmedContest(player, round), () -> {},
+                    who -> who.hasPermission("vystormsnapshot.admin") && contestEnabled());
+        } else if ("confirm".equalsIgnoreCase(confirmation) && Objects.equals(pendingContestEnds.remove(sender.getName()), round)) {
+            settleConfirmedContest(sender, round);
+        } else {
+            pendingContestEnds.put(sender.getName(), round);
+            lang.send(sender, "qol.end-console", "contest", contestTitle(sender));
+        }
+    }
+
+    private void settleConfirmedContest(CommandSender sender, long round) {
+        if (!sender.hasPermission("vystormsnapshot.admin") || !contestEnabled() || contest.round() != round) return;
+        PhotoContest.Result result = finishContest();
+        if (result == null) { lang.send(sender, "storage-error"); return; }
+        if (!(sender instanceof Player) && result != null) lang.send(sender, result.map() < 0 ? "contest.ended-empty" : "contest.winner",
+                "theme", result.theme(), "player", result.name(), "votes", result.votes());
     }
 
     private void contestTick() { if (contest != null && contestEnabled() && contest.due(System.currentTimeMillis())) finishContest(); }
 
     /** Closes the contest, announces the winner (chat, Core news) and pays the reward. */
     private PhotoContest.Result finishContest() {
-        PhotoContest.Result result = contest.close();
+        pendingContestEnds.clear();
+        int award = contest.entries().isEmpty() ? 0 : Math.clamp(host.getConfig().getInt("contest.reward-xp", 100), 0, 100_000);
+        var entrants = contest.entries().stream().map(e -> e.photographer).collect(java.util.stream.Collectors.toSet());
+        PhotoContest.Result result = contest.close(award);
         if (result == null) return null;
-        if (result.map() < 0) { for (Player online : Bukkit.getOnlinePlayers()) lang.send(online, "contest.ended-empty", "theme", result.theme()); return result; }
-        for (Player online : Bukkit.getOnlinePlayers()) lang.send(online, "contest.winner", "theme", result.theme(), "player", result.name(), "votes", result.votes());
-        try {
-            core.message().news().post(this, lang.plain(Bukkit.getConsoleSender(), "contest.news-title", "theme", result.theme()),
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            if (!entrants.contains(online.getUniqueId()) && !preference(online, "contest-news", false)
+                    && !(result.map() >= 0 && on(Feature.PUBLIC_RESULTS) && online.hasPermission("vystormsnapshot.use"))) continue;
+            if (result.map() < 0) lang.send(online, "contest.ended-empty", "theme", result.theme());
+            else lang.send(online, "contest.winner", "theme", result.theme(), "player", result.name(), "votes", result.votes());
+        }
+        if (result.map() < 0) return result;
+        if (on(Feature.PUBLIC_RESULTS)) try {
+            core.message().news().post(host, lang.plain(Bukkit.getConsoleSender(), "contest.news-title", "theme", result.theme()),
                     lang.plain(Bukkit.getConsoleSender(), "contest.news-text", "player", result.name(), "votes", result.votes()));
-        } catch (RuntimeException noNews) { getLogger().fine("Contest news not posted: " + noNews); }
+        } catch (RuntimeException noNews) { host.getLogger().fine("Contest news not posted: " + noNews); }
         Player winner = Bukkit.getPlayer(result.photographer());
-        int xp = Math.clamp(getConfig().getInt("contest.reward-xp", 100), 0, 100_000);
-        if (winner != null && xp > 0) winner.giveExp(xp);
-        for (String command : getConfig().getStringList("contest.reward-commands")) {
+        if (winner != null) {
+            int xp = contest.claimXp(winner.getUniqueId());
+            if (xp > 0) winner.giveExp(xp);
+        }
+        for (String command : host.getConfig().getStringList("contest.reward-commands")) {
             String line = command.replace("{player}", result.name()).strip();
             if (line.startsWith("/")) line = line.substring(1);
-            if (!line.isEmpty()) getServer().dispatchCommand(getServer().getConsoleSender(), line);
+            if (!line.isEmpty()) host.getServer().dispatchCommand(host.getServer().getConsoleSender(), line);
         }
-        if (winner == null) core.message().inbox().send(this, result.photographer(), "contest.won-inbox", "theme", result.theme(), "votes", result.votes());
+        if (winner == null) core.message().inbox().send(host, result.photographer(), "contest.won-inbox", "theme", result.theme(), "votes", result.votes());
         return result;
     }
 
@@ -1158,8 +1532,14 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         Gallery.Like result = gallery.like(map, player.getUniqueId());
         if (result == Gallery.Like.LIKED) {
             player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6f, 1.6f);
-            Player photographer = Bukkit.getPlayer(gallery.exhibit(map).photographer);
-            if (photographer != null) core.compat().platform().sendActionBar(photographer, lang.component(photographer, "gallery-liked-by", "player", player.getName()));
+            Gallery.Exhibit exhibit = gallery.exhibit(map);
+            if (!exhibit.notified.add(player.getUniqueId())) return;
+            if (pendingLikes.merge(map, 1, Integer::sum) == 1) Bukkit.getScheduler().runTaskLater(host, () -> {
+                int count = pendingLikes.remove(map);
+                Player photographer = Bukkit.getPlayer(exhibit.photographer);
+                if (gallery.exhibit(map) == exhibit && photographer != null && preference(photographer, "like-alerts", true))
+                    core.compat().platform().sendActionBar(photographer, lang.component(photographer, "likes-summary", "count", count, "map", map));
+            }, 100L);
         } else if (result == Gallery.Like.OWN) {
             core.compat().platform().sendActionBar(player, lang.component(player, "gallery-own"));
         }
@@ -1172,24 +1552,88 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
 
     /** Reprint from the album: one film per map, free in creative. {@code whole}: every map of a big photo. */
     void reprint(Player player, int mapId, boolean whole) {
-        List<ItemStack> copies = new ArrayList<>();
-        for (int id : whole ? album.set(mapId) : List.of(mapId)) {
-            MapView view = Bukkit.getMap(id);
-            if (view != null) copies.add(Album.icon(core.compat().platform(), view, album.entry(id), lang, player));
+        planReprint(player, mapId, whole, null);
+    }
+
+    private void planReprint(Player player, int mapId, boolean whole, List<Integer> approved) {
+        Album.Entry source = album.entry(mapId);
+        if (source == null) { lang.send(player, "missing-tile", "map", mapId); return; }
+        int[] tile = whole ? source.tileNumbers() : null;
+        int first = tile == null ? mapId : mapId - tile[0] + 1;
+        int total = tile == null ? 1 : tile[1];
+        List<Integer> copies = new ArrayList<>();
+        List<Integer> missing = new ArrayList<>();
+        for (int part = 0; part < total; part++) {
+            int id = first + part;
+            Album.Entry entry = album.entry(id);
+            if (entry == null || !entry.photographer().equals(source.photographer())
+                    || (tile != null && !entry.part().equals((part + 1) + "/" + total)) || Bukkit.getMap(id) == null
+                    || !java.nio.file.Files.isRegularFile(store.file(id)))
+                missing.add(id);
+            else copies.add(id);
         }
+        if (!missing.isEmpty() && !copies.equals(approved)) {
+            lang.send(player, "missing-tile", "map", missing.toString());
+            if (!copies.isEmpty()) core.dialogs().confirm(host, player, lang.ref("panel.print"),
+                    lang.plain(player, "partial-print", "count", copies.size(), "total", total),
+                    () -> {
+                        boolean allowed = source.photographer().equals(player.getUniqueId()) ||
+                                (galleryOn(player) && galleryPrints && gallery.shown(first)) ||
+                                (on(Feature.COLLECTIONS) && collections.data.visible(player.getUniqueId()).stream().anyMatch(c -> c.photos().contains(first)));
+                        if (allowed) planReprint(player, mapId, whole, copies);
+                    }, () -> {}, Player::isOnline);
+            return;
+        }
+        if (approved != null && !approved.equals(copies)) { reprint(player, mapId, whole); return; }
         if (copies.isEmpty()) return;
         int cost = copies.size();
         boolean free = film == null || player.getGameMode() == GameMode.CREATIVE;
         if (!free && !player.getInventory().containsAtLeast(new ItemStack(film), cost)) {
-            core.compat().platform().sendActionBar(player, lang.component(player, "no-film", "film", (cost == 1 ? "" : cost + "× ") + film.name().toLowerCase(Locale.ROOT).replace('_', ' ')));
+            shortage(player, cost);
             return;
         }
+        try { pickup.finish(player.getUniqueId(), null, copies); }
+        catch (IOException failure) { pickupError(player, failure); return; }
         if (!free) player.getInventory().removeItem(new ItemStack(film, cost));
-        for (ItemStack rest : player.getInventory().addItem(copies.toArray(ItemStack[]::new)).values()) player.getWorld().dropItemNaturally(player.getLocation(), rest);
+        collectPrints(player);
         player.playSound(player.getLocation(), Sound.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, 0.8f, 1.2f);
     }
 
+    private void pickupError(Player player, IOException failure) {
+        host.getLogger().log(Level.WARNING, "Could not update photo pickup", failure);
+        if (player != null) lang.send(player, "storage-error");
+    }
+
+    private void collectPrints(Player player) {
+        try {
+            var claim = pickup.collect(player, id -> {
+                MapView view = Bukkit.getMap(id);
+                return view == null ? null : Album.icon(core.compat().platform(), view, album.entry(id), lang, player);
+            });
+            if (claim.film() > 0) lang.send(player, "film-refund", "count", claim.film());
+            if (claim.remainingFilm() > 0) lang.send(player, "film-waiting", "count", claim.remainingFilm());
+            if (claim.waiting() > 0) lang.send(player, "prints-waiting", "count", claim.waiting());
+        } catch (IOException failure) { pickupError(player, failure); }
+    }
+
+    private void finishWrites() {
+        var iterator = saving.iterator();
+        while (iterator.hasNext()) {
+            Saving photo = iterator.next();
+            if (photo.writes().stream().anyMatch(write -> !write.isDone())) continue;
+            iterator.remove();
+            photo.finish().accept(photo.writes().stream().allMatch(write -> !write.isCompletedExceptionally() && write.getNow(false)));
+        }
+    }
+
     private void work() {
+        finishWrites();
+        if (!queue.isEmpty() && jobs.size() + timerRunning.size() < maxJobs) {
+            var next = queue.pollFirstEntry();
+            Player player = Bukkit.getPlayer(next.getKey());
+            if (player != null && player.getWorld().getUID().equals(next.getValue()) && on(Feature.CAMERA)
+                    && isCamera(player.getInventory().getItemInMainHand()) && flags.mayTakePhoto(player)) shoot(player);
+        }
         if (jobs.isEmpty()) return;
         // two limits per tick for all photos together: rows-per-tick picture rows (as before 1.23.0, shared between the
         // photos) and render-milliseconds-per-tick of server time, split evenly between the photos in progress
@@ -1205,7 +1649,15 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
             boolean finished = job.step(now + (deadline - now) / left, (long) rows * job.width(), palette);
             budget -= rows;
             left = Math.max(1, left - 1);
+            if (!finished && developingPlayers.containsKey(job)) {
+                int percent = job.progress(now);
+                if (percent >= 0) {
+                    Player owner = Bukkit.getPlayer(developingPlayers.get(job));
+                    if (owner != null) core.compat().platform().sendActionBar(owner, lang.component(owner, "developing").append(Component.text(" " + percent + "%")));
+                }
+            }
             if (finished) {
+                developingPlayers.remove(job);
                 iterator.remove();
                 remember(job);
             }
@@ -1225,38 +1677,83 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         while (recentRenders.size() > 5) recentRenders.removeLast();
     }
 
-    private void deliver(UUID photographer, String name, String worldName, String where, byte[] pixels, int tilesX, int tilesY) {
+    private void deliver(UUID ticket, UUID photographer, String name, String worldName, String where, byte[] pixels, int tilesX, int tilesY) {
+        var writes = new ArrayList<CompletableFuture<Boolean>>();
         Player player = Bukkit.getPlayer(photographer);
         var world = player != null ? player.getWorld() : Bukkit.getWorld(worldName);
         if (world == null) world = Bukkit.getWorlds().getFirst();
-        List<ItemStack> photos = new ArrayList<>();
+        List<Integer> photos = new ArrayList<>();
         List<Album.Entry> entries = new ArrayList<>();
         String date = LocalDate.now().toString();
         for (int ty = 0; ty < tilesY; ty++) for (int tx = 0; tx < tilesX; tx++) {
-            MapView view = develop(world, Format.tile(pixels, tilesX * Optics.SIZE, tx, ty));
+            MapView view = develop(world, Format.tile(pixels, tilesX * Optics.SIZE, tx, ty), writes);
             String part = tilesX * tilesY == 1 ? "" : (ty * tilesX + tx + 1) + "/" + (tilesX * tilesY);
-            Album.Entry entry = new Album.Entry(view.getId(), photographer, name, worldName, where, date, part);
+            Album.Entry entry = new Album.Entry(view.getId(), photographer, name, worldName, where, date, part, "", tilesX, false);
             entries.add(entry);
-            photos.add(Album.icon(core.compat().platform(), view, entry, lang, player));
+            photos.add(view.getId());
         }
-        album.addAll(entries);
+        saving.add(new Saving(writes, success -> finishDelivery(photographer, ticket, photos, entries, tilesX, tilesY, writes.isEmpty(), success)));
+    }
+
+    private void finishDelivery(UUID photographer, UUID ticket, List<Integer> photos, List<Album.Entry> entries,
+                                int tilesX, int tilesY, boolean temporary, boolean success) {
+        Player player = Bukkit.getPlayer(photographer);
+        if (!success || (!temporary && !album.addAll(entries))) {
+            pickup.interrupted(ticket);
+            if (player != null) { lang.send(player, "storage-error"); collectPrints(player); }
+            return;
+        }
+        try { pickup.finish(photographer, ticket, photos); }
+        catch (IOException failure) { pickupError(player, failure); return; }
         if (player == null) return;
-        for (ItemStack rest : player.getInventory().addItem(photos.toArray(ItemStack[]::new)).values()) player.getWorld().dropItemNaturally(player.getLocation(), rest);
+        collectPrints(player);
+        if (temporary) { lang.send(player, "temporary-photo"); return; }
         core.compat().platform().sendActionBar(player, lang.component(player, tilesX * tilesY == 1 ? "done" : "done-big", "maps", Integer.toString(tilesX * tilesY), "format", tilesX + "x" + tilesY));
         player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 0.8f, 1.2f);
     }
 
     /** New locked map showing the photo; the PNG is written next to the other photos. */
-    private MapView develop(org.bukkit.World world, byte[] pixels) {
+    private MapView develop(org.bukkit.World world, byte[] pixels, List<CompletableFuture<Boolean>> writes) {
         MapView view = Bukkit.createMap(world);
         byte[] copy = pixels.clone();
         // saved-photos.enabled off: the photo is not written to disk and shows only until the next restart
         // 1.23.0: written by a background thread (a 6x6 photo cost about 2 s in one tick when written here)
         int id = view.getId();
-        if (on(Feature.SAVED_PHOTOS)) store.saveLater(id, copy, index -> Palette.color((byte) index).getRGB() & 0xFFFFFF,
-                failure -> getLogger().log(Level.WARNING, "Could not save photo " + id, failure));
+        if (on(Feature.SAVED_PHOTOS)) writes.add(store.saveLater(id, copy, index -> Palette.color((byte) index).getRGB() & 0xFFFFFF,
+                failure -> host.getLogger().log(Level.WARNING, "Could not save photo " + id, failure)));
         prepare(view, copy);
         return view;
+    }
+
+    private static Arg<String> captureCoordinate(String key, java.util.function.Function<Location, Number> coordinate) {
+        return Arg.word(key).suggests((ctx, prefix) -> List.of(ctx.sender() instanceof Player p
+                ? coordinate.apply(p.getEyeLocation()).toString() : "0"));
+    }
+
+    boolean mayOpenCapture(Player player) {
+        return player.hasPermission("vystormsnapshot.use") && player.hasPermission("vystormsnapshot.admin") && on(Feature.ADMIN_PHOTOS);
+    }
+
+    void captureForm(Player player) {
+        if (!mayOpenCapture(player)) { lang.send(player, "denied"); return; }
+        Location eye = player.getEyeLocation();
+        List<String> keys = List.of("world", "x", "y", "z", "yaw", "pitch", "format", "quality");
+        List<String> defaults = List.of(eye.getWorld().getName(), Double.toString(eye.getX()), Double.toString(eye.getY()),
+                Double.toString(eye.getZ()), Float.toString(eye.getYaw()), Float.toString(eye.getPitch()), "1x1", defaultQuality.id);
+        List<DialogInput> inputs = new ArrayList<>();
+        for (int i = 0; i < keys.size(); i++) {
+            String key = keys.get(i);
+            inputs.add(DialogInput.text(key, lang.component(player, "commands.snapshot.sub.capture.args." + key))
+                    .initial(defaults.get(i)).maxLength(128).build());
+        }
+        var submit = new DialogButton(lang.component(player, "qol.capture"), (viewer, response) -> {
+            if (!mayOpenCapture(viewer)) { lang.send(viewer, "denied"); return; }
+            List<String> args = new ArrayList<>(List.of("capture"));
+            for (String key : keys) args.add(Objects.requireNonNullElse(response.getText(key), "").strip());
+            capture(viewer, args.toArray(String[]::new));
+        });
+        core.dialogs().open(host, player, new DialogRequest(lang.component(player, "qol.capture"), List.of(), inputs,
+                List.of(submit), this::mayOpenCapture, () -> {}));
     }
 
     /** Console/admin photo from any position, e.g. for spawn boards: {@code capture <world> <x> <y> <z> <yaw> <pitch>}. */
@@ -1264,7 +1761,7 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         if (off(sender, Feature.ADMIN_PHOTOS)) return;
         if (sender instanceof Player player && !flags.mayTakePhoto(player)) return;
         if (args.length < 7) { lang.send(sender, "usage-capture"); return; }
-        if(jobs.size()>=maxJobs){lang.send(sender,"busy");return;}
+        if(jobs.size() + (timerRunning == null ? 0 : timerRunning.size()) >= maxJobs){lang.send(sender,"busy");return;}
         org.bukkit.World world = Bukkit.getWorld(args[1]);
         if (world == null) { lang.send(sender, "unknown-world", "world", args[1]); return; }
         try {
@@ -1273,15 +1770,32 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
             if(!Double.isFinite(eye.getX())||!Double.isFinite(eye.getY())||!Double.isFinite(eye.getZ())||!Float.isFinite(eye.getYaw())||!Float.isFinite(eye.getPitch()))
                 throw new NumberFormatException("Non-finite camera position");
             if(!world.isChunkLoaded(eye.getBlockX()>>4,eye.getBlockZ()>>4)){lang.send(sender,"capture-unloaded");return;}
-            int[] size = args.length > 7 && Format.parse(args[7]) != null ? Format.parse(args[7]) : new int[]{1, 1};
+            int[] size = args.length > 7 ? Format.parse(args[7]) : new int[]{1, 1};
+            if (size == null || (args.length > 8 && Quality.parse(args[8]) == null)) {
+                lang.send(sender, "capture-options");
+                return;
+            }
             // 1.23.0: optional quality after the format; admin photos may use any level, the per-photo cap still applies
+            Player recipient = args.length > 9 ? Bukkit.getPlayerExact(args[9]) : null;
+            if (args.length > 9 && recipient == null) { lang.send(sender, "unknown-player"); return; }
+            UUID destination = recipient == null ? null : recipient.getUniqueId();
             Quality wanted = args.length > 8 && Quality.parse(args[8]) != null && on(Feature.PHOTO_QUALITY) ? Quality.parse(args[8]) : defaultQuality;
             Quality quality = Quality.fitting(wanted, (long) size[0] * size[1] * Optics.SIZE * Optics.SIZE, maxSamples);
             jobs.add(dithered(new PhotoJob(eye, null, null, fov, distance, size[0], size[1], 0, Style.COLOR,Style.Frame.NONE,blockTextures,playerSkins?assets:null,quality,pixels -> {
-                List<String> ids = new ArrayList<>();
+                var writes = new ArrayList<CompletableFuture<Boolean>>();
+                List<Integer> ids = new ArrayList<>();
                 for (int ty = 0; ty < size[1]; ty++) for (int tx = 0; tx < size[0]; tx++)
-                    ids.add(Integer.toString(develop(world, Format.tile(pixels, size[0] * Optics.SIZE, tx, ty)).getId()));
-                lang.send(sender, "captured", "id", ids.getFirst(),"ids",String.join(", ",ids));
+                    ids.add(develop(world, Format.tile(pixels, size[0] * Optics.SIZE, tx, ty), writes).getId());
+                saving.add(new Saving(writes, ok -> {
+                    if (!ok) { lang.send(sender, "storage-error"); return; }
+                    if (destination != null) {
+                        try { pickup.finish(destination, null, ids); }
+                        catch (IOException failure) { pickupError(null, failure); lang.send(sender, "storage-error"); return; }
+                        Player online = Bukkit.getPlayer(destination);
+                        if (online != null) collectPrints(online);
+                    }
+                    lang.send(sender, "captured", "id", ids.getFirst(), "ids", String.join(", ", ids.stream().map(Object::toString).toList()));
+                }));
             })));
         } catch (NumberFormatException wrong) {
             lang.send(sender, "usage-capture");
@@ -1305,7 +1819,7 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         int id = view.getId();
         if (!java.nio.file.Files.isRegularFile(store.file(id))) return;
         prepare(view, new PhotoRenderer(store.later(id, rgb -> palette.match(rgb),
-                failure -> getLogger().log(Level.WARNING, "Could not load photo " + id, failure))));
+                failure -> host.getLogger().log(Level.WARNING, "Could not load photo " + id, failure))));
     }
 
     @EventHandler
@@ -1317,7 +1831,7 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
      * always works. {@code p} may be {@code null} in tests that only inspect names and help.
      */
     static CommandSpec commandSpec(SnapshotPlugin p) {
-        return CommandSpec.command("snapshot")
+        return CommandSpec.command("snapshot").aliases("vsnapshot")
                 .permission("vystormsnapshot.use")
                 .executes(ctx -> { if (ctx.sender() instanceof org.bukkit.entity.Player player) p.openAlbum(player, 0); else ctx.sender().sendMessage("/snapshot help"); })
                 .sub("albums", s -> gate(s, p, Feature.COLLECTIONS).playerOnly().arg(Arg.greedy("action").optional().suggests((ctx, prefix) -> CollectionsMenu.suggestActions(prefix)))
@@ -1331,38 +1845,66 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
                             if (world == null) p.openAlbum(ctx.player(), 0);
                             else p.openAlbum(ctx.player(), 0, world);
                         }))
-                .sub("camera", s -> gate(s, p, Feature.CAMERA_MENU).playerOnly().executes(ctx -> p.openCameraMenu(ctx.player())))
-                .sub("contest", s -> gate(s, p, Feature.CONTEST).playerOnly().executes(ctx -> p.openContest(ctx.player()))
+                .sub("camera", s -> gate(s, p, Feature.CAMERA_MENU).playerOnly().arg(Arg.word("option").optional().suggests((ctx, prefix) -> List.of("swap-menu", "sneak-selfie", "selfie-mode", "like-alerts", "contest-news", "location", "pickup")))
+                        .executes(ctx -> { if (ctx.get("option") == null) p.openCameraMenu(ctx.player()); else p.cameraOption(ctx.player(), ctx.get("option")); }))
+                .sub("contest", s -> gate(s, p, Feature.CONTEST).executes(ctx -> { if (ctx.sender() instanceof Player viewer) p.openContest(viewer); else p.lang.send(ctx.sender(), "contest.start-usage"); })
                         .sub("start", c -> c.permission("vystormsnapshot.admin").arg(Arg.word("hours")).arg(Arg.greedy("theme"))
                                 .executes(ctx -> p.contestAdmin(ctx.sender(), "start", ctx.get("hours"), ctx.get("theme"))))
-                        .sub("end", c -> c.permission("vystormsnapshot.admin").executes(ctx -> p.contestAdmin(ctx.sender(), "end", null, null))))
+                        .sub("end", c -> c.permission("vystormsnapshot.admin").arg(Arg.word("confirm").optional().suggests((ctx, prefix) -> List.of("confirm")))
+                                .executes(ctx -> p.contestAdmin(ctx.sender(), "end", ctx.get("confirm"), null))))
                 .sub("gallery", s -> gate(s, p, Feature.GALLERY).playerOnly().arg(Arg.playerName("player").optional())
-                        .executes(ctx -> p.gallery(ctx.player(), ctx.get("player"))))
-                .sub("format", s -> gate(s, p, Feature.BIG_PHOTOS).playerOnly().arg(Arg.word("format").optional().suggests((ctx, prefix) -> p.formats()))
+                        .executes(ctx -> p.gallery(ctx.player(), ctx.get("player")))
+                        .sub("release", c -> c.permission("vystormsnapshot.gallery.moderate").arg(Arg.word("map")).executes(ctx -> {
+                            try {
+                                int map = Integer.parseInt(ctx.get("map"));
+                                p.lang.send(ctx.sender(), p.gallery.release(map) ? "gallery-released" : "storage-error");
+                            } catch (NumberFormatException invalid) { p.lang.send(ctx.sender(), "postcard.no-photo"); }
+                        })))
+                .sub("format", s -> gate(s, p, Feature.BIG_PHOTOS).playerOnly().arg(Arg.word("format").optional().suggests((ctx, prefix) -> p.formats(ctx.player())))
                         .executes(ctx -> {
                             String format = ctx.get("format");
                             p.setFormat(ctx.player(), format == null ? new String[]{"format"} : new String[]{"format", format});
                         }))
                 .sub("postcard", s -> gate(s, p, Feature.POSTCARDS).permission("vystormsnapshot.postcard").playerOnly().arg(Arg.playerName("player")).arg(Arg.greedy("text").optional())
                         .executes(ctx -> p.postcard(ctx.player(), ctx.get("player"), ctx.get("text"))))
-                .sub("postcards", s -> gate(s, p, Feature.POSTCARDS).permission("vystormsnapshot.postcard").playerOnly().executes(ctx -> p.collectPostcards(ctx.player(), true)))
+                .sub("postcards", s -> gate(s, p, Feature.POSTCARDS).permission("vystormsnapshot.postcard").playerOnly().arg(Arg.word("mode").optional().suggests((ctx, prefix) -> List.of("auto", "inbox", "block", "unblock"))).arg(Arg.playerName("sender").optional())
+                        .executes(ctx -> { if (ctx.get("mode") == null) p.collectPostcards(ctx.player(), true); else p.postcardMode(ctx.player(), ctx.get("mode"), ctx.get("sender")); }))
                 .sub("caption", s -> gate(s, p, Feature.CAPTIONS).playerOnly().arg(Arg.greedy("text").optional())
                         .executes(ctx -> p.caption(ctx.player(), ctx.get("text"))))
                 .sub("give", s -> gate(s, p, Feature.ADMIN_PHOTOS).permission("vystormsnapshot.admin").arg(Arg.playerName("player").optional())
                         .executes(ctx -> p.give(ctx.sender(), ctx.get("player"))))
+                .sub("capture-form", s -> gate(s, p, Feature.ADMIN_PHOTOS).permission("vystormsnapshot.admin").playerOnly()
+                        .executes(ctx -> p.captureForm(ctx.player())))
                 .sub("capture", s -> gate(s, p, Feature.ADMIN_PHOTOS).permission("vystormsnapshot.admin")
                         .arg(Arg.word("world").suggests((ctx, prefix) -> p.worldNames()))
-                        .arg(Arg.word("x")).arg(Arg.word("y")).arg(Arg.word("z")).arg(Arg.word("yaw")).arg(Arg.word("pitch"))
+                        .arg(captureCoordinate("x", Location::getX)).arg(captureCoordinate("y", Location::getY)).arg(captureCoordinate("z", Location::getZ))
+                        .arg(captureCoordinate("yaw", Location::getYaw)).arg(captureCoordinate("pitch", Location::getPitch))
                         .arg(Arg.word("format").optional().suggests((ctx, prefix) -> p.formats()))
                         .arg(Arg.word("quality").optional().suggests((ctx, prefix) -> p.qualities().stream().map(q -> q.id).toList()))
+                        .arg(Arg.playerName("recipient").optional())
                         .executes(ctx -> {
                             List<String> args = new ArrayList<>(List.of("capture", ctx.get("world"), ctx.get("x"), ctx.get("y"), ctx.get("z"), ctx.get("yaw"), ctx.get("pitch")));
                             if (ctx.get("format") != null) args.add(ctx.get("format"));
                             if (ctx.get("format") != null && ctx.get("quality") != null) args.add(ctx.get("quality"));
+                            if (ctx.get("recipient") != null) args.add(ctx.get("recipient"));
                             p.capture(ctx.sender(), args.toArray(String[]::new));
                         }))
-                .sub("status", s -> s.permission("vystormsnapshot.admin").executes(ctx -> p.status(ctx.sender())))
-                .sub("reload", s -> s.permission("vystormsnapshot.admin").executes(ctx -> p.reload(ctx.sender())))
+                .sub("status", s -> s.permission("vystormsnapshot.admin")
+                        .arg(Arg.word("detail").optional().suggests((ctx, prefix) -> List.of("storage")))
+                        .arg(Arg.word("map").optional())
+                        .arg(Arg.word("action").optional().suggests((ctx, prefix) -> List.of("archive")))
+                        .executes(ctx -> {
+                            if (ctx.get("detail") == null) p.status(ctx.sender());
+                            else if ("storage".equals(ctx.get("detail"))) p.storage(ctx.sender(), ctx.get("map"), ctx.get("action"));
+                            else ctx.sender().sendMessage("/snapshot status storage [ID] [archive]");
+                        }))
+                .sub("reload", s -> s.permission("vystormsnapshot.admin")
+                        .arg(Arg.word("store").optional().suggests((ctx, prefix) -> List.of("album", "gallery", "map")))
+                        .arg(Arg.word("id").optional())
+                        .executes(ctx -> {
+                            if (ctx.get("store") == null) p.reload(ctx.sender());
+                            else p.repair(ctx.sender(), ctx.get("store"), ctx.get("id"));
+                        }))
                 .build();
     }
 
@@ -1382,13 +1924,69 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         else lang.send(sender, "reloaded");
     }
 
+    private void repair(CommandSender sender, String target, String id) {
+        try {
+            switch (target.toLowerCase(Locale.ROOT)) {
+                case "album" -> album.reloadRepaired();
+                case "gallery" -> gallery.reloadRepaired();
+                case "map" -> {
+                    int map = Integer.parseInt(id);
+                    MapView view = Bukkit.getMap(map);
+                    if (view == null || !java.nio.file.Files.isRegularFile(store.file(map))) { lang.send(sender, "missing-tile", "map", map); return; }
+                    attached.remove(map);
+                    attach(view);
+                }
+                default -> { sender.sendMessage("/snapshot reload album|gallery|map ID"); return; }
+            }
+            lang.send(sender, "reloaded");
+        } catch (IOException | org.bukkit.configuration.InvalidConfigurationException | IllegalArgumentException invalid) {
+            lang.send(sender, "config-error", "problem", YamlCheck.describe(invalid));
+        }
+    }
+
+    private void storage(CommandSender sender, String rawMap, String action) {
+        if (rawMap == null) {
+            if (!assets.background(() -> {
+                try {
+                    var ids = store.ids();
+                    long bytes = 0;
+                    for (int id : ids) bytes += java.nio.file.Files.size(store.file(id));
+                    long total = bytes;
+                    Bukkit.getScheduler().runTask(host, () -> lang.send(sender, "storage-summary", "maps", ids.size(), "bytes", total));
+                } catch (IOException failure) {
+                    Bukkit.getScheduler().runTask(host, () -> lang.send(sender, "storage-error"));
+                }
+            })) lang.send(sender, "busy");
+            return;
+        }
+        int map;
+        try { map = Integer.parseInt(rawMap); }
+        catch (NumberFormatException invalid) { lang.send(sender, "missing-tile", "map", rawMap); return; }
+        if (!java.nio.file.Files.isRegularFile(store.file(map))) { lang.send(sender, "missing-tile", "map", map); return; }
+        List<Integer> ids = album.set(map);
+        int first = ids.getFirst();
+        boolean exhibited = gallery.shown(first);
+        boolean entered = contest.entries().stream().anyMatch(e -> e.map == first);
+        var albums = collections.data.referencing(ids);
+        String details = lang.plain(sender, "archive-preview", "maps", ids, "gallery", exhibited ? "✓" : "✗",
+                "contest", entered ? "✓" : "✗", "albums", albums);
+        if (!"archive".equalsIgnoreCase(action)) { sender.sendMessage(details); return; }
+        Runnable archive = () -> {
+            if (!sender.hasPermission("vystormsnapshot.admin")) return;
+            try { store.archive(ids); lang.send(sender, "archived", "maps", ids); }
+            catch (IOException failure) { host.getLogger().log(Level.WARNING, "Could not archive maps " + ids, failure); lang.send(sender, "storage-error"); }
+        };
+        if (sender instanceof Player p) core.dialogs().confirm(host, p, lang.ref("preview-photo"), details, archive, () -> {}, who -> who.hasPermission("vystormsnapshot.admin"));
+        else archive.run();
+    }
+
     /** {@code /snapshot gallery [player]}: everyone's photos, or one photographer's. */
     void gallery(Player player, String name) {
         if (off(player, Feature.GALLERY)) return;
-        if (name == null) { openGallery(player, 0, false, null, null); return; }
+        if (name == null) { openGallery(player, 0, preference(player, "gallery-top", false), null, null); return; }
         var target = core.compat().platform().getOfflinePlayerIfCached(name);
         if (target == null) { lang.send(player, "unknown-player"); return; }
-        openGallery(player, 0, false, target.getUniqueId(), target.getName() == null ? name : target.getName());
+        openGallery(player, 0, preference(player, "gallery-top", false), target.getUniqueId(), target.getName() == null ? name : target.getName());
     }
 
     /** {@code /snapshot give [player]}: a camera for the player (default: the sender). */
@@ -1396,7 +1994,7 @@ public final class SnapshotPlugin extends JavaPlugin implements Listener {
         if (off(sender, Feature.ADMIN_PHOTOS)) return;
         Player target = name != null ? Bukkit.getPlayerExact(name) : sender instanceof Player self ? self : null;
         if (target == null) { lang.send(sender, "unknown-player"); return; }
-        target.getInventory().addItem(camera(target));
+        if (!target.getInventory().addItem(camera(target)).isEmpty()) { lang.send(sender, "camera-full", "player", target.getName()); return; }
         lang.send(sender, "given", "player", target.getName());
     }
 

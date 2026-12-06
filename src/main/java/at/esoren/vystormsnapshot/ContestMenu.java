@@ -29,19 +29,35 @@ final class ContestMenu {
         final boolean picker;
         final List<Integer> maps = new ArrayList<>();
         Inventory inventory;
-        Holder(boolean picker) { this.picker = picker; }
+        final int page;
+        final int pages;
+        Holder(boolean picker, int requested, int count) {
+            this.picker = picker;
+            pages = Album.pages(count);
+            page = Math.clamp(requested, 0, pages - 1);
+        }
+
+        <T> List<T> slice(List<T> all) {
+            int from = page * Album.PAGE_SIZE;
+            return all.subList(from, Math.min(from + Album.PAGE_SIZE, all.size()));
+        }
+
+        void arrows(PlatformCompatInterface platform, Lang lang, Player viewer) {
+            if (page > 0) inventory.setItem(45, Album.arrow(platform, lang.component(viewer, "album-previous", "page", page)));
+            if (page + 1 < pages) inventory.setItem(53, Album.arrow(platform, lang.component(viewer, "album-next", "page", page + 2)));
+        }
         @Override public Inventory getInventory() { return inventory; }
     }
 
-    static Inventory entries(PlatformCompatInterface platform, SnapshotPlugin plugin, Lang lang, Player viewer, PhotoContest contest) {
-        Holder holder = new Holder(false);
+    static Inventory entries(PlatformCompatInterface platform, SnapshotPlugin plugin, Lang lang, Player viewer, PhotoContest contest, int page) {
+        var ranking = contest.ranking();
+        Holder holder = new Holder(false, page, ranking.size());
         long now = System.currentTimeMillis();
         long minutes = Math.max(0, (contest.ends() - now + 59_999) / 60_000);
         Inventory inventory = platform.createInventory(holder, 54,
                 lang.component(viewer, "contest.title", "theme", contest.theme(), "time", SnapshotPlugin.duration(minutes)));
         holder.inventory = inventory;
-        for (PhotoContest.Entry entry : contest.ranking()) {
-            if (holder.maps.size() >= 45) break;
+        for (PhotoContest.Entry entry : holder.slice(ranking)) {
             MapView view = Bukkit.getMap(entry.map);
             if (view == null) continue;
             ItemStack icon = Album.icon(platform, view, plugin.albumEntry(entry.map), lang, viewer);
@@ -61,21 +77,22 @@ final class ContestMenu {
             platform.lore(meta, List.of(lang.component(viewer, "contest.enter-hint").decoration(TextDecoration.ITALIC, false)));
         });
         inventory.setItem(49, enter);
+        holder.arrows(platform, lang, viewer);
         return inventory;
     }
 
-    static Inventory picker(PlatformCompatInterface platform, SnapshotPlugin plugin, Lang lang, Player viewer, List<Integer> ownExhibits) {
-        Holder holder = new Holder(true);
+    static Inventory picker(PlatformCompatInterface platform, SnapshotPlugin plugin, Lang lang, Player viewer, List<Integer> ownExhibits, int page) {
+        Holder holder = new Holder(true, page, ownExhibits.size());
         Inventory inventory = platform.createInventory(holder, 54, lang.component(viewer, "contest.picker-title"));
         holder.inventory = inventory;
-        for (int map : ownExhibits) {
-            if (holder.maps.size() >= 45) break;
+        for (int map : holder.slice(ownExhibits)) {
             MapView view = Bukkit.getMap(map);
             if (view == null) continue;
             inventory.setItem(holder.maps.size(), Album.icon(platform, view, plugin.albumEntry(map), lang, viewer));
             holder.maps.add(map);
         }
         inventory.setItem(49, Album.arrow(platform, lang.component(viewer, "contest.back")));
+        holder.arrows(platform, lang, viewer);
         return inventory;
     }
 
@@ -91,10 +108,23 @@ final class ContestMenu {
             if (!(inventories.menuHolder(inventories.top(event.getView())) instanceof Holder holder)) return;
             event.setCancelled(true);
             if (event.getClickedInventory() != inventories.top(event.getView()) || !(event.getWhoClicked() instanceof Player player)) return;
+            if (event.getClick() != org.bukkit.event.inventory.ClickType.LEFT) return;
             int slot = event.getSlot();
+            Bukkit.getScheduler().runTask(plugin.host, () -> activate(player, holder, slot));
+        }
+
+        void activate(Player player, Holder holder, int slot) {
+            if (!plugin.activeContest()) { plugin.openContest(player); return; }
             if (slot >= 0 && slot < holder.maps.size()) {
                 if (holder.picker) plugin.contestEnter(player, holder.maps.get(slot));
-                else plugin.contestVote(player, holder.maps.get(slot));
+                else {
+                    plugin.contestVote(player, holder.maps.get(slot));
+                    plugin.openContestChest(player, holder.page);
+                }
+            } else if ((slot == 45 && holder.page > 0) || (slot == 53 && holder.page + 1 < holder.pages)) {
+                int page = holder.page + (slot == 45 ? -1 : 1);
+                if (holder.picker) plugin.openContestPickerChest(player, page);
+                else plugin.openContestChest(player, page);
             } else if (slot == 49) {
                 if (holder.picker) plugin.openContest(player);
                 else plugin.openContestPicker(player);

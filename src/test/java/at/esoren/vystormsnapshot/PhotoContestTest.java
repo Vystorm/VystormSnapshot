@@ -9,6 +9,29 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PhotoContestTest {
+    @Test void votingOnTheSecondPageReopensThatPage() {
+        var plugin = org.mockito.Mockito.mock(SnapshotPlugin.class);
+        var player = org.mockito.Mockito.mock(org.bukkit.entity.Player.class);
+        org.mockito.Mockito.when(plugin.activeContest()).thenReturn(true);
+        var page = new ContestMenu.Holder(false, 1, 49);
+        page.maps.add(123);
+        var clicks = new ContestMenu.Clicks(plugin, Vystorm.vystorm_core.compat.InventoryCompatInterface.DEFAULT);
+        clicks.activate(player, page, 0);
+        org.mockito.Mockito.verify(plugin).contestVote(player, 123);
+        org.mockito.Mockito.verify(plugin).openContestChest(player, 1);
+    }
+
+    @Test void bothChestsPageAndClampAfterChanges() {
+        var maps = java.util.stream.IntStream.range(0, 94).boxed().toList();
+        for (boolean picker : new boolean[]{true, false}) {
+            var middle = new ContestMenu.Holder(picker, 1, maps.size());
+            assertEquals(maps.subList(45, 90), middle.slice(maps));
+            var last = new ContestMenu.Holder(picker, 8, maps.size());
+            assertEquals(2, last.page);
+            assertEquals(maps.subList(90, 94), last.slice(maps));
+        }
+    }
+
     private static final UUID A = UUID.randomUUID(), B = UUID.randomUUID(), C = UUID.randomUUID();
     @TempDir Path folder;
 

@@ -28,7 +28,7 @@ final class SnapshotPanels {
         int page;
         String selected, world, query, targetName;
         UUID target;
-        boolean top;
+        boolean top, tools;
         /** The greeting typed for "Send as postcard" in the album (1.22.0); kept until a card is sent. */
         String greeting = "";
         /**
@@ -40,12 +40,12 @@ final class SnapshotPanels {
 
     SnapshotPanels(SnapshotPlugin plugin, API core, Lang lang, Album album, Gallery gallery, PhotoContest contest, CollectionsMenu collections) {
         this.plugin = plugin; this.lang = lang; this.album = album; this.gallery = gallery;
-        this.contest = contest; this.collections = collections; this.core = core; this.panels = core.gui().panels().of(plugin);
+        this.contest = contest; this.collections = collections; this.core = core; this.panels = core.gui().panels().of(plugin.host);
     }
 
     void register() {
         for (String name : NAMES) panels.register(name, PanelSpec.builder(lang.ref(titleKey(name)))
-                .access(p -> allowed(p, name)).render(ctx -> render(ctx, name))
+                .dialogFallback(true).access(p -> allowed(p, name)).render(ctx -> render(ctx, name))
                 .fallback(p -> fallback(p, name, state(p, name))).build());
     }
 
@@ -84,7 +84,7 @@ final class SnapshotPanels {
     }
 
     private boolean allowed(Player p, String name) {
-        if (!plugin.isEnabled() || !p.isOnline() || !p.hasPermission("vystormsnapshot.use")) return false;
+        if (!plugin.host.isEnabled() || !p.isOnline() || !p.hasPermission("vystormsnapshot.use")) return false;
         State s = state(p, name);
         if (!SnapshotPlugin.enabled(plugin, Feature.CAMERA)) return false;
         if (name.startsWith("collection") || name.equals("sharing")) { if (!SnapshotPlugin.enabled(plugin, Feature.COLLECTIONS)) return false; }
@@ -92,7 +92,8 @@ final class SnapshotPanels {
             case "camera" -> SnapshotPlugin.enabled(plugin, Feature.CAMERA_MENU) && plugin.isCamera(held(p, s));
             case "album" -> SnapshotPlugin.enabled(plugin, Feature.ALBUM);
             case "gallery" -> plugin.galleryOn(p);
-            case "contest", "contest-picker" -> plugin.contestEnabled() && contest.running(System.currentTimeMillis());
+            case "contest-picker" -> plugin.galleryOn(p) && plugin.activeContest();
+            case "contest" -> plugin.contestEnabled() && contest.running(System.currentTimeMillis());
             case "collection", "sharing" -> {
                 var c = collections.data.get(s.target);
                 yield c != null && (name.equals("sharing") ? c.owner().equals(p.getUniqueId()) : c.visible(p.getUniqueId()));
@@ -106,8 +107,8 @@ final class SnapshotPanels {
             case "camera" -> plugin.openCameraChest(p);
             case "album" -> plugin.openAlbumChest(p, s.page, s.world, s.query);
             case "gallery" -> plugin.openGalleryChest(p, s.page, s.top, s.target, s.targetName);
-            case "contest" -> plugin.openContestChest(p);
-            case "contest-picker" -> plugin.openContestPickerChest(p);
+            case "contest" -> plugin.openContestChest(p, s.page);
+            case "contest-picker" -> plugin.openContestPickerChest(p, s.page);
             case "collections" -> collections.listChest(p, s.page);
             case "collection" -> collections.openChest(p, s.target, s.page);
             case "sharing" -> collections.sharingChest(p, s.target);
@@ -157,7 +158,7 @@ final class SnapshotPanels {
         String greeting = s.greeting == null ? "" : s.greeting;
         if (plugin.playerPicker()) {
             try { return SnapshotPicks.postcard(core, plugin, lang, a, map, greeting, () -> s.greeting = ""); }
-            catch (LinkageError olderCore) { plugin.getLogger().fine("Player picker not available: " + olderCore); }
+            catch (LinkageError olderCore) { plugin.host.getLogger().fine("Player picker not available: " + olderCore); }
         }
         a.closeAndThen(next -> plugin.postcardByName(next, map, greeting, () -> {
             if (next.isOnline()) panels.open(next, "album");
@@ -177,9 +178,9 @@ final class SnapshotPanels {
                 choices.add(new Choice("style", ctx.text("panel.style"), plugin.styleOf(camera).id,
                         plugin.styles().stream().map(v -> new Option(v.id, ctx.text("style-" + v.id))).toList(), ctx.text("panel.style-desc")));
                 choices.add(new Choice("format", ctx.text("panel.format-name"), plugin.formatOf(camera),
-                        plugin.formats(p).stream().map(v -> new Option(v, v)).toList(), ctx.text("panel.format-desc")));
+                        plugin.formats(p).stream().map(v -> new Option(v, v + qualitySuffix(ctx, v, plugin.qualityOf(camera)))).toList(), ctx.text("panel.format-desc")));
                 if (plugin.qualities().size() > 1) choices.add(new Choice("quality", ctx.text("panel.quality-name"), plugin.qualityOf(camera).id,
-                        plugin.qualities().stream().map(v -> new Option(v.id, ctx.text("quality-" + v.id))).toList(), ctx.text("panel.quality-desc")));
+                        plugin.qualities().stream().map(v -> new Option(v.id, ctx.text("quality-" + v.id) + qualitySuffix(ctx, plugin.formatOf(camera), v))).toList(), ctx.text("panel.quality-desc")));
                 choices.add(new Choice("frame", ctx.text("panel.frame-name"), plugin.frameOf(camera).id,
                         plugin.frames().stream().map(v -> new Option(v.id, ctx.text("frame-" + v.id))).toList(), ctx.text("panel.frame-desc")));
                 choices.add(new Choice("timer", ctx.text("panel.timer"), Integer.toString(plugin.timerOf(camera)),
@@ -187,13 +188,21 @@ final class SnapshotPanels {
             }
             case "album" -> {
                 subtitle = s.world == null ? ctx.text("menu-album-desc") : s.world;
-                for (var photo : album.of(viewer, s.world, s.query)) {
+                if (!album.worlds(viewer).isEmpty()) footer.add(new Button("world",
+                        ctx.text("panel.world") + " · " + (s.world == null ? ctx.text("qol.all-worlds") : s.world),
+                        Material.GRASS_BLOCK, "", false, false, true));
+                if (s.world != null || s.query != null) footer.add(button(ctx, "clear", "qol.clear", Material.MILK_BUCKET, "", false, false, false));
+                if (plugin.activeContest()) footer.add(new Button("contest", plugin.contestTitle(p), Material.GOLD_INGOT, "", false, false, true));
+                if (plugin.postcardsOn(p)) footer.add(new Button("collect", ctx.text("qol.collect", "count", plugin.waitingPostcards(p)), Material.PAPER, "", false, false, false));
+                for (var photo : album.shots(viewer, s.world, SnapshotPlugin.enabled(plugin, Feature.SEARCH) ? s.query : null)) {
                     List<Button> buttons = new ArrayList<>();
+                    if (album.set(photo.map()).size() > 1) buttons.add(button(ctx, "tiles", "tile-browser", Material.MAP, photo.map(), false, false, true));
                     buttons.add(button(ctx, "print", "panel.print", Material.PAPER, photo.map(), false, true, false));
                     if (album.set(photo.map()).size() > 1) buttons.add(button(ctx, "print-all", "panel.print-all", Material.MAP, photo.map(), false, true, false));
                     if (plugin.galleryOn(p)) {
-                        boolean shown = gallery.shown(album.set(photo.map()).getFirst());
-                        buttons.add(button(ctx, "publish", shown ? "panel.unpublish" : "panel.publish", Material.PAINTING, photo.map(), shown, shown, false));
+                        var shown = gallery.exhibit(album.set(photo.map()).getFirst());
+                        if (shown == null) buttons.add(button(ctx, "publish", "panel.publish", Material.PAINTING, photo.map(), false, false, false));
+                        else buttons.add(removal(ctx, shown));
                     }
                     // 1.22.0: caption and postcard without holding the print or typing the command
                     List<Field> fields = new ArrayList<>();
@@ -214,8 +223,9 @@ final class SnapshotPanels {
                     var photo = album.entry(exhibit.map); if (photo == null) continue;
                     List<Button> buttons = new ArrayList<>();
                     if (!exhibit.photographer.equals(viewer)) buttons.add(button(ctx, "like", exhibit.likes.contains(viewer) ? "panel.unlike" : "panel.like", Material.EMERALD, exhibit.map, false, false, false));
+                    buttons.add(button(ctx, "preview", "preview-photo", Material.MAP, exhibit.map, false, false, true));
                     if (plugin.galleryPrints()) buttons.add(button(ctx, "print-all", "panel.print-all", Material.PAPER, exhibit.map, false, true, false));
-                    if (exhibit.photographer.equals(viewer) || p.hasPermission("vystormsnapshot.gallery.moderate")) buttons.add(button(ctx, "unpublish", "panel.unpublish", Material.BARRIER, exhibit.map, true, true, false));
+                    if (exhibit.photographer.equals(viewer) || p.hasPermission("vystormsnapshot.gallery.moderate")) buttons.add(removal(ctx, exhibit));
                     rows.add(photo(ctx, photo, buttons, ctx.text("gallery-likes", "likes", exhibit.likes.size())));
                 }
                 footer.add(button(ctx, "sort", s.top ? "gallery-sort-new" : "gallery-sort-top", Material.CLOCK, "", false, false, false));
@@ -225,7 +235,9 @@ final class SnapshotPanels {
                 title = ctx.text("contest.title", "theme", contest.theme(), "time", SnapshotPlugin.duration(Math.max(0, (contest.ends() - System.currentTimeMillis() + 59999) / 60000)));
                 for (var entry : contest.ranking()) {
                     var photo = album.entry(entry.map); if (photo == null) continue;
-                    var buttons = entry.photographer.equals(viewer) ? List.<Button>of() : List.of(button(ctx, "vote", entry.votes.contains(viewer) ? "panel.unvote" : "panel.vote", Material.EMERALD, entry.map, false, false, false));
+                    List<Button> buttons = new ArrayList<>();
+                    buttons.add(button(ctx, "preview", "preview-photo", Material.MAP, entry.map, false, false, true));
+                    if (!entry.photographer.equals(viewer)) buttons.add(button(ctx, "vote", entry.votes.contains(viewer) ? "panel.unvote" : "panel.vote", Material.EMERALD, entry.map, false, false, false));
                     rows.add(photo(ctx, photo, buttons, ctx.text("contest.entry-by", "player", entry.name, "votes", entry.votes.size())));
                 }
                 footer.add(button(ctx, "enter-picker", "contest.enter-button", Material.WRITABLE_BOOK, "", false, false, true));
@@ -266,6 +278,7 @@ final class SnapshotPanels {
                         rows.add(photo(ctx, photo, buttons, ""));
                     }
                     if (c.owner().equals(viewer)) {
+                        footer.add(button(ctx, "select-photos", "select-photos", Material.MAP, c.id(), false, false, true));
                         footer.add(button(ctx, "add-held", "collections.add-held", Material.PAPER, c.id(), false, false, false));
                         footer.add(button(ctx, "rename", "collections.rename", Material.NAME_TAG, c.id(), false, false, true));
                         footer.add(button(ctx, "sharing", "collections.sharing", Material.PLAYER_HEAD, c.id(), false, false, true));
@@ -278,25 +291,36 @@ final class SnapshotPanels {
         }
         if (name.equals("camera") || name.equals("album")) {
             if (!name.equals("album")) footer.add(button(ctx, "album", "menu-album", Material.BOOK, "", false, false, true));
-            footer.add(button(ctx, "collections", "collections.title", Material.WRITABLE_BOOK, "", false, false, true));
+            if (SnapshotPlugin.enabled(plugin, Feature.COLLECTIONS)) footer.add(button(ctx, "collections", "collections.title", Material.WRITABLE_BOOK, "", false, false, true));
             if (plugin.galleryOn(p)) footer.add(button(ctx, "gallery", "menu-gallery", Material.PAINTING, "", false, false, true));
         }
         int pages = Math.max(1, (rows.size() + 7) / 8); s.page = Math.clamp(s.page, 0, pages - 1);
         List<Row> slice = rows.subList(s.page * 8, Math.min(rows.size(), (s.page + 1) * 8));
         return new View(title, subtitle, icon, List.copyOf(slice), s.selected, s.page, pages,
-                name.equals("album") ? Objects.requireNonNullElse(s.query, "") : null, choices, footer);
+                name.equals("album") && SnapshotPlugin.enabled(plugin, Feature.SEARCH) ? Objects.requireNonNullElse(s.query, "") : null, choices, footer,
+                name.equals("album") ? new AlbumNavigation(s.tools) : null);
     }
 
     private Row photo(PanelContext ctx, Album.Entry photo, List<Button> buttons, String extra) {
         String title = photo.caption().isEmpty() ? ctx.text("photo-name") + " #" + photo.map() : photo.caption();
         return new Row(Integer.toString(photo.map()), title, extra.isEmpty() ? photo.name() : extra, Material.FILLED_MAP,
                 List.of(new Stat(ctx.text("panel.photographer"), photo.name()), new Stat(ctx.text("panel.world"), photo.world()),
-                        new Stat(ctx.text("panel.date"), photo.date()), new Stat(ctx.text("panel.location"), photo.where()),
+                        new Stat(ctx.text("panel.date"), photo.date()), new Stat(ctx.text("panel.location"), photo.sharedLocation() || photo.photographer().equals(ctx.player().getUniqueId()) ? photo.where() : ""),
                         new Stat(ctx.text("panel.maps"), Integer.toString(album.set(photo.map()).size()))), buttons);
+    }
+
+    private String qualitySuffix(PanelContext ctx, String size, Quality wanted) {
+        Quality effective = plugin.effectiveQuality(size, wanted);
+        return effective == null || effective == wanted ? "" : " → " + ctx.text("quality-" + effective.id);
     }
 
     private static Row withFields(Row row, List<Field> fields) {
         return new Row(row.id(), row.title(), row.subtitle(), row.icon(), row.stats(), row.buttons(), List.copyOf(fields));
+    }
+
+    private static Button removal(PanelContext ctx, Gallery.Exhibit exhibit) {
+        return new Button("unpublish", ctx.text("qol.lose-likes", "count", exhibit.likes.size()), Material.BARRIER,
+                Integer.toString(exhibit.map), true, true, false);
     }
 
     private static Button button(PanelContext ctx, String id, String key, Material icon, Object value, boolean danger, boolean confirm, boolean leave) {
@@ -310,8 +334,23 @@ final class SnapshotPanels {
             case "select" -> { s.selected = value; return Result.ok(); }
             case "tab" -> { s.selected = value; return Result.ok(); }
             case "page" -> { s.page = Math.max(0, Integer.parseInt(value)); s.selected = null; return Result.ok(); }
-            case "search" -> { s.query = value; s.page = 0; s.selected = null; return Result.ok(); }
-            case "sort" -> { s.top = !s.top; s.page = 0; s.selected = null; return Result.ok(); }
+            case "hub" -> { plugin.openHub(p); return Result.ok(); }
+            case "album-tab" -> { s.tools = value.equals("tools"); return Result.ok(); }
+            case "world" -> {
+                plugin.pickAlbumWorld(p, s.query, () -> panels.open(p, "album"));
+                return Result.ok();
+            }
+            case "clear" -> { s.tools = false; s.world = null; s.query = null; s.page = 0; s.selected = null; return Result.ok(); }
+            case "contest" -> { plugin.openContest(p); return Result.ok(); }
+            case "collect" -> {
+                if (!plugin.postcardsOn(p)) return Result.error(lang.plain(p, "denied"));
+                plugin.collectPostcards(p, true);
+                return Result.ok();
+            }
+            case "search" -> {
+                if (!SnapshotPlugin.enabled(plugin, Feature.SEARCH)) return Result.error(lang.plain(p, "feature-off"));
+                s.query = value == null || value.isBlank() ? null : value; s.page = 0; s.selected = null; return Result.ok(); }
+            case "sort" -> { s.top = !s.top; plugin.preference(p, "gallery-top", s.top, false); s.page = 0; s.selected = null; return Result.ok(); }
             case "style", "format", "frame", "timer", "quality" -> {
                 boolean valid = switch (action) {
                     case "style" -> plugin.styles().stream().anyMatch(v -> v.id.equals(value));
@@ -327,12 +366,18 @@ final class SnapshotPanels {
                 s.selected = "tab-" + action; return Result.ok();
             }
             case "album" -> { plugin.openAlbum(p, 0); return Result.ok(); }
-            case "gallery" -> { plugin.openGallery(p, 0, false, null, null); return Result.ok(); }
-            case "collections" -> { collections.list(p, 0); return Result.ok(); }
+            case "gallery" -> { plugin.openGallery(p, 0, plugin.preference(p, "gallery-top", false), null, null); return Result.ok(); }
+            case "collections" -> {
+                if (!SnapshotPlugin.enabled(plugin, Feature.COLLECTIONS)) { lang.send(p, "feature-off"); return Result.error(lang.plain(p, "feature-off")); }
+                collections.list(p, 0); return Result.ok(); }
             case "open-collection" -> { collections.open(p, UUID.fromString(value), 0); return Result.ok(); }
             case "enter-picker" -> { plugin.openContestPicker(p); return Result.ok(); }
             case "back-contest" -> { plugin.openContest(p); return Result.ok(); }
-            case "create" -> { collections.prompt(p, "name-prompt", "", text -> { send(p, collections.data.create(p.getUniqueId(), text)); collections.list(p, 0); }); return Result.ok(); }
+            case "create" -> {
+                collections.prompt(p, "name-prompt", "", text -> { collections.create(p, text); collections.list(p, s.page); },
+                        () -> collections.list(p, s.page));
+                return Result.ok();
+            }
             case "greeting" -> {
                 if (!name.equals("album") || !plugin.postcardsOn(p)) return Result.error(lang.plain(p, "denied"));
                 String text = Postcards.clean(value);
@@ -355,22 +400,29 @@ final class SnapshotPanels {
         if (name.equals("album") && !owner) return Result.error(lang.plain(p, "denied"));
         if ((name.equals("gallery") || name.equals("contest-picker")) && exhibit == null) return Result.error(lang.plain(p, "collections.result-missing"));
         switch (action) {
+            case "preview" -> {
+                if (!name.equals("gallery") && !name.equals("contest")) return Result.error(lang.plain(p, "denied"));
+                plugin.preview(p, map, who -> allowed(who, name) && (name.equals("gallery") ? gallery.shown(map) :
+                        contest.entries().stream().anyMatch(e -> e.map == map)), () -> panels.open(p, name));
+            }
+            case "tiles" -> { if (owner) plugin.tiles(p, map, 0, () -> plugin.openAlbum(p, s.page, s.world, s.query)); }
             case "print", "print-all" -> {
                 if (name.equals("gallery")) plugin.galleryPrint(p, map);
                 else if (name.equals("album") && owner) plugin.reprint(p, map, action.equals("print-all"));
                 else return Result.error(lang.plain(p, "denied"));
             }
-            case "publish" -> { if (!plugin.galleryOn(p) || !owner) return Result.error(lang.plain(p, "denied")); plugin.togglePublish(p, map); }
-            case "unpublish" -> { if (exhibit == null || (!exhibit.photographer.equals(p.getUniqueId()) && !p.hasPermission("vystormsnapshot.gallery.moderate"))) return Result.error(lang.plain(p, "denied")); plugin.unpublish(p, map); }
+            case "publish" -> { if (!plugin.galleryOn(p) || !owner) return Result.error(lang.plain(p, "denied")); plugin.publish(p, map); }
+            case "unpublish" -> { if (!plugin.galleryOn(p) || exhibit == null || (!exhibit.photographer.equals(p.getUniqueId()) && !p.hasPermission("vystormsnapshot.gallery.moderate"))) return Result.error(lang.plain(p, "denied")); plugin.unpublish(p, map); }
             case "like" -> plugin.like(p, map);
             case "vote" -> {
-                String result = plugin.contestVote(p, map, false);
-                return "voted".equals(result) || "unvoted".equals(result) ? Result.ok() : Result.error(lang.plain(p, "contest.vote-" + result));
+                String result = plugin.contestVote(p, map);
+                return "voted".equals(result) || "unvoted".equals(result) ? Result.ok() : Result.error(lang.plain(p, result.equals("unavailable") ? "storage-error" : "contest.vote-" + result));
             }
             case "enter" -> {
                 if (exhibit == null || !exhibit.photographer.equals(p.getUniqueId())) return Result.error(lang.plain(p, "denied"));
                 String result = plugin.contestEnter(p, map, false);
-                return "ok".equals(result) ? Result.ok(lang.plain(p, "contest.enter-ok")) : Result.error(lang.plain(p, "contest.enter-" + result));
+                if ("pending".equals(result)) return Result.ok();
+                return "ok".equals(result) ? Result.ok(lang.plain(p, "contest.enter-ok")) : Result.error(lang.plain(p, result.equals("unavailable") ? "storage-error" : "contest.enter-" + result));
             }
             default -> { return Result.error(lang.plain(p, "denied")); }
         }
@@ -395,9 +447,10 @@ final class SnapshotPanels {
                 return result(p, result);
             }
             case "revoke" -> { return result(p, collections.data.share(p.getUniqueId(), c.id(), UUID.fromString(value), false)); }
+            case "select-photos" -> collections.select(p, c.id(), 0, s.page, new java.util.LinkedHashSet<>());
             case "add-held" -> collections.addHeld(p, c.id(), held(p, s));
             case "sharing" -> collections.sharing(p, c.id());
-            case "rename" -> collections.prompt(p, "title-prompt", c.title(), text -> { send(p, collections.data.title(p.getUniqueId(), c.id(), text)); collections.open(p, c.id(), 0); });
+            case "rename" -> collections.prompt(p, "title-prompt", c.title(), text -> { send(p, collections.data.title(p.getUniqueId(), c.id(), text)); collections.open(p, c.id(), s.page); }, () -> collections.open(p, c.id(), s.page));
             case "share" -> collections.prompt(p, "player-prompt", "", text -> {
                 var target = text == null ? null : core.compat().platform().getOfflinePlayerIfCached(text.strip());
                 if (target == null) lang.send(p, "unknown-player");

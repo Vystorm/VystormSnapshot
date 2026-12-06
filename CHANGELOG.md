@@ -1,3 +1,24 @@
+## 1.24.1 — 2026-12-06
+
+- Original prints and reprints that do not fit wait for pickup. Opening the album or joining again collects available prints. Paid renders interrupted by a restart return their film.
+- The shutter reserves space for timed photos. Press it again to cancel a countdown or leave the waiting list. Longer renders show progress.
+- Contest votes, entries and awards now depend on a successful save. Removing a gallery photo withdraws its contest entry, and offline winners can collect their XP on return.
+- Album browsing groups wall photos and lets the photographer choose a tile. New walls label each tile with its dimensions and position.
+- Postcard allowances survive restarts. Collecting several cards plays one sound and leaves the greetings on the cards.
+- Moderators can hold gallery photos with a reason and release them later. Coordinates are private on shared copies until the photographer opts in.
+- Staff can preview archival by map ID, archive a wall, and validate repaired albums and galleries.
+
+## 1.24.0 — 2026-12-03
+
+- Lite cameras now use the same Fine sampling and gentle sky dithering as the full camera default. Lite also loads the server's configured local block texture pack in the background when block textures are enabled.
+
+- Calmer skies in photos. The dithering now spreads colour error only where the picture itself has detail (block textures, edges, leaves). Smooth areas such as a clear sky, which the map palette cannot show exactly, get clean colour steps instead of coloured speckles; textures stay as sharp as before.
+
+- Open your Album with `/vsnapshot`, filter photos by saved world or caption, collect waiting postcards, and return to Community. The Album and Community show the current contest and time left. Collections and caption search follow the server switches.
+- Contest chests now page through every entry and eligible photo. Taking a photo down shows the likes it will lose and asks for confirmation. Ending a contest early also requires confirmation.
+- Postcards with unavailable maps stay queued for another attempt. Camera format suggestions respect each player's permissions. Admins can open a Capture form in `/vadmin` with their position and facing filled in.
+- Players can now craft a camera and take single-map photos even when Vystorm Core is missing or older than 0.66.0. Photos still work in item frames and survive restarts. Install or update Core to use camera settings, albums, galleries and multi-map photos.
+
 ## 1.23.0 — 2026-11-29
 
 - Finer photos. A map always has 128×128 pixels in the map colours, so a photo cannot get more pixels on one map; the camera now looks at every pixel more closely instead. New photos are taken in **fine** quality by default: two rays per map pixel, and up to 2×2 where they hit different things (a roof edge against the sky, leaves, fences), averaged in linear light. Edges against the sky and between blocks are smoother, leaves and thin things break up less, and block textures far away are averaged instead of showing one random texel, so distant ground and forests no longer glitter.

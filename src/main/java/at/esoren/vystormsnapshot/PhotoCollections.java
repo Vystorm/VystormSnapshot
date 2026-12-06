@@ -46,7 +46,7 @@ final class PhotoCollections {
             log.warning("Cannot read photo collections; original file is retained and changes disabled: " + failure.getMessage());
         }
     }
-    static boolean validName(String name) { return name != null && name.matches("[A-Za-z0-9_-]{1,24}"); }
+    static boolean validName(String name) { return name != null && name.matches("[\\p{L}\\p{N}_-]{1,24}"); }
     static boolean validText(String text, int max) {
         return text != null && !text.isBlank() && text.codePointCount(0, text.length()) <= max
                 && text.codePoints().noneMatch(c -> Character.isISOControl(c) || c == 0xa7 || c == 0x2028 || c == 0x2029);
@@ -56,12 +56,26 @@ final class PhotoCollections {
         return collections.values().stream().filter(c -> c.owner().equals(owner) && c.name().equalsIgnoreCase(name)).findFirst().orElse(null);
     }
     List<Collection> visible(UUID viewer) { return collections.values().stream().filter(c -> c.visible(viewer)).toList(); }
+    List<String> referencing(List<Integer> maps) {
+        return collections.values().stream().filter(c -> !java.util.Collections.disjoint(c.photos(), maps))
+                .map(c -> c.name() + " (" + c.id() + ")").toList();
+    }
     Result create(UUID owner, String name) {
         if (readOnly) return Result.UNAVAILABLE;
         if (!validName(name) || own(owner, name) != null) return Result.INVALID;
         if (collections.values().stream().filter(c -> c.owner().equals(owner)).count() >= 20) return Result.LIMIT;
         return store(new Collection(UUID.randomUUID(), owner, name, name, List.of(), Set.of()), false);
     }
+    Result addPhotos(UUID actor, UUID id, java.util.Collection<Integer> selection) {
+        Collection c = get(id);
+        Result check = editable(actor, c);
+        if (check != null) return check;
+        var ids = new LinkedHashSet<>(c.photos());
+        ids.addAll(selection);
+        if (ids.size() > 200) return Result.LIMIT;
+        return store(new Collection(id, actor, c.name(), c.title(), List.copyOf(ids), c.readers()), false);
+    }
+
     Result title(UUID actor, UUID id, String title) {
         Collection c = get(id); Result check = editable(actor, c); if (check != null) return check;
         if (!validText(title, 64)) return Result.INVALID;

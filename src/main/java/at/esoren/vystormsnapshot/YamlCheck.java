@@ -23,6 +23,29 @@ final class YamlCheck {
 
     private YamlCheck() {}
 
+    static YamlConfiguration repaired(Path file, String root) throws IOException, InvalidConfigurationException {
+        var yaml = new YamlConfiguration();
+        yaml.load(file.toFile());
+        var rows = yaml.getConfigurationSection(root);
+        if (rows == null && (yaml.contains(root) || (!yaml.getKeys(false).isEmpty() && !yaml.contains("holds"))))
+            throw new IOException("Expected a " + root + " section");
+        if (rows != null) for (String id : rows.getKeys(false)) {
+            if (Integer.parseInt(id) < 0 || !rows.isConfigurationSection(id)) throw new IOException("Invalid map " + id);
+            java.util.UUID.fromString(rows.getString(id + ".by", ""));
+            for (String field : java.util.List.of("likes", "notified")) {
+                if (rows.contains(id + "." + field) && !rows.isList(id + "." + field)) throw new IOException("Invalid " + field + " for " + id);
+                for (String voter : rows.getStringList(id + "." + field)) java.util.UUID.fromString(voter);
+            }
+        }
+        if (yaml.contains("holds")) {
+            var holds = yaml.getConfigurationSection("holds");
+            if (!root.equals("exhibits") || holds == null) throw new IOException("Invalid moderation holds");
+            for (String id : holds.getKeys(false))
+                if (Integer.parseInt(id) < 0 || !holds.isString(id)) throw new IOException("Invalid hold " + id);
+        }
+        return yaml;
+    }
+
     /** Null for a missing or valid file, else "line L, column C: problem" (SnakeYAML's last mark is the problem). */
     static String problem(File file) {
         if (file == null || !file.isFile()) return null;

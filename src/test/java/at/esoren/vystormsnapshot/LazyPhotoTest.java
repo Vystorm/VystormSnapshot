@@ -50,7 +50,7 @@ class LazyPhotoTest {
 
     @Test
     void storeReadsThePngWhenAskedNotWhenTheSupplierIsMade() throws Exception {
-        PhotoStore store = new PhotoStore(folder, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT);
+        PhotoStore store = new PhotoStore(folder, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT::write);
         List<Exception> failures = new ArrayList<>();
         var later = store.later(7, rgb -> rgb == 0x112233 ? 3 : 0, failures::add);
         byte[] pixels = new byte[Optics.SIZE * Optics.SIZE];

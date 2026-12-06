@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 class CameraInteractionTest {
     @Test void sneakRightClickOpensMenuForEitherTriggerWithoutTakingPhoto() throws Exception {
         for(boolean left:new boolean[]{true,false}) for(Action action:new Action[]{Action.RIGHT_CLICK_AIR,Action.RIGHT_CLICK_BLOCK}) {
-            var plugin=mock(SnapshotPlugin.class,CALLS_REAL_METHODS);
+            var plugin=TestCore.snapshot(CALLS_REAL_METHODS);
             var key=NamespacedKey.minecraft("camera");
             var field=SnapshotPlugin.class.getDeclaredField("cameraKey");field.setAccessible(true);field.set(plugin,key);
             field=SnapshotPlugin.class.getDeclaredField("leftClick");field.setAccessible(true);field.set(plugin,left);
@@ -28,7 +28,7 @@ class CameraInteractionTest {
             when(meta.getPersistentDataContainer()).thenReturn(data);when(data.has(key,PersistentDataType.BYTE)).thenReturn(true);
             var event=mock(PlayerInteractEvent.class);when(event.getHand()).thenReturn(EquipmentSlot.HAND);
             when(event.getItem()).thenReturn(item);when(event.getPlayer()).thenReturn(player);when(event.getAction()).thenReturn(action);
-            doReturn("VystormSnapshot").when(plugin).getName();doReturn(true).when(plugin).isEnabled();
+            doReturn("VystormSnapshot").when(plugin.host).getName();doReturn(true).when(plugin.host).isEnabled();
             var stages=Vystorm.vystorm_core._coreMethods.eventRegulator.EventStageTesting.detached();
             plugin.handleSharedEvents(stages.stages());
             stages.fire(event);

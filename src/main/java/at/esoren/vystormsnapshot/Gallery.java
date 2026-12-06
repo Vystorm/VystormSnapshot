@@ -47,6 +47,7 @@ final class Gallery {
         final String name, date;
         final long published;
         final Set<UUID> likes = new LinkedHashSet<>();
+        final Set<UUID> notified = new LinkedHashSet<>();
 
         Exhibit(int map, UUID photographer, String name, String date, long published) {
             this.map = map;
@@ -64,6 +65,7 @@ final class Gallery {
     private final AtomicFilesInterface files;
     private final PlatformCompatInterface platform;
     private final Map<Integer, Exhibit> exhibits = new LinkedHashMap<>();
+    private final Map<Integer, String> holds = new LinkedHashMap<>();
     /** Name the unreadable gallery.yml was moved to; while set the gallery is read-only and never saved. */
     private String broken;
     /** Changes not yet written; {@link #flush()} writes them (plugin timer and disable). */
@@ -92,6 +94,24 @@ final class Gallery {
                     + " otherwise the gallery starts empty next time.");
             return;
         }
+        readRows(yaml);
+    }
+
+    void reloadRepaired() throws IOException, org.bukkit.configuration.InvalidConfigurationException {
+        if (dirty) throw new IOException("Gallery has pending writes");
+        var verified = YamlCheck.repaired(file, "exhibits");
+        exhibits.clear();
+        holds.clear();
+        broken = null;
+        readRows(verified);
+    }
+
+    private void readRows(YamlConfiguration yaml) {
+        ConfigurationSection held = yaml.getConfigurationSection("holds");
+        if (held != null) for (String id : held.getKeys(false)) {
+            try { holds.put(Integer.parseInt(id), held.getString(id, "")); }
+            catch (NumberFormatException invalid) { logger.warning("Invalid moderation map id " + id); }
+        }
         ConfigurationSection section = yaml.getConfigurationSection("exhibits");
         if (section == null) return;
         for (String key : section.getKeys(false)) {
@@ -101,6 +121,10 @@ final class Gallery {
                         c.getString("date", ""), c.getLong("published"));
                 for (String like : c.getStringList("likes")) {
                     try { exhibit.likes.add(UUID.fromString(like)); } catch (IllegalArgumentException broken) { }
+                }
+                exhibit.notified.addAll(exhibit.likes);
+                for (String id : c.getStringList("notified")) {
+                    try { exhibit.notified.add(UUID.fromString(id)); } catch (IllegalArgumentException ignored) {}
                 }
                 exhibits.put(exhibit.map, exhibit);
             } catch (RuntimeException broken) { }
@@ -114,10 +138,13 @@ final class Gallery {
     String broken() { return broken; }
 
     /** Writes pending changes atomically; nothing happens when nothing changed or the gallery is read-only. */
+    private boolean writeFailed;
+
     void flush() {
         if (!dirty || broken != null) return;
         dirty = false;
         YamlConfiguration yaml = new YamlConfiguration();
+        holds.forEach((id, reason) -> yaml.set("holds." + id, reason));
         for (Exhibit e : exhibits.values()) {
             String base = "exhibits." + e.map;
             yaml.set(base + ".by", e.photographer.toString());
@@ -125,9 +152,17 @@ final class Gallery {
             yaml.set(base + ".date", e.date);
             yaml.set(base + ".published", e.published);
             if (!e.likes.isEmpty()) yaml.set(base + ".likes", e.likes.stream().map(UUID::toString).toList());
+            if (!e.notified.isEmpty()) yaml.set(base + ".notified", e.notified.stream().map(UUID::toString).toList());
         }
-        try { files.write(file, yaml); }
-        catch (IOException failure) { dirty = true; logger.warning("Could not save gallery.yml: " + failure.getMessage()); }
+        try {
+            files.write(file, yaml);
+            if (writeFailed) logger.info("Saving gallery.yml has recovered.");
+            writeFailed = false;
+        } catch (IOException failure) {
+            dirty = true;
+            if (!writeFailed) logger.warning("Could not save gallery.yml: " + failure.getMessage());
+            writeFailed = true;
+        }
     }
 
     Exhibit exhibit(int map) { return exhibits.get(map); }
@@ -144,7 +179,7 @@ final class Gallery {
     }
 
     void publish(int map, UUID photographer, String name, String date, long now) {
-        if (broken != null) return;
+        if (broken != null || holds.containsKey(map)) return;
         exhibits.put(map, new Exhibit(map, photographer, name, date, now));
         save();
     }
@@ -154,6 +189,31 @@ final class Gallery {
         if (exhibits.remove(map) == null) return false;
         save();
         return true;
+    }
+
+    String hold(int map) { return holds.get(map); }
+
+    boolean moderate(int map, String reason) {
+        Exhibit old = exhibits.get(map);
+        if (old == null || broken != null) return false;
+        holds.put(map, reason);
+        remove(map);
+        flush();
+        if (!writeFailed) return true;
+        holds.remove(map);
+        exhibits.put(map, old);
+        return false;
+    }
+
+    boolean release(int map) {
+        if (broken != null) return false;
+        String old = holds.remove(map);
+        if (old == null) return false;
+        save();
+        flush();
+        if (!writeFailed) return true;
+        holds.put(map, old);
+        return false;
     }
 
     /** Toggles the like of {@code player}; photographers cannot like their own photos. */
@@ -209,7 +269,8 @@ final class Gallery {
                 lore.add(lang.component(viewer, exhibit.likes.contains(viewer.getUniqueId()) ? "gallery-likes-yours" : "gallery-likes",
                         "likes", Integer.toString(exhibit.likes.size())));
                 if (!own) lore.add(lang.component(viewer, exhibit.likes.contains(viewer.getUniqueId()) ? "gallery-unlike" : "gallery-like"));
-                if (plugin.galleryPrints()) lore.add(lang.component(viewer, "gallery-print", "maps", Integer.toString(maps)));
+                if (plugin.galleryPrints()) lore.add(lang.component(viewer, "gallery-print", "maps", "◊")
+                        .replaceText(change -> change.matchLiteral("◊").replacement(plugin.price(viewer, maps))));
                 if (own || moderator) lore.add(lang.component(viewer, "gallery-remove"));
                 platform.lore(meta, lore.stream().map(line -> line.decoration(TextDecoration.ITALIC, false)).toList());
             });
@@ -254,12 +315,17 @@ final class Gallery {
             int page = holder.page;
             if (slot >= 0 && slot < holder.maps.size()) {
                 int map = holder.maps.get(slot);
-                if (event.isShiftClick() && event.isRightClick()) plugin.unpublish(player, map);
-                else if (event.isShiftClick()) { plugin.galleryPrint(player, map); return; }
-                else plugin.like(player, map);
+                if (event.getClick() == org.bukkit.event.inventory.ClickType.SHIFT_RIGHT) {
+                    Bukkit.getScheduler().runTask(plugin.host, () -> plugin.confirmUnpublish(player, map,
+                            () -> plugin.openGallery(player, holder.page, holder.top, holder.onlyBy, holder.onlyName)));
+                    return;
+                }
+                else if (event.getClick() == org.bukkit.event.inventory.ClickType.SHIFT_LEFT) { plugin.galleryPrint(player, map); return; }
+                else if (event.getClick() == org.bukkit.event.inventory.ClickType.LEFT) plugin.like(player, map);
+                else return;
             } else if (slot == 45 && event.getCurrentItem() != null) page--;
             else if (slot == 53 && event.getCurrentItem() != null) page++;
-            else if (slot == 49) { holder.top = !holder.top; page = 0; }
+            else if (slot == 49) { holder.top = !holder.top; plugin.preference(player, "gallery-top", holder.top, false); page = 0; }
             else return;
             plugin.openGallery(player, page, holder.top, holder.onlyBy, holder.onlyName);
         }

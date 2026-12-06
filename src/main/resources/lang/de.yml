@@ -8,8 +8,8 @@ caption-saved: "<gray>Beschriftung für das ganze Foto gespeichert. Neue Abzüge
 caption-cleared: "<gray>Beschriftung vom ganzen Foto entfernt."
 album-title-world: "Album: {world} ({count}) · {page}/{pages}"
 camera-name: "<gold>Kamera"
-camera-lore-left: "<gray>Linksklick macht ein Foto (kostet 1 Papier)"
-camera-lore-right: "<gray>Rechtsklick macht ein Foto (kostet 1 Papier)"
+camera-lore-left: "<gray>Linksklick macht ein Foto"
+camera-lore-right: "<gray>Rechtsklick macht ein Foto"
 photo-name: "<gold>Foto"
 photo-lore: "<gray>📷 {player} · {world} · {date}"
 developing: "<gray>📷 Wird entwickelt …"
@@ -35,13 +35,13 @@ photo-where: "<dark_gray>{where}"
 done-big: "<green>📷 Dein {format}-Foto ist fertig: {maps} Karten, nebeneinander aufhängen."
 hold-camera: "<red>Nimm deine Kamera in die Haupthand."
 usage-format: "<gray>/snapshot format FORMAT – verfügbar: {formats}"
-format-set: "<green>Kamera auf {format} gestellt ({maps} Karten und genauso viel Papier pro Foto)."
+format-set: "<green>Kamera auf {format} gestellt · {maps}"
 album-title: "Album ({count})"
-album-reprint: "<yellow>Linksklick zum Nachdrucken (1 Papier)"
+album-reprint: "<yellow>Linksklick zum Nachdrucken"
 album-caption-key: "<yellow>Strg+Q: Beschriftung ändern"
 album-postcard-key: "<yellow>Q: als Postkarte senden"
 album-title-page: "Album ({count}) · Seite {page}/{pages}"
-album-reprint-all: "<yellow>Shift-Klick druckt das ganze Bild nach ({maps} Papier)"
+album-reprint-all: "<yellow>Shift-Klick druckt das ganze Bild nach · {maps}"
 album-previous: "<yellow>« Seite {page}"
 album-next: "<yellow>Seite {page} »"
 camera-lore-settings: "<gray>Film: <white>{style}</white> · {format} · <white>{frame}"
@@ -50,7 +50,7 @@ camera-lore-sneak-menu: "<dark_gray>Schleichen + Rechtsklick: Kameramenü"
 camera-lore-timer: "<gray>Selbstauslöser: <white>{seconds} s"
 camera-menu-timer: "<yellow>Selbstauslöser {seconds} s <gray>(selbst mit aufs Bild)"
 camera-menu-timer-off: "<yellow>Kein Selbstauslöser"
-timer-countdown: "<gold>📷 Selbstauslöser: <yellow>{seconds}</yellow> …"
+timer-countdown: "<gold>📷 Selbstauslöser: <yellow>{seconds}</yellow> … Erneut auslösen zum Abbrechen."
 timer-running: "<gray>Der Selbstauslöser läuft schon."
 camera-menu-title: "Kamera"
 camera-menu-format: "<yellow>Format {format} <gray>({maps} Karten)"
@@ -73,7 +73,7 @@ gallery-likes: "<red>❤ <gray>{likes}"
 gallery-likes-yours: "<red>❤ <gray>{likes} (gefällt dir)"
 gallery-like: "<yellow>Klicken: gefällt mir"
 gallery-unlike: "<yellow>Klicken: gefällt mir nicht mehr"
-gallery-print: "<yellow>Shift-Klick für einen Abzug ({maps} Papier)"
+gallery-print: "<yellow>Shift-Klick für einen Abzug · {maps}"
 gallery-remove: "<red>Shift-Rechtsklick nimmt es ab"
 gallery-sort-new: "<yellow>Neueste zuerst"
 gallery-sort-top: "<yellow>Beliebteste zuerst"
@@ -133,12 +133,21 @@ commands:
           end:
             name: end
             aliases: []
-            description: "Fotowettbewerb jetzt beenden"
+            description: "Vor dem vorzeitigen Beenden der Abstimmung bestätigen"
+            args:
+              confirm: "confirm"
       camera:
         name: kamera
         aliases: []
         description: "Filmstil, Format und Rahmen der Kamera in deiner Hand"
       gallery:
+        sub:
+          release:
+            name: release
+            aliases: []
+            description: "Moderiertes Foto freigeben"
+            args:
+              map: ID
         name: galerie
         aliases: []
         description: "Fotos, die alle ausstellen, oder die eines Spielers"
@@ -173,6 +182,10 @@ commands:
         description: "Dir oder einem Spieler eine Kamera geben"
         args:
           player: SPIELER
+      capture-form:
+        name: aufnahmeformular
+        aliases: []
+        description: "Formular für ein Adminfoto öffnen"
       capture:
         name: aufnehmen
         aliases: []
@@ -218,7 +231,7 @@ collections:
   delete: "Album löschen"
   delete-confirm: "Album und Freigaben löschen? Originalfotos und vorhandene Abzüge bleiben erhalten."
   photo-owner: "Klick: ganzes Foto drucken. Shift-Klick: aus diesem Album entfernen."
-  photo-reader: "Klicken, um das ganze Foto mit deinem Papier zu drucken."
+  photo-reader: "Klicken, um das ganze Foto zu drucken."
   result-saved: "<green>Album gespeichert."
   result-missing: "<red>Album oder Foto nicht gefunden."
   result-denied: "<red>Du hast keinen Zugriff auf dieses Album oder Foto."
@@ -323,6 +336,8 @@ panel:
   quality-desc: "Feinere Fotos sehen bei Kanten und kleinen Dingen genauer hin; sie brauchen länger zum Entwickeln."
 feature-off: "<red>Diese Funktion ist auf diesem Server ausgeschaltet."
 switches:
+  shutter-sound: "Spieler in der Nähe hören den Auslöser"
+  public-results: "Sieger allen Kameranutzern melden"
   camera: "Das ganze Plugin: die Kamera, ihre Menüs und Befehle"
   craftable: "Die Kamera lässt sich herstellen"
   film: "Jedes Foto verbraucht Film"
@@ -350,7 +365,7 @@ switches:
   postcards: "Postkarten mit Gruß"
   contest: "Fotowettbewerbe mit Stimmen und Belohnung"
   admin-photos: "Admin-Fotos von jeder Position und Kamerageschenke"
-  tutorial: "Tutorial im Hauptmenü (braucht einen Neustart)"
+  tutorial: "Tutorial im Hauptmenü"
   rankings: "Ranglisten für Fotos und Likes in Vystorm Boards (Core 0.67.0 oder neuer)"
 placeholder:
   photos: "Fotos im Album des Spielers"
@@ -365,6 +380,8 @@ placeholder:
   camera_cooldown: "Sekunden bis zum nächsten Foto des Spielers"
 feature-needs: "<red>Dafür braucht es „{name}“ ({switch}), das auf diesem Server ausgeschaltet ist."
 switch-names:
+  shutter-sound: "Auslösegeräusch"
+  public-results: "Öffentliche Wettbewerbsergebnisse"
   camera: "Kamerafotos"
   craftable: "Kamera-Rezept"
   film: "Filmkosten"
@@ -426,3 +443,49 @@ rankings:
 area-flag:
   take-photos: "Fotografie"
   take-photos-desc: "Bei verweigerter Freigabe können Spieler in diesem Gebiet keine Fotos aufnehmen."
+
+qol:
+  remaining: "Noch wartende Postkarten: {count}."
+  tools: "Albumwerkzeuge"
+  all-worlds: "Alle Welten"
+  hub: "Zentrale"
+  community: "Gemeinschaft"
+  clear: "Filter löschen"
+  collect: "Postkarten abholen ({count})"
+  lose-likes: "Foto abnehmen und {count} Likes verlieren?"
+  end: "Wettbewerb beenden?"
+  end-console: "{contest}. Zum Beenden /snapshot contest end confirm ausführen."
+  capture: "Foto aufnehmen"
+storage-error: "Speichern fehlgeschlagen. Bitte melde dich beim Serverteam."
+camera-full: "{player} braucht einen freien Inventarplatz."
+gallery-required: "Für die Teilnahme muss die Galerie verfügbar sein."
+photo-removed: "Foto #{map} wurde vom Team aus Galerie und Wettbewerb entfernt."
+capture-options: "Größe: 1x1–8x8. Qualität: normal, fine, finer, finest."
+postcard-collected: "{count} Postkarten abgeholt."
+timer-cancelled: "Timer abgebrochen. Kein Film verbraucht."
+missing-tile: "Karte #{map} fehlt."
+film-refund: "{count} Film für abgebrochenes Foto erstattet."
+prints-waiting: "{count} Abzüge warten. Schaffe Platz und öffne dein Album."
+temporary-photo: "Fotospeicherung aus. Das Bild bleibt bis zum Neustart."
+tile-browser: "Umschalt + Rechtsklick: Kachel wählen"
+photo-queued: "Warteschlange: Platz {position}. Erneut auslösen zum Abbrechen."
+shared-by: "Geteilt von {player}"
+select-photos: "Albumfotos auswählen"
+save-selection: "Auswahl hinzufügen ({count})"
+name-error: "Wähle einen eindeutigen Namen mit 1–24 Buchstaben, Ziffern, Unter- oder Bindestrichen."
+format-fallback: "Dieses Format ist nicht verfügbar. Die Kamera nutzt jetzt {format}. Erneut auslösen, um fortzufahren."
+gallery-held: "Vom Team gesperrt: {reason}"
+gallery-released: "Foto zur Veröffentlichung freigegeben."
+moderation-reason: "Warum wird das Foto gesperrt?"
+postcard-blocked: "Dieser Empfänger nimmt deine Postkarten nicht an."
+postcard-limit-time: "Tageslimit {max}. Nächste Karte in {minutes} Min."
+postcard-preview: "Schleichen + Rechtsklick: ganzes Bild ansehen"
+preview-photo: "Foto ansehen"
+likes-summary: "Foto #{map}: {count} neue Likes"
+replace-entry: "Beitrag #{map} ersetzen? Die {votes} Stimmen und die Teilnahmezeit gehen verloren."
+partial-print: "Die {count} verfügbaren von {total} Kacheln drucken?"
+storage-summary: "{maps} gespeicherte Karten, {bytes} Byte PNG-Bilder."
+archive-preview: "Karten {maps} archivieren? Galerie {gallery}, Wettbewerb {contest}, Sammlungen {albums}."
+archived: "Karten {maps} archiviert."
+entry-withdrawn: "Wettbewerbsbeitrag #{map} zurückgezogen."
+film-waiting: "{count} Film zur Erstattung bereit. Schaffe Platz und öffne dein Album."

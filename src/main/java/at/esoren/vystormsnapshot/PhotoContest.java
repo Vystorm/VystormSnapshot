@@ -29,8 +29,10 @@ final class PhotoContest {
     private final AtomicFilesInterface files;
     private String theme;
     private long ends;
+    private long round;
     private final Map<UUID, Entry> entries = new LinkedHashMap<>();
     private Result last;
+    private final Map<UUID, Integer> prizes = new HashMap<>();
 
     PhotoContest(Path file, AtomicFilesInterface files) {
         this.file = file;
@@ -43,6 +45,7 @@ final class PhotoContest {
     boolean due(long now) { return theme != null && now >= ends; }
     String theme() { return theme; }
     long ends() { return ends; }
+    long round() { return round; }
     Optional<Result> last() { return Optional.ofNullable(last); }
     Collection<Entry> entries() { return Collections.unmodifiableCollection(entries.values()); }
 
@@ -56,11 +59,17 @@ final class PhotoContest {
     /** False when a contest is already running. */
     boolean start(String newTheme, long now, long durationMillis) {
         if (theme != null) return false;
+        round++;
         theme = newTheme;
         ends = now + durationMillis;
+        var old = new LinkedHashMap<>(entries);
         entries.clear();
-        save();
-        return true;
+        if (save()) return true;
+        entries.putAll(old);
+        theme = null;
+        ends = 0;
+        round--;
+        return false;
     }
 
     /** {@code ok}, {@code closed}, {@code taken} (photo entered by someone else). Re-entering replaces the own entry. */
@@ -70,8 +79,10 @@ final class PhotoContest {
         Entry old = entries.get(photographer);
         if (old != null && old.map == map) return "ok";
         entries.put(photographer, new Entry(map, photographer, name, now));
-        save();
-        return "ok";
+        if (save()) return "ok";
+        if (old == null) entries.remove(photographer);
+        else entries.put(photographer, old);
+        return "unavailable";
     }
 
     /** {@code voted}, {@code unvoted}, {@code own}, {@code missing}, {@code closed}. */
@@ -80,24 +91,55 @@ final class PhotoContest {
         for (Entry e : entries.values()) {
             if (e.map != map) continue;
             if (e.photographer.equals(voter)) return "own";
-            String result = e.votes.remove(voter) ? "unvoted" : e.votes.add(voter) ? "voted" : "voted";
-            save();
-            return result;
+            boolean removed = e.votes.remove(voter);
+            if (!removed) e.votes.add(voter);
+            if (save()) return removed ? "unvoted" : "voted";
+            if (removed) e.votes.add(voter);
+            else e.votes.remove(voter);
+            return "unavailable";
         }
         return "missing";
     }
 
     /** Closes the contest (also before its end, by an admin); returns the result. */
-    Result close() {
+    boolean withdraw(int map) {
+        Entry entry = entries.values().stream().filter(e -> e.map == map).findFirst().orElse(null);
+        if (entry == null) return true;
+        entries.remove(entry.photographer);
+        if (save()) return true;
+        entries.put(entry.photographer, entry);
+        return false;
+    }
+
+    int claimXp(UUID player) {
+        Integer amount = prizes.remove(player);
+        if (amount == null) return 0;
+        if (save()) return amount;
+        prizes.put(player, amount);
+        return 0;
+    }
+
+    Result close() { return close(0); }
+
+    Result close(int xp) {
         if (theme == null) return null;
         List<Entry> ranking = ranking();
         Entry winner = ranking.isEmpty() ? null : ranking.getFirst();
+        Result previous = last;
+        long deadline = ends;
+        var before = new LinkedHashMap<>(entries);
         last = winner == null ? new Result(theme, -1, null, "", 0) : new Result(theme, winner.map, winner.photographer, winner.name, winner.votes.size());
         theme = null;
         ends = 0;
         entries.clear();
-        save();
-        return last;
+        if (winner != null && xp > 0) prizes.merge(winner.photographer, xp, Integer::sum);
+        if (save()) return last;
+        if (winner != null && xp > 0) prizes.compute(winner.photographer, (k, n) -> n == xp ? null : n - xp);
+        theme = last.theme();
+        ends = deadline;
+        last = previous;
+        entries.putAll(before);
+        return null;
     }
 
     private void load() {
@@ -105,6 +147,11 @@ final class PhotoContest {
         // a corrupt contest.yml is set aside by Core instead of being overwritten by the next save
         YamlConfiguration yaml = files.readYaml(file, java.util.logging.Logger.getLogger("VystormSnapshot"));
         if (yaml == null) return;
+        var awards = yaml.getConfigurationSection("xp");
+        if (awards != null) for (String id : awards.getKeys(false)) {
+            try { prizes.put(UUID.fromString(id), awards.getInt(id)); }
+            catch (IllegalArgumentException ignored) { /* damaged UUID */ }
+        }
         theme = yaml.getString("theme");
         ends = yaml.getLong("ends");
         ConfigurationSection list = yaml.getConfigurationSection("entries");
@@ -125,8 +172,8 @@ final class PhotoContest {
         }
     }
 
-    private void save() {
-        if (file == null) return;
+    private boolean save() {
+        if (file == null) return true;
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.options().setHeader(List.of("Photo contest (/snapshot contest). Written by VystormSnapshot."));
         if (theme != null) { yaml.set("theme", theme); yaml.set("ends", ends); }
@@ -144,7 +191,8 @@ final class PhotoContest {
             yaml.set("last.name", last.name());
             yaml.set("last.votes", last.votes());
         }
-        try { files.write(file, yaml); }
-        catch (IOException | RuntimeException failure) { java.util.logging.Logger.getLogger("VystormSnapshot").warning("contest.yml not saved: " + failure); }
+        prizes.forEach((id, amount) -> yaml.set("xp." + id, amount));
+        try { files.write(file, yaml); return true; }
+        catch (IOException | RuntimeException failure) { java.util.logging.Logger.getLogger("VystormSnapshot").warning("contest.yml not saved: " + failure); return false; }
     }
 }

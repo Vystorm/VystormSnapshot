@@ -10,7 +10,7 @@ final class Format {
     /** "2x1" → {2, 1}; null for anything else or sizes outside 1..8. */
     static int[] parse(String text) {
         if (text == null) return null;
-        String[] parts = text.trim().toLowerCase(Locale.ROOT).split("x");
+        String[] parts = text.trim().toLowerCase(Locale.ROOT).split("x", -1);
         if (parts.length != 2) return null;
         try {
             int w = Integer.parseInt(parts[0]), h = Integer.parseInt(parts[1]);
@@ -38,7 +38,13 @@ final class Format {
     }
     /** Camera three blocks in front of the face, looking back at the player. */
     static Location selfie(Location eye) {
-        Location at = eye.clone().add(eye.getDirection().setY(0).normalize().multiply(3));
+        var forward = eye.getDirection().setY(0).normalize();
+        double distance = 3;
+        if (eye.getWorld() != null) {
+            var hit = eye.getWorld().rayTraceBlocks(eye, forward, distance, org.bukkit.FluidCollisionMode.NEVER, true);
+            if (hit != null) distance = Math.max(0, hit.getHitPosition().distance(eye.toVector()) - 0.2);
+        }
+        Location at = eye.clone().add(forward.multiply(distance));
         at.setYaw(eye.getYaw() + 180);
         at.setPitch(Math.clamp(-eye.getPitch(), -30, 30));
         return at;

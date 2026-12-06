@@ -70,7 +70,7 @@ class OpticsTest {
 
     @Test
     void photoStoreRoundTripsColours() throws Exception {
-        PhotoStore store = new PhotoStore(folder, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT);
+        PhotoStore store = new PhotoStore(folder, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT::write);
         byte[] pixels = new byte[Optics.SIZE * Optics.SIZE];
         pixels[5] = 1;
         store.save(42, pixels, index -> index == 1 ? 0x112233 : 0xFFFFFF);

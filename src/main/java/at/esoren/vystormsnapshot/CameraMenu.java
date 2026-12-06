@@ -71,6 +71,7 @@ final class CameraMenu {
                     ItemStack map = new ItemStack(Material.MAP, size[0] * size[1]);
                     platform.editMeta(map, meta -> platform.displayName(meta, lang.component(player, "camera-menu-format", "format", setting[1], "maps",
                             Integer.toString(size[0] * size[1])).decoration(TextDecoration.ITALIC, false)));
+                    platform.editMeta(map, meta -> platform.lore(meta, List.of(lang.component(player, "quality-" + plugin.effectiveQuality(setting[1], quality).id))));
                     yield mark(platform, map, setting[1].equals(format));
                 }
                 case "frame" -> {
@@ -86,7 +87,10 @@ final class CameraMenu {
                 }
                 case "quality" -> {
                     Quality q = Quality.parse(setting[1]);
-                    yield button(platform, new ItemStack(q.icon, q.samples), lang, player, "quality-" + q.id, q == quality);
+                    ItemStack option = button(platform, new ItemStack(q.icon, q.samples), lang, player, "quality-" + q.id, q == quality);
+                    Quality effective = plugin.effectiveQuality(plugin.effectiveFormat(player, camera), q);
+                    if (q != effective) platform.editMeta(option, meta -> platform.lore(meta, List.of(lang.component(player, "quality-" + effective.id))));
+                    yield option;
                 }
                 case "album" -> button(platform, new ItemStack(Material.BOOK), lang, player, "camera-menu-album", false);
                 default -> button(platform, new ItemStack(Material.PAINTING), lang, player, "camera-menu-gallery", false);

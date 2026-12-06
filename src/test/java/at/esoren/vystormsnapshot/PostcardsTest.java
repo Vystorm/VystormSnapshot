@@ -20,9 +20,11 @@ class PostcardsTest {
         assertTrue(cards.keep(TO, new Postcards.Card(8, FROM, "Alex", "", 2)));
         Postcards back = new Postcards(file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT);
         assertEquals(2, back.pending(TO));
-        List<Postcards.Card> first = back.take(TO, 1);
+        List<Postcards.Card> first = back.waiting(TO);
         assertEquals(7, first.getFirst().map());
         assertEquals("Greetings from the coast", first.getFirst().text());
+        assertTrue(back.acknowledge(TO, first.get(1)));
+        assertEquals(first.subList(0, 1), new Postcards(file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT).waiting(TO));
         assertEquals(1, new Postcards(file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT).pending(TO));
     }
 

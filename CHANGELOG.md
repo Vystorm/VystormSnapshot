@@ -1,3 +1,7 @@
+## 1.24.2
+
+- Requires Vystorm Core again (the no-Core Lite mode was removed).
+
 ## 1.24.1 — 2026-12-06
 
 - Original prints and reprints that do not fit wait for pickup. Opening the album or joining again collects available prints. Paid renders interrupted by a restart return their film.

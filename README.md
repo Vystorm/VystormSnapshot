@@ -15,7 +15,7 @@
 - Photos remember where they were taken (coordinates and compass direction in the lore).
 - `/snapshot capture <world> <x> <y> <z> <yaw> <pitch>`: admins and the console take photos from any position (spawn boards, news, events).
 - Texts in seven languages (`lang/en.yml`, `de`, `fr`, `it`, `pt_br`, `ru` and `zh_cn`) through the Vystorm Core language system (player language, `/vadmin language audit`); `config.yml` is editable in game with `/vadmin config`.
-- The craftable camera works in Lite mode when Core is missing or too old. Left-click to take a single-map photo. Install [Vystorm Core](https://www.spigotmc.org/resources/139848/) 0.66.0 or newer for settings, menus, albums, galleries and the other full-mode features. What the build checks: Java 21 bytecode (`--release 21`), compiled against the Paper API 1.21.11 and, in `compat1206` and `compat1206Test`, against Paper 1.20.6. Use the Java version your server needs.
+- Needs [Vystorm Core](https://www.spigotmc.org/resources/139848/) 0.66.0 or newer (free). What the build checks: Java 21 bytecode (`--release 21`), compiled against the Paper API 1.21.11 and, in `compat1206` and `compat1206Test`, against Paper 1.20.6. Use the Java version your server needs.
 - Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2.
 
 ## Photo contest (1.15.0)
@@ -147,7 +147,7 @@ elements:
   - {type: top, source: "snapshot:photos", x: 16, y: 48, rows: 10}
 ```
 
-`rankings.enabled: false` removes both rankings at the next `/snapshot reload`. `/vadmin placeholders rankings snapshot` lists them. With Core 0.66.x, full mode runs without rankings.
+`rankings.enabled: false` removes both rankings at the next `/snapshot reload`. `/vadmin placeholders rankings snapshot` lists them. On a Core older than 0.67.0 the plugin runs as before and offers no rankings; it still needs Vystorm Core 0.66.0 or newer.
 
 ## Configuration
 

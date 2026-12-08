@@ -70,11 +70,6 @@ final class PhotoJob {
     private int steps;
     private final long started = System.nanoTime();
 
-    static PhotoJob lite(Location eye, Player player, BlockTextures textures, Consumer<byte[]> done) {
-        return new PhotoJob(eye, player, player, 70, 96, 1, 1, 0, Style.COLOR, Style.Frame.NONE,
-                textures, null, Quality.FINE, done);
-    }
-
     /** {@code tilesX}×{@code tilesY} maps in one picture; {@code flashRange} > 0 lights up the near scene. */
     PhotoJob(Location eye, Entity photographer, double fov, double maxDistance, int tilesX, int tilesY, double flashRange, Consumer<byte[]> done) {
         this(eye, photographer, fov, maxDistance, tilesX, tilesY, flashRange, Style.COLOR, Style.Frame.NONE, done);

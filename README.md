@@ -204,3 +204,7 @@ Use `/snapshot postcards inbox` for pickup on demand or `auto` for immediate del
 - `/snapshot reload album` and `/snapshot reload gallery` validate the repaired file before applying it. Restore the repaired data at its original path and retain your backup. Use `/snapshot reload map ID` to refresh a repaired PNG immediately.
 - `/snapshot gallery release ID` releases a moderation hold. Players can then publish the picture again.
 - `/snapshot capture WORLD X Y Z YAW PITCH WxH QUALITY PLAYER` sends the full set in wall order to the named online player.
+
+## Support
+
+Questions, bug reports and update news: [Vystorm Discord](https://discord.gg/U9DK6Huv7z)

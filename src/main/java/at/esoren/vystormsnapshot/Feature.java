@@ -8,8 +8,8 @@ import org.bukkit.configuration.ConfigurationSection;
 
 /**
  * Every feature of the plugin with its on/off key in config.yml. All are on by default, so a config written before a
- * key existed behaves as before. The one exception is {@link #VANILLA_TEXTURES}: it downloads from Mojang and stays off
- * until the server owner turns it on. The description shown in {@code /vadmin features} is the language key
+ * key existed behaves as before. The exceptions are {@link #VANILLA_TEXTURES} (it downloads from Mojang and stays off
+ * until the server owner turns it on) and {@link #PUBLIC_RESULTS} (a chat line for everyone). The description shown in {@code /vadmin features} is the language key
  * {@code switches.<id>} (see {@link #description()}). Keys that existed before 1.19.0 keep their names.
  */
 enum Feature {
@@ -33,7 +33,8 @@ enum Feature {
     SELFIE("selfie"),
     FLASH("flash.enabled"),
     SHUTTER_SOUND("camera.shutter-sound"),
-    PUBLIC_RESULTS("contest.public-results"),
+    /** Off by default (1.24.3): contest winners go to entrants and subscribers only, no chat line for everyone. */
+    PUBLIC_RESULTS("contest.public-results", false),
     /** Older key that keeps its name; declared as a feature. */
     SHOW_LOCATION("show-location"),
     TEXTURES("block-textures.enabled"),

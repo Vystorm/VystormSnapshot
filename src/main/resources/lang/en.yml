@@ -381,7 +381,7 @@ placeholder:
 feature-needs: "<red>This needs “{name}” ({switch}), which is switched off on this server."
 switch-names:
   shutter-sound: "Shutter sound"
-  public-results: "Public contest results"
+  public-results: "Contest results in chat for everyone"
   camera: "Camera photos"
   craftable: "Camera recipe"
   film: "Film cost"

@@ -179,8 +179,9 @@ postcards:
   per-day: 10
 
 contest:
-  # Announce results to photographers with camera access. Turn off to notify only entrants and subscribers.
-  public-results: true
+  # Announce contest results in chat to everyone with camera access. Off by default: only entrants and players who
+  # subscribed to contest news get the result.
+  public-results: false
   # Photo contest: /snapshot contest start <hours> <theme> (admins) opens a contest. Players enter one of their
   # gallery photos in /snapshot contest and vote once per photo (not for their own). When the time is up the photo with
   # the most votes wins (on a tie the earlier entry); everyone is told, and with Vystorm Core news on, a news post.

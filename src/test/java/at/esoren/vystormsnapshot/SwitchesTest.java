@@ -53,7 +53,7 @@ class SwitchesTest {
 
     @Test void givenPackagedConfig_whenRead_thenEverySwitchIsAtItsDefaultAndExplained() {
         YamlConfiguration config = YamlConfiguration.loadConfiguration(new File("src/main/resources/config.yml"));
-        assertEquals(EnumSet.of(Feature.VANILLA_TEXTURES), Feature.offByDefault(), "only the download from Mojang ships off");
+        assertEquals(EnumSet.of(Feature.PUBLIC_RESULTS, Feature.VANILLA_TEXTURES), Feature.offByDefault(), "only the download from Mojang and the chat line for everyone ship off");
         for (Feature feature : Feature.values()) {
             assertTrue(config.isBoolean(feature.path), feature.path);
             assertEquals(feature.defaultOn, config.getBoolean(feature.path), feature.path);
@@ -75,7 +75,7 @@ class SwitchesTest {
     @Test void givenAConfigFrom1_18_whenRead_thenEveryFeatureStaysOnAndTheDownloadStaysOff() {
         YamlConfiguration old = YamlConfiguration.loadConfiguration(new File("src/test/resources/config-1.18.yml"));
         assertFalse(old.contains("camera.enabled"));
-        assertEquals(Set.of(Feature.VANILLA_TEXTURES), Feature.Switches.read(old).off());
+        assertEquals(Set.of(Feature.PUBLIC_RESULTS, Feature.VANILLA_TEXTURES), Feature.Switches.read(old).off());
         assertFalse(Feature.Switches.read(old).on(Feature.VANILLA_TEXTURES));
         assertFalse(SnapshotPlugin.enabled(null, Feature.VANILLA_TEXTURES));
         assertTrue(SnapshotPlugin.enabled(null, Feature.CAMERA));
@@ -95,7 +95,7 @@ class SwitchesTest {
 
         YamlConfiguration merged = YamlConfiguration.loadConfiguration(data.resolve("config.yml").toFile());
         for (Feature feature : Feature.values()) assertTrue(merged.isBoolean(feature.path), feature.path);
-        assertEquals(Set.of(Feature.SELFIE, Feature.VANILLA_TEXTURES), Feature.Switches.read(merged).off(), "an existing value is never changed");
+        assertEquals(Set.of(Feature.SELFIE, Feature.PUBLIC_RESULTS, Feature.VANILLA_TEXTURES), Feature.Switches.read(merged).off(), "an existing value is never changed");
         assertTrue(Files.readString(data.resolve("config.yml")).contains("The whole plugin"), "comments come along");
         // 1.20.3: both keys of the download from Mojang arrive off, with the EULA comment
         assertFalse(merged.getBoolean("rendering.vanilla-textures.download", true));

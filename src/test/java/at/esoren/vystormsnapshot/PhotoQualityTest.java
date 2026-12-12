@@ -77,6 +77,24 @@ class PhotoQualityTest {
         assertEquals(0, framed.pixel(2, 0x7D7D7D, palette), "a frame pixel passes no error on");
     }
 
+    @Test void errorFromAnEdgeDoesNotSpeckleTheCalmAreaNextToIt() {
+        // T-203: the horizon of a Fine photo got stray dots and a second shifted line in the smooth water below it,
+        // because calm pixels took in the error their detailed neighbours passed on.
+        Palette palette = new Palette(rgb -> (rgb >> 16 & 255) + (rgb >> 8 & 255) + (rgb & 255) >= 3 * 128 ? 1 : 0, i -> i == 1 ? 0xFFFFFF : 0x000000);
+        Dither dither = new Dither(16);
+        int strays = 0, detail = 0;
+        for (int y = 0; y < 6; y++) {
+            for (int x = 0; x < 16; x++) {
+                int rgb = x < 8 ? (((x + y) & 1) == 0 ? 0x7D7D7D : 0x6D6D6D) : 0x7D7D7D;
+                int index = dither.pixel(x, rgb, palette);
+                if (x >= 9) strays += index; else if (x < 8) detail += index;
+            }
+            dither.nextRow();
+        }
+        assertEquals(0, strays, "the smooth area beside the detail keeps its one nearest colour");
+        assertTrue(detail > 0, "the detailed area itself is still dithered: " + detail);
+    }
+
     @Test void fineMatchingUsesSixBitsPerChannelAndCachesIt() {
         int[] calls = {0};
         Palette palette = new Palette(rgb -> { calls[0]++; return rgb >> 16 & 255; }, i -> i << 16);

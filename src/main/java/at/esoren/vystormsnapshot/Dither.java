@@ -40,15 +40,18 @@ final class Dither {
     /** The palette index for pixel {@code x} of the current row; call {@link #nextRow()} after the last pixel of a row. */
     byte pixel(int x, int rgb, Palette palette) {
         int at = (x + 1) * 3;
-        float r = clampError(current[at]) + (rgb >> 16 & 255);
-        float g = clampError(current[at + 1]) + (rgb >> 8 & 255);
-        float b = clampError(current[at + 2]) + (rgb & 255);
-        int wr = Math.round(Math.clamp(r, 0, 255)), wg = Math.round(Math.clamp(g, 0, 255)), wb = Math.round(Math.clamp(b, 0, 255));
-        byte index = palette.matchFine(wr, wg, wb);
-        int shown = palette.shown(index);
         int input = rgb & 0xFFFFFF;
         float share = share(activity(x, input));
         row[x] = input;
+        // A calm pixel also takes in only its share of the error from its neighbours: otherwise the error an edge passes
+        // on lands in the smooth area next to it (water below the horizon, the sky beside a tree) as stray dots and
+        // a second, shifted line along the edge.
+        float r = clampError(current[at]) * share + (rgb >> 16 & 255);
+        float g = clampError(current[at + 1]) * share + (rgb >> 8 & 255);
+        float b = clampError(current[at + 2]) * share + (rgb & 255);
+        int wr = Math.round(Math.clamp(r, 0, 255)), wg = Math.round(Math.clamp(g, 0, 255)), wb = Math.round(Math.clamp(b, 0, 255));
+        byte index = palette.matchFine(wr, wg, wb);
+        int shown = palette.shown(index);
         if (share > 0) spread(x, own(r - (shown >> 16 & 255)) * share, own(g - (shown >> 8 & 255)) * share, own(b - (shown & 255)) * share);
         return index;
     }

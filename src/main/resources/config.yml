@@ -81,7 +81,7 @@ max-parallel-photos: 3
 # smoother edges against the sky, leaves and thin things that do not break up, block textures that stay calm in the
 # distance and soft colour gradients instead of bands.
 #   normal: one ray per map pixel, exactly as before 1.23.0 (fastest)
-#   fine:   two rays per map pixel, 2x2 where they disagree (edges, leaves), filtered textures, gentle dithering
+#   fine:   two rays per map pixel, 2x2 where they disagree (edges, leaves), filtered textures
 #   finer:  the same with up to 3x3 rays per pixel
 #   finest: the same with up to 4x4 rays per pixel (slowest)
 photo-quality:
@@ -95,8 +95,8 @@ photo-quality:
   # taken one quality lower until it fits, and the player is told.
   max-samples-per-photo: 1048576
   # Finer qualities spread the rounding to the map colours gently over neighbouring pixels (a fine grain instead of hard
-  # colour bands). false: nearest map colour only.
-  dithering: true
+  # colour bands). false (default): nearest map colour only, calmer photos.
+  dithering: false
 
 # Field of view while looking through the spyglass (telephoto).
 zoom-field-of-view: 30

@@ -1,3 +1,8 @@
+## 1.24.4 — 2026-12-12
+
+- Fine, Finer and Finest photos: smooth areas next to an edge (water below the horizon, sky beside a tree) no longer get stray dots or a second, shifted line from the dithering of the edge; they keep their one nearest map colour, as in Normal photos.
+- Photos are calmer by default: `photo-quality.dithering` is now `false`, so Fine, Finer and Finest photos use the nearest map colour for every pixel and no longer show grain inside block textures. Colours stay as close to the game as before. Set it to `true` for the old fine grain. Existing configs keep their value.
+
 ## 1.24.3 — 2026-12-10
 
 - Everything is on by default again (with Vystorm Core 0.85.0 or newer): a new install starts with all features on, exactly as shipped, and there is no "click to set it up" line any more. Switch off what you do not want in `/vadmin features VystormSnapshot` or in the setup wizard (`/vadmin setup VystormSnapshot`), which is now optional. Noisy chat messages are off by default. A server that installed this plugin with Core 0.84.0 and never changed it gets its features switched on once when Core 0.85.0 starts; anything you chose yourself stays as it is.

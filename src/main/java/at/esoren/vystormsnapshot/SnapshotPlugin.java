@@ -384,7 +384,7 @@ public final class SnapshotPlugin implements Listener {
         defaultQuality = configured != null && qualities.contains(configured) ? configured : qualities.getFirst();
         maxSamples = Math.clamp(host.getConfig().getLong("photo-quality.max-samples-per-photo", 1_048_576L), 16_384L, 67_108_864L);
         tickBudgetMs = Math.clamp(host.getConfig().getDouble("render-milliseconds-per-tick", 5), 0.5, 40);
-        dithering = host.getConfig().getBoolean("photo-quality.dithering", true);
+        dithering = host.getConfig().getBoolean("photo-quality.dithering", false);
         menuKey = on(Feature.MENU_KEY) && on(Feature.CAMERA_MENU);
         List<Style> wantedStyles = new ArrayList<>();
         for (String name : host.getConfig().getStringList("styles")) {

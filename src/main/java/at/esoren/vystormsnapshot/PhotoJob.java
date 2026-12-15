@@ -327,6 +327,8 @@ final class PhotoJob {
             rgb = textures.sample(data, hitFace, position.getX() - block.getX(), position.getY() - block.getY(), position.getZ() - block.getZ(), rgb, footprint);
             double light = Optics.light(air.getLightFromSky(), air.getLightFromBlocks(), nether || end ? 0.6 : daylight);
             light = Optics.flash(light, distance, flashRange);
+            // light sources glow: bright even in a dark cave or on a face turned away from the light (1.25.0)
+            if (GeneratedTextures.glows(data.getMaterial())) light = Math.max(light, Math.min(1.5, 0.95 / Optics.face(face(hitFace))));
             color = Optics.shade(rgb, face(hitFace), light, distance, maxDistance, fog);
             best = distance;
             key = ((long) data.getMaterial().hashCode() << 8) | (hitFace == null ? 7 : hitFace.ordinal());

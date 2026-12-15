@@ -74,7 +74,7 @@ class SnapshotCommandsTest {
         CommandRegistration r = registration(null);
         String[] none = {""};
         assertEquals(List.of("albums", "search", "album", "camera", "contest", "gallery", "format", "caption", "help"), r.suggest(player(Locale.US, "vystormsnapshot.use"), "snapshot", none));
-        assertEquals(List.of("albums", "suchen", "album", "kamera", "contest", "galerie", "format", "beschriftung", "geben", "aufnahmeformular", "aufnehmen", "status", "neuladen", "hilfe"),
+        assertEquals(List.of("albums", "suchen", "album", "kamera", "contest", "galerie", "format", "beschriftung", "geben", "aufnahmeformular", "aufnehmen", "texturen", "status", "neuladen", "hilfe"),
                 r.suggest(player(Locale.GERMANY, "vystormsnapshot.use", "vystormsnapshot.admin"), "schnappschuss", none));
         assertEquals(List.of("albums", "搜索", "相册", "相机设置", "contest", "画廊", "格式", "说明", "帮助"), r.suggest(player(Locale.SIMPLIFIED_CHINESE, "vystormsnapshot.use"), "相机", none));
         assertEquals(List.of(), r.suggest(player(Locale.US), "snapshot", none), "without vystormsnapshot.use nothing");

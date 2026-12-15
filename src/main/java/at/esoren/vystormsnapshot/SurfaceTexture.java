@@ -19,6 +19,11 @@ final class SurfaceTexture {
     SurfaceTexture(BufferedImage image) {
         width=image.getWidth();height=image.getHeight();pixels=image.getRGB(0,0,width,height,null,0,width);
     }
+    /** A texture from ARGB texels, row by row (generated textures, 1.25.0). */
+    SurfaceTexture(int width,int height,int[] argb) {
+        if(width<1||height<1||argb.length!=width*height) throw new IllegalArgumentException("texel count");
+        this.width=width;this.height=height;this.pixels=argb.clone();
+    }
     static SurfaceTexture read(byte[] bytes,int maxDimension) throws IOException {
         try(var input=ImageIO.createImageInputStream(new ByteArrayInputStream(bytes))) {
             var readers=ImageIO.getImageReaders(input);

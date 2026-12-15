@@ -199,6 +199,10 @@ commands:
           pitch: PITCH
           format: 宽x高
           quality: QUALITY
+      textures:
+        name: "材质"
+        aliases: []
+        description: "方块材质：从 Mojang 加载原版材质，或切回 Snapshot 自己的材质"
       status:
         name: "状态"
         aliases: []
@@ -356,6 +360,7 @@ switches:
   textures: "来自 textures.zip 的真实方块材质"
   skins: "玩家人像上的真实皮肤"
   vanilla-textures: "从 Mojang 下载一次方块材质（需要 rendering.vanilla-textures.accept-download）"
+  generated-textures: "缺少 textures.zip 时使用 Snapshot 自己生成的方块材质（无需设置）"
   album: "可重印的相册"
   search: "按说明搜索自己的照片"
   captions: "照片说明"
@@ -400,6 +405,7 @@ switch-names:
   textures: "方块材质"
   skins: "玩家皮肤"
   vanilla-textures: "来自 Mojang 的方块材质"
+  generated-textures: "自有方块材质"
   album: "相册"
   search: "按说明搜索"
   captions: "照片说明"
@@ -433,6 +439,8 @@ status:
   vanilla-done: "<green>从 Mojang 下载：已完成，Minecraft {version} 的材质，日期 {date}。"
   vanilla-failed: "<red>从 Mojang 下载：失败：{problem}。在下次启动或 /snapshot reload 之前不再重试。"
   vanilla-retrying: "<yellow>从 Mojang 下载：失败：{problem}。{time} 后重试。"
+  textures-generated: "<green>方块材质：Snapshot 自己生成的材质（{path} 处没有 textures.zip）。如需 Minecraft 原版材质：管理菜单或 /snapshot 材质 mojang。"
+  textures-generated-rest: "<gray>textures.zip 未包含的方块使用 Snapshot 生成的材质。"
 rankings:
   photos:
     label: "拍摄的照片"
@@ -489,3 +497,14 @@ archive-preview: "归档地图 {maps}？影展 {gallery}，比赛 {contest}，�
 archived: "已归档地图 {maps}。"
 entry-withdrawn: "参赛照片 {map} 已撤回。"
 film-waiting: "有 {count} 份退还的胶卷待领取。腾出背包空间后打开相册。"
+textures:
+  menu-mojang: "从 Mojang 加载原版材质"
+  menu-own: "切回 Snapshot 自己的材质"
+  menu-status: "材质状态"
+  eula: "Minecraft 原版方块材质来自 Mojang。加载它们即表示你作为服务器所有者接受 Minecraft EULA（https://www.minecraft.net/eula）。插件会下载一次客户端 jar（约 40 MB），只在本服务器上保留方块材质（约 2 MB），不会发送到任何地方。"
+  console-confirm: "<yellow>输入 /snapshot 材质 mojang confirm 以接受并开始下载。"
+  mojang-started: "<green>原版材质：已开始从 Mojang 下载。完成前照片使用 Snapshot 自己的材质。/snapshot status 显示进度。"
+  own-file-kept: "<yellow>你自己的 {path} 正在使用，且永远不会被替换；删除或重命名它后插件才会下载 Mojang 材质。"
+  own-active: "<green>照片重新使用 Snapshot 自己生成的材质。已下载的 Mojang 材质已移到 cache 文件夹，再次加载无需重新下载。"
+  own-file-in-use: "<yellow>照片继续使用你自己的 {path}。删除或重命名该文件即可看到 Snapshot 生成的材质。"
+  usage: "<gray>/snapshot 材质 mojang：来自 Mojang 的原版材质（会先询问）· /snapshot 材质 own：Snapshot 自己的材质"

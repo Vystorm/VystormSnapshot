@@ -197,6 +197,10 @@ commands:
           pitch: PITCH
           format: WxH
           quality: QUALITY
+      textures:
+        name: "textures"
+        aliases: []
+        description: "Texturas de blocos: carregar as originais da Mojang ou voltar às do Snapshot"
       status:
         name: "status"
         aliases: []
@@ -353,6 +357,7 @@ switches:
   textures: "Texturas reais de blocos do textures.zip"
   skins: "Skins reais nas figuras de jogadores"
   vanilla-textures: "Baixa uma vez as texturas de blocos da Mojang (precisa de rendering.vanilla-textures.accept-download)"
+  generated-textures: "Texturas de blocos geradas pelo Snapshot quando falta textures.zip (sem configuração)"
   album: "Álbum de fotos com reimpressões"
   search: "Buscar suas fotos pela legenda"
   captions: "Legendas nas fotos"
@@ -397,6 +402,7 @@ switch-names:
   textures: "Texturas dos blocos"
   skins: "Skins dos jogadores"
   vanilla-textures: "Texturas de blocos da Mojang"
+  generated-textures: "Texturas de blocos próprias"
   album: "Álbum"
   search: "Busca por legenda"
   captions: "Legendas"
@@ -430,6 +436,8 @@ status:
   vanilla-done: "<green>Download da Mojang: concluído, texturas do Minecraft {version} de {date}."
   vanilla-failed: "<red>Download da Mojang: falhou: {problem}. Nenhuma nova tentativa até o próximo início ou /snapshot reload."
   vanilla-retrying: "<yellow>Download da Mojang: falhou: {problem}. Nova tentativa em {time}."
+  textures-generated: "<green>Texturas de blocos: texturas geradas pelo Snapshot (sem textures.zip em {path}). Para as texturas originais do Minecraft: menu de admin ou /snapshot textures mojang."
+  textures-generated-rest: "<gray>Blocos que o textures.zip não cobre usam as texturas geradas pelo Snapshot."
 rankings:
   photos:
     label: "Fotos tiradas"
@@ -486,3 +494,14 @@ archive-preview: "Arquivar mapas {maps}? Galeria {gallery}, concurso {contest}, 
 archived: "Mapas {maps} arquivados."
 entry-withdrawn: "Foto {map} retirada do concurso."
 film-waiting: "{count} unidades de filme para retirar. Libere espaço e abra o álbum."
+textures:
+  menu-mojang: "Carregar texturas Mojang"
+  menu-own: "Texturas próprias"
+  menu-status: "Estado das texturas"
+  eula: "As texturas de blocos originais do Minecraft vêm da Mojang. Ao carregá-las, você, dono do servidor, aceita o EULA do Minecraft (https://www.minecraft.net/eula). O plugin baixa o jar do cliente uma vez (cerca de 40 MB), guarda só as texturas de blocos (cerca de 2 MB) neste servidor e não as envia a lugar nenhum."
+  console-confirm: "<yellow>Use /snapshot textures mojang confirm para aceitar e iniciar o download."
+  mojang-started: "<green>Texturas originais: download da Mojang iniciado. Até terminar, as fotos usam as texturas do Snapshot. /snapshot status mostra o progresso."
+  own-file-kept: "<yellow>Seu próprio {path} está em uso e nunca é substituído; remova ou renomeie-o para o plugin baixar as texturas da Mojang."
+  own-active: "<green>As fotos voltam a usar as texturas geradas pelo Snapshot. As texturas da Mojang baixadas foram guardadas na pasta cache; carregá-las de novo não precisa de novo download."
+  own-file-in-use: "<yellow>As fotos continuam usando seu próprio {path}. Remova ou renomeie esse arquivo para ver as texturas geradas pelo Snapshot."
+  usage: "<gray>/snapshot textures mojang: texturas originais da Mojang (pergunta antes) · /snapshot textures own: texturas do Snapshot"

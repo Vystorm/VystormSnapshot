@@ -38,6 +38,8 @@ enum Feature {
     /** Older key that keeps its name; declared as a feature. */
     SHOW_LOCATION("show-location"),
     TEXTURES("block-textures.enabled"),
+    /** 1.25.0: Snapshot's own generated textures for blocks textures.zip does not cover (all blocks without the file). */
+    GENERATED_TEXTURES("rendering.generated-textures"),
     /** Older key that keeps its name; declared as a feature. */
     SKINS("rendering.player-skins"),
     /** Off by default (1.20.3): fetch the block textures from Mojang; also needs rendering.vanilla-textures.accept-download. */

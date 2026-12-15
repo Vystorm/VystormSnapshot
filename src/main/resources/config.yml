@@ -29,6 +29,12 @@ camera:
 # No Minecraft assets are bundled with the plugin. Missing textures retain map-colour fallback.
 rendering:
   resource-pack: textures.zip
+  # Without textures.zip, Snapshot draws its own block textures (stone grain, planks, bark, leaves, bricks, ores ...),
+  # made by the plugin's code from each block's map colour, so photos show surfaces right after install. With a
+  # textures.zip those textures come first; the generated ones only fill in blocks the zip lacks.
+  # false: blocks without a texture from textures.zip use flat map colours, as before 1.25.0.
+  # Original textures from Mojang in two clicks: /vadmin, Vystorm Snapshot, "Load Mojang textures".
+  generated-textures: true
   # Official profile skins are fetched asynchronously, with bounded cache/downloads.
   player-skins: true
   # Let the plugin build textures.zip itself from Mojang's files. Nothing is ever downloaded unless BOTH keys below

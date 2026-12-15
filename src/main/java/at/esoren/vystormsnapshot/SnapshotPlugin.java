@@ -215,7 +215,11 @@ public final class SnapshotPlugin implements Listener {
         core.admin().register(host, new AdminModule("snapshot", "Vystorm Snapshot", host.getName(), "snapshot", admin,
                 "snapshot capture-form", List.of(
                     new AdminAction("capture", lang.ref("qol.capture"), admin, "capture-form", "", "", false),
-                    new AdminAction("give", lang.ref("commands.snapshot.sub.give.description"), admin, "give", "PLAYER", "Steve", true))));
+                    new AdminAction("give", lang.ref("commands.snapshot.sub.give.description"), admin, "give", "PLAYER", "Steve", true),
+                    // 1.25.0: the textures in two clicks; "mojang" shows the EULA and asks itself
+                    new AdminAction("textures-mojang", lang.ref("textures.menu-mojang"), admin, "textures mojang", "", "", false),
+                    new AdminAction("textures-own", lang.ref("textures.menu-own"), admin, "textures own", "", "", false),
+                    new AdminAction("status", lang.ref("textures.menu-status"), admin, "status", "", "", false))));
         worker = core.tasks().of(host, "photo-developing").timer(1L, 1L, this::work);
         gallerySaver = core.tasks().of(host, "gallery-save").timer(200L, 200L, gallery::flush);
         try { for (int id : store.ids()) attach(Bukkit.getMap(id)); }
@@ -435,6 +439,19 @@ public final class SnapshotPlugin implements Listener {
     /** Admins who already got the missing-textures hint since they joined. */
     private final java.util.Set<UUID> textureHinted = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
+    /** Snapshot's own textures (1.25.0); one instance so its cache survives a reload. */
+    private final GeneratedTextures generatedTextures = new GeneratedTextures();
+
+    /** The generated textures when rendering.generated-textures is on, else null. */
+    private GeneratedTextures generatedOrNull() {
+        return on(Feature.GENERATED_TEXTURES) ? generatedTextures : null;
+    }
+
+    /** True while photos use Snapshot's generated textures for blocks without a pack texture. */
+    boolean generatedActive() {
+        return blockTextures.generated();
+    }
+
     private void loadTextures() {
         playerSkins = on(Feature.SKINS);
         long generation = ++assetGeneration;
@@ -443,32 +460,42 @@ public final class SnapshotPlugin implements Listener {
             blockTextures = BlockTextures.EMPTY;
             textureState = TextureState.OFF;
             startVanilla(null);
+            if (host.getLogger() != null) host.getLogger().info("Camera texture source: none (block-textures.enabled: false), photos use flat map colours.");
             return;
         }
+        GeneratedTextures own = generatedOrNull();
         var pack = host.getDataFolder().toPath().resolve(host.getConfig().getString("rendering.resource-pack", "textures.zip"));
         texturePack = pack;
         boolean fetching = startVanilla(pack);
         if (!java.nio.file.Files.isRegularFile(pack)) {
-            blockTextures = BlockTextures.EMPTY;
+            blockTextures = BlockTextures.EMPTY.withGenerated(own);
             textureState = TextureState.MISSING;
-            if (fetching) host.getLogger().info("Camera texture pack missing: " + pack + ". Photos use flat map colours until the download from Mojang"
+            if (own != null) host.getLogger().info("Camera texture source: Snapshot's own generated textures (no " + pack.getFileName()
+                    + (fetching ? "; the download from Mojang is running and replaces them when it is done)." : "). For Minecraft's original"
+                    + " textures use the Snapshot admin menu (/vadmin) or /snapshot textures mojang."));
+            else if (fetching) host.getLogger().info("Camera texture pack missing: " + pack + ". Photos use flat map colours until the download from Mojang"
                     + " (rendering.vanilla-textures) has written it.");
             else host.getLogger().warning("Camera texture pack missing: " + pack + ". Photos use flat map colours until you put a textures.zip"
                     + " (assets/minecraft/textures/block, models/block, blockstates from a Minecraft client jar) there and run /snapshot reload,"
-                    + " or set rendering.vanilla-textures.download and rendering.vanilla-textures.accept-download to true to let the plugin"
-                    + " download them from Mojang.");
+                    + " or set rendering.generated-textures to true for Snapshot's own textures, or set rendering.vanilla-textures.download"
+                    + " and rendering.vanilla-textures.accept-download to true to let the plugin download them from Mojang.");
             return;
         }
         if (textureState != TextureState.LOADED) textureState = TextureState.LOADING;
+        // until the pack is read, photos keep what they had, at least the generated textures
+        if (blockTextures.size() == 0) blockTextures = BlockTextures.EMPTY.withGenerated(own);
+        boolean mojang = java.nio.file.Files.isRegularFile(VanillaTextures.sidecar(pack));
         boolean queued = assets.background(() -> {
             try {
-                BlockTextures loaded = BlockTextures.load(pack);
+                BlockTextures loaded = BlockTextures.load(pack).withGenerated(own);
                 if (generation == assetGeneration) {
-                    blockTextures = loaded;
+                    blockTextures = loaded.size() > 0 ? loaded : BlockTextures.EMPTY.withGenerated(own);
                     textureState = loaded.size() > 0 ? TextureState.LOADED : TextureState.FAILED;
                     textureProblem = loaded.size() > 0 ? "" : "no block textures inside (assets/minecraft/textures/block)";
-                    if (loaded.size() > 0) host.getLogger().info("Camera textures loaded: " + loaded.size());
-                    else host.getLogger().warning("Camera texture pack " + pack + " has no block textures in assets/minecraft/textures/block; photos use map colours.");
+                    if (loaded.size() > 0) host.getLogger().info("Camera textures loaded: " + loaded.size() + ". Camera texture source: " + pack.getFileName()
+                            + (mojang ? " (downloaded from Mojang)" : " (your own file)") + (own != null ? ", Snapshot's generated textures for blocks it lacks." : "."));
+                    else host.getLogger().warning("Camera texture pack " + pack + " has no block textures in assets/minecraft/textures/block; photos use "
+                            + (own != null ? "Snapshot's generated textures." : "map colours."));
                 }
             } catch (IOException | RuntimeException failure) {
                 if (generation == assetGeneration) {
@@ -495,7 +522,12 @@ public final class SnapshotPlugin implements Listener {
                 VanillaTextures.serverMinecraftVersion(), pack);
         return vanilla.start(settings, () -> {
             try {
-                Bukkit.getScheduler().runTask(host, () -> { if (host.isEnabled()) loadTextures(); });
+                Bukkit.getScheduler().runTask(host, () -> {
+                    if (!host.isEnabled()) return;
+                    // the admin chose "own" while the download was still running: keep its result aside
+                    if (!on(Feature.VANILLA_TEXTURES)) putAside(pack);
+                    loadTextures();
+                });
             } catch (RuntimeException stopped) { /* plugin disabled meanwhile: the next start loads the zip */ }
         });
     }
@@ -528,9 +560,12 @@ public final class SnapshotPlugin implements Listener {
         String path = String.valueOf(texturePack == null ? host.getDataFolder().toPath().resolve("textures.zip") : texturePack);
         switch (textureState) {
             case OFF -> lang.send(sender, "status.textures-off");
-            case MISSING -> lang.send(sender, "status.textures-missing", "path", path);
+            case MISSING -> lang.send(sender, blockTextures.generated() ? "status.textures-generated" : "status.textures-missing", "path", path);
             case LOADING -> lang.send(sender, "status.textures-loading", "path", path);
-            case LOADED -> lang.send(sender, "status.textures-loaded", "count", Integer.toString(blockTextures.size()), "path", path);
+            case LOADED -> {
+                lang.send(sender, "status.textures-loaded", "count", Integer.toString(blockTextures.size()), "path", path);
+                if (blockTextures.generated()) lang.send(sender, "status.textures-generated-rest");
+            }
             case FAILED -> lang.send(sender, "status.textures-failed", "path", path, "problem", textureProblem,
                     "count", Integer.toString(blockTextures.size()));
         }
@@ -557,9 +592,107 @@ public final class SnapshotPlugin implements Listener {
 
     /** Once per session: an admin who takes a photo while the textures are missing is told where the file goes. */
     private void textureHint(Player player) {
-        if (textureState != TextureState.MISSING || !player.hasPermission("vystormsnapshot.admin") || !textureHinted.add(player.getUniqueId())) return;
+        if (textureState != TextureState.MISSING || blockTextures.generated() || !player.hasPermission("vystormsnapshot.admin") || !textureHinted.add(player.getUniqueId())) return;
         lang.send(player, "status.textures-hint", "path", String.valueOf(texturePack));
     }
+
+    /**
+     * {@code /snapshot textures [mojang|own] [confirm]} and the two entries in the admin menu (1.25.0). "mojang" shows
+     * the Minecraft EULA sentence and link, asks for confirmation (a dialog for players, "confirm" from the console),
+     * then turns on rendering.vanilla-textures.download and accept-download and starts the existing download. "own"
+     * turns the download off and puts the plugin's downloaded textures.zip aside in cache/ (never deleted), so Snapshot's
+     * generated textures show again; switching back to Mojang reuses that file without a new download.
+     */
+    void textures(CommandSender sender, String source, String confirmation) {
+        if (source == null) { status(sender); lang.send(sender, "textures.usage"); return; }
+        switch (source.toLowerCase(Locale.ROOT)) {
+            case "mojang" -> {
+                if (sender instanceof Player player) {
+                    core.dialogs().confirm(host, player, lang.ref("textures.menu-mojang"), lang.plain(player, "textures.eula"),
+                            () -> useMojang(player), () -> {}, who -> who.hasPermission("vystormsnapshot.admin"));
+                } else if ("confirm".equalsIgnoreCase(confirmation)) {
+                    useMojang(sender);
+                } else {
+                    lang.send(sender, "textures.eula");
+                    lang.send(sender, "textures.console-confirm");
+                }
+            }
+            case "own" -> useOwn(sender);
+            default -> lang.send(sender, "textures.usage");
+        }
+    }
+
+    /** Moves the plugin's own downloaded zip and its sidecar into cache/ (kept for a later switch back); true when done or nothing to move. */
+    private boolean putAside(java.nio.file.Path pack) {
+        var side = VanillaTextures.sidecar(pack);
+        if (!java.nio.file.Files.isRegularFile(pack) || !java.nio.file.Files.isRegularFile(side)) return true;
+        var aside = parked(pack);
+        try {
+            java.nio.file.Files.createDirectories(aside[0].getParent());
+            java.nio.file.Files.move(pack, aside[0], java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            java.nio.file.Files.move(side, aside[1], java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            return true;
+        } catch (IOException failure) {
+            host.getLogger().log(Level.WARNING, "Could not put the downloaded Mojang textures aside", failure);
+            return false;
+        }
+    }
+
+    /** Where "own" puts the plugin's downloaded zip and its sidecar aside. */
+    private java.nio.file.Path[] parked(java.nio.file.Path pack) {
+        var cache = host.getDataFolder().toPath().resolve("cache");
+        return new java.nio.file.Path[]{cache.resolve("mojang-" + pack.getFileName()), cache.resolve("mojang-" + VanillaTextures.sidecar(pack).getFileName())};
+    }
+
+    private java.nio.file.Path pack() {
+        return host.getDataFolder().toPath().resolve(host.getConfig().getString("rendering.resource-pack", "textures.zip"));
+    }
+
+    /** Re-reads config.yml first: a file with a YAML error is never saved over. */
+    private boolean setTextureKeys(CommandSender sender, boolean mojang) {
+        String problem = readConfig(host, true);
+        if (problem != null) { lang.send(sender, "config-error", "problem", problem); return false; }
+        var config = host.getConfig();
+        config.set("rendering.vanilla-textures.download", mojang);
+        config.set("rendering.vanilla-textures.accept-download", mojang);
+        config.set(Feature.TEXTURES.path, true);
+        if (!mojang) config.set(Feature.GENERATED_TEXTURES.path, true);
+        host.saveConfig();
+        return true;
+    }
+
+    private void useMojang(CommandSender sender) {
+        if (!sender.hasPermission("vystormsnapshot.admin")) return;
+        var pack = pack();
+        var aside = parked(pack);
+        try {
+            // a download put aside by "own" comes back without downloading again
+            if (!java.nio.file.Files.exists(pack) && java.nio.file.Files.isRegularFile(aside[0]) && java.nio.file.Files.isRegularFile(aside[1])) {
+                java.nio.file.Files.move(aside[0], pack);
+                java.nio.file.Files.move(aside[1], VanillaTextures.sidecar(pack), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (IOException failure) {
+            host.getLogger().log(Level.WARNING, "Could not move the earlier Mojang textures back; they are downloaded again", failure);
+        }
+        if (!setTextureKeys(sender, true)) return;
+        String problem = load();
+        if (problem != null) { lang.send(sender, "config-error", "problem", problem); return; }
+        boolean foreign = java.nio.file.Files.isRegularFile(pack) && !java.nio.file.Files.isRegularFile(VanillaTextures.sidecar(pack));
+        lang.send(sender, foreign ? "textures.own-file-kept" : "textures.mojang-started", "path", String.valueOf(pack));
+        vanillaStatus(sender, String.valueOf(pack));
+    }
+
+    private void useOwn(CommandSender sender) {
+        var pack = pack();
+        var side = VanillaTextures.sidecar(pack);
+        boolean foreign = java.nio.file.Files.isRegularFile(pack) && !java.nio.file.Files.isRegularFile(side);
+        if (!setTextureKeys(sender, false)) return;
+        if (!foreign && !putAside(pack)) lang.send(sender, "storage-error");
+        String problem = load();
+        if (problem != null) { lang.send(sender, "config-error", "problem", problem); return; }
+        lang.send(sender, foreign ? "textures.own-file-in-use" : "textures.own-active", "path", String.valueOf(pack));
+    }
+
     static boolean captionDefaults(org.bukkit.configuration.file.FileConfiguration config) {
         if (config.contains("captions.max-length", true)) return false;
         config.set("captions.max-length", 80);
@@ -1889,6 +2022,10 @@ public final class SnapshotPlugin implements Listener {
                             if (ctx.get("recipient") != null) args.add(ctx.get("recipient"));
                             p.capture(ctx.sender(), args.toArray(String[]::new));
                         }))
+                .sub("textures", s -> gate(s, p, Feature.TEXTURES).permission("vystormsnapshot.admin")
+                        .arg(Arg.word("source").optional().suggests((ctx, prefix) -> List.of("mojang", "own")))
+                        .arg(Arg.word("confirm").optional().suggests((ctx, prefix) -> List.of("confirm")))
+                        .executes(ctx -> p.textures(ctx.sender(), ctx.get("source"), ctx.get("confirm"))))
                 .sub("status", s -> s.permission("vystormsnapshot.admin")
                         .arg(Arg.word("detail").optional().suggests((ctx, prefix) -> List.of("storage")))
                         .arg(Arg.word("map").optional())

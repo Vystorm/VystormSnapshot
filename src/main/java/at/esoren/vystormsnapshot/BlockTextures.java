@@ -16,7 +16,7 @@ import org.bukkit.util.Vector;
  * the JSON; the colours are the same as before.
  */
 final class BlockTextures {
-    static final BlockTextures EMPTY = new BlockTextures(Map.of(), Map.of(), Map.of());
+    static final BlockTextures EMPTY = new BlockTextures(Map.of(), Map.of(), Map.of(), null);
     private record Model(Map<String, String> textures, JsonArray elements) {}
     private record Selection(Model model, int x, int y) {}
     private static final String[] SIDES = {"up", "down", "north", "south", "west", "east"};
@@ -30,13 +30,23 @@ final class BlockTextures {
     private final Map<String, Prepared> resolved = new HashMap<>();
     /** Same as {@link #resolved}, keyed by the server's block data (no state string built per ray). */
     private final Map<BlockData, Prepared> byData = new HashMap<>();
-    private BlockTextures(Map<String, SurfaceTexture> images, Map<String, JsonObject> models, Map<String, JsonObject> states) {
+    /** Snapshot's own textures for blocks the pack does not cover (1.25.0); null: map colours there. */
+    private final GeneratedTextures generated;
+    private BlockTextures(Map<String, SurfaceTexture> images, Map<String, JsonObject> models, Map<String, JsonObject> states, GeneratedTextures generated) {
+        this.generated = generated;
         this.images = Map.copyOf(images);
         this.models = Map.copyOf(models);
         this.states = Map.copyOf(states);
     }
     int size() {
         return images.size();
+    }
+    /** These textures, with Snapshot's own generated textures for every block they do not cover (null: none). */
+    BlockTextures withGenerated(GeneratedTextures own) {
+        return new BlockTextures(images, models, states, own);
+    }
+    boolean generated() {
+        return generated != null;
     }
     static BlockTextures load(Path path) throws IOException {
         Map<String, SurfaceTexture> images = new HashMap<>();
@@ -76,7 +86,7 @@ final class BlockTextures {
                 }
             }
         }
-        return new BlockTextures(images, models, states);
+        return new BlockTextures(images, models, states, null);
     }
     int sample(BlockData data, BlockFace face, Vector point, int fallback) {
         return sample(data, face, point.getX(), point.getY(), point.getZ(), fallback, 0);
@@ -86,14 +96,16 @@ final class BlockTextures {
      * covers there; 0 reads the nearest texel (1.22.0), larger values average the texels it covers.
      */
     int sample(BlockData data, BlockFace face, double x, double y, double z, int fallback, double footprint) {
-        if (face == null || images.isEmpty()) return fallback;
+        if (face == null) return fallback;
         try {
+            if (images.isEmpty()) return generated == null ? fallback : generated.sample(data, face, x, y, z, fallback, footprint);
             Prepared prepared = byData.get(data);
             if (prepared == null) {
                 if (byData.size() >= 4096) byData.clear();
                 prepared = prepared(data.getAsString());
                 byData.put(data, prepared);
             }
+            if (prepared == NONE && generated != null) return generated.sample(data, face, x, y, z, fallback, footprint);
             return paint(prepared, face, x, y, z, fallback, footprint);
         } catch (RuntimeException invalidModel) {
             return fallback;
@@ -103,9 +115,24 @@ final class BlockTextures {
         return sample(state, face, x, y, z, fallback, 0);
     }
     int sample(String state, BlockFace face, double x, double y, double z, int fallback, double footprint) {
-        if (face == null || images.isEmpty()) return fallback;
+        if (face == null) return fallback;
         try {
-            return paint(prepared(state), face, x, y, z, fallback, footprint);
+            Prepared prepared = images.isEmpty() ? NONE : prepared(state);
+            if (prepared == NONE && generated != null) {
+                int bracket = state.indexOf('[');
+                String name = bracket < 0 ? state : state.substring(0, bracket);
+                int at = state.indexOf("axis=");
+                String axis = at < 0 ? "Y" : state.substring(at + 5, at + 6).toUpperCase(java.util.Locale.ROOT);
+                int f = state.indexOf("facing=");
+                BlockFace facing = null;
+                if (f >= 0) {
+                    int stop = f + 7;
+                    while (stop < state.length() && Character.isLetter(state.charAt(stop))) stop++;
+                    try { facing = BlockFace.valueOf(state.substring(f + 7, stop).toUpperCase(java.util.Locale.ROOT)); } catch (IllegalArgumentException ignored) { }
+                }
+                return generated.sample(name, axis, facing, state.contains("lit=true"), face, x, y, z, fallback, footprint);
+            }
+            return paint(prepared, face, x, y, z, fallback, footprint);
         } catch (RuntimeException invalidModel) {
             return fallback;
         }
@@ -146,6 +173,10 @@ final class BlockTextures {
             }
             faces[s] = list.toArray(Face[]::new);
         }
+        // a model whose textures are all missing from the pack counts as not covered (generated textures take over)
+        boolean any = false;
+        for (Face[] side : faces) any |= side.length > 0;
+        if (!any) return NONE;
         return new Prepared(selected.x, selected.y, faces);
     }
     private static int paint(Prepared selected, BlockFace face, double x, double y, double z, int fallback, double footprint) {

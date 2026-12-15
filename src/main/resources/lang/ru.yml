@@ -197,6 +197,10 @@ commands:
           pitch: PITCH
           format: WxH
           quality: QUALITY
+      textures:
+        name: "textures"
+        aliases: []
+        description: "Текстуры блоков: загрузить оригинальные от Mojang или вернуться к текстурам Snapshot"
       status:
         name: "status"
         aliases: []
@@ -353,6 +357,7 @@ switches:
   textures: "Настоящие текстуры блоков из textures.zip"
   skins: "Настоящие скины на фигурах игроков"
   vanilla-textures: "Один раз загрузить текстуры блоков у Mojang (нужен rendering.vanilla-textures.accept-download)"
+  generated-textures: "Собственные текстуры блоков Snapshot, если нет textures.zip (без настройки)"
   album: "Фотоальбом с перепечаткой"
   search: "Поиск своих фото по подписи"
   captions: "Подписи к фото"
@@ -397,6 +402,7 @@ switch-names:
   textures: "Текстуры блоков"
   skins: "Скины игроков"
   vanilla-textures: "Текстуры блоков от Mojang"
+  generated-textures: "Свои текстуры блоков"
   album: "Альбом"
   search: "Поиск по подписи"
   captions: "Подписи"
@@ -430,6 +436,8 @@ status:
   vanilla-done: "<green>Загрузка от Mojang: готово, текстуры Minecraft {version} от {date}."
   vanilla-failed: "<red>Загрузка от Mojang: ошибка: {problem}. Новых попыток не будет до следующего запуска или /snapshot reload."
   vanilla-retrying: "<yellow>Загрузка от Mojang: ошибка: {problem}. Следующая попытка через {time}."
+  textures-generated: "<green>Текстуры блоков: собственные текстуры Snapshot (нет textures.zip в {path}). Оригинальные текстуры Minecraft: меню администратора или /snapshot textures mojang."
+  textures-generated-rest: "<gray>Блоки, которых нет в textures.zip, используют текстуры Snapshot."
 rankings:
   photos:
     label: "Сделанные фото"
@@ -486,3 +494,14 @@ archive-preview: "Архивировать карты {maps}? Галерея {ga
 archived: "Карты {maps} архивированы."
 entry-withdrawn: "Фото №{map} снято с конкурса."
 film-waiting: "К возврату единиц плёнки: {count}. Освободите место и откройте альбом."
+textures:
+  menu-mojang: "Загрузить текстуры Mojang"
+  menu-own: "Свои текстуры"
+  menu-status: "Состояние текстур"
+  eula: "Оригинальные текстуры блоков Minecraft принадлежат Mojang. Загружая их, вы как владелец сервера принимаете EULA Minecraft (https://www.minecraft.net/eula). Плагин один раз скачивает jar клиента (около 40 МБ), оставляет на этом сервере только текстуры блоков (около 2 МБ) и никуда их не отправляет."
+  console-confirm: "<yellow>Введите /snapshot textures mojang confirm, чтобы принять и начать загрузку."
+  mojang-started: "<green>Оригинальные текстуры: загрузка от Mojang начата. Пока она идёт, фото используют текстуры Snapshot. /snapshot status показывает ход загрузки."
+  own-file-kept: "<yellow>Ваш собственный {path} используется и никогда не заменяется; удалите или переименуйте его, чтобы плагин скачал текстуры Mojang."
+  own-active: "<green>Фото снова используют собственные текстуры Snapshot. Скачанные текстуры Mojang отложены в папку cache; для повторного включения новая загрузка не нужна."
+  own-file-in-use: "<yellow>Фото по-прежнему используют ваш {path}. Удалите или переименуйте файл, чтобы увидеть текстуры Snapshot."
+  usage: "<gray>/snapshot textures mojang: оригинальные текстуры от Mojang (сначала спросит) · /snapshot textures own: текстуры Snapshot"

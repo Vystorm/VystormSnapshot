@@ -46,7 +46,7 @@ final class PhotoPickup {
         return data;
     }
 
-    UUID reserve(UUID owner, String material, int count) throws IOException {
+    synchronized UUID reserve(UUID owner, String material, int count) throws IOException {
         var data = read(owner);
         UUID ticket = UUID.randomUUID();
         String key = "film." + ticket;
@@ -57,7 +57,7 @@ final class PhotoPickup {
         return ticket;
     }
 
-    void finish(UUID owner, UUID ticket, List<Integer> prints) throws IOException {
+    synchronized void finish(UUID owner, UUID ticket, List<Integer> prints) throws IOException {
         var data = read(owner);
         var maps = new ArrayList<>(data.getIntegerList("prints"));
         maps.addAll(prints);
@@ -67,9 +67,9 @@ final class PhotoPickup {
         developing.remove(ticket);
     }
 
-    List<Integer> maps(UUID owner) throws IOException { return read(owner).getIntegerList("prints"); }
+    synchronized List<Integer> maps(UUID owner) throws IOException { return read(owner).getIntegerList("prints"); }
 
-    void removeMaps(UUID owner, List<Integer> claimed) throws IOException {
+    synchronized void removeMaps(UUID owner, List<Integer> claimed) throws IOException {
         var data = read(owner);
         var maps = new ArrayList<>(data.getIntegerList("prints"));
         for (Integer map : claimed) maps.remove(map);
@@ -77,7 +77,7 @@ final class PhotoPickup {
         write(owner, data);
     }
 
-    void returnFilm(UUID owner, UUID ticket, int amount) throws IOException {
+    synchronized void returnFilm(UUID owner, UUID ticket, int amount) throws IOException {
         var data = read(owner);
         String key = "film." + ticket;
         int remaining = data.getInt(key + ".count") - amount;
@@ -87,7 +87,7 @@ final class PhotoPickup {
         write(owner, data);
     }
 
-    Map<UUID, Refund> refunds(UUID owner) throws IOException {
+    synchronized Map<UUID, Refund> refunds(UUID owner) throws IOException {
         var section = read(owner).getConfigurationSection("film");
         Map<UUID, Refund> out = new LinkedHashMap<>();
         if (section != null) for (String id : section.getKeys(false)) {
@@ -104,7 +104,7 @@ final class PhotoPickup {
 
     record Claim(int film, int remainingFilm, int waiting) {}
 
-    Claim collect(Player player, IntFunction<ItemStack> print) throws IOException {
+    synchronized Claim collect(Player player, IntFunction<ItemStack> print) throws IOException {
         UUID owner = player.getUniqueId();
         int returned = 0;
         var refunds = refunds(owner);
@@ -157,5 +157,5 @@ final class PhotoPickup {
         return new Claim(returned, owed - returned, waiting.size() - claimed.size());
     }
 
-    void interrupted(UUID ticket) { developing.remove(ticket); }
+    synchronized void interrupted(UUID ticket) { developing.remove(ticket); }
 }

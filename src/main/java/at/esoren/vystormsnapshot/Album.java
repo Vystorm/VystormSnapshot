@@ -97,7 +97,7 @@ final class Album {
         readRows(yaml);
     }
 
-    void reloadRepaired() throws IOException, org.bukkit.configuration.InvalidConfigurationException {
+    synchronized void reloadRepaired() throws IOException, org.bukkit.configuration.InvalidConfigurationException {
         var verified = YamlCheck.repaired(file, "photos");
         entries.clear();
         unreadable.clear();
@@ -134,12 +134,12 @@ final class Album {
         return values;
     }
 
-    void add(Entry entry) {
+    synchronized void add(Entry entry) {
         addAll(List.of(entry));
     }
 
     /** Adds the maps of one photo and writes album.yml once (1.23.0: a 64-map photo wrote it 64 times in one tick). */
-    boolean addAll(List<Entry> added) {
+    synchronized boolean addAll(List<Entry> added) {
         boolean changed = false;
         for (Entry entry : added) {
             if (unreadable.containsKey(Integer.toString(entry.map()))) {
@@ -174,7 +174,7 @@ final class Album {
     }
 
     /** Update the whole picture in one atomic write; a failed save leaves the old captions intact. */
-    Caption caption(int map, UUID player, String text, int maxLength) {
+    synchronized Caption caption(int map, UUID player, String text, int maxLength) {
         if (broken != null) return Caption.UNAVAILABLE;
         Entry entry = entries.get(map);
         if (entry == null) return Caption.MISSING;
@@ -196,13 +196,13 @@ final class Album {
 
     boolean showLocation = true;
 
-    Entry entry(int map) {
+    synchronized Entry entry(int map) {
         Entry photo = entries.get(map);
         return showLocation || photo == null ? photo : new Entry(photo.map(), photo.photographer(), photo.name(), photo.world(),
                 "", photo.date(), photo.part(), photo.caption(), photo.width(), false);
     }
 
-    boolean shareLocation(UUID owner, int map, boolean share) {
+    synchronized boolean shareLocation(UUID owner, int map, boolean share) {
         Entry photo = entries.get(map);
         if (photo == null || !photo.photographer().equals(owner) || broken != null) return false;
         Map<Integer, Entry> before = new LinkedHashMap<>();
@@ -216,7 +216,7 @@ final class Album {
         return false;
     }
 
-    List<Entry> shots(UUID owner, String world, String query) {
+    synchronized List<Entry> shots(UUID owner, String world, String query) {
         Map<Integer, Entry> shots = new LinkedHashMap<>();
         for (Entry photo : of(owner, world, query)) {
             int first = set(photo.map()).getFirst();
@@ -226,25 +226,25 @@ final class Album {
     }
 
     /** Every photo, oldest first, as a read-only view (server thread; the rankings count it). */
-    java.util.Collection<Entry> all() { return java.util.Collections.unmodifiableCollection(entries.values()); }
+    synchronized java.util.Collection<Entry> all() { return List.copyOf(entries.values()); }
 
     /** The file name the unreadable album.yml was moved to, or null when the album loaded fine. */
-    String broken() { return broken; }
+    synchronized String broken() { return broken; }
 
     /** All maps of the big photo this map belongs to, see {@link #set(Entry, java.util.function.IntFunction)}. */
-    List<Integer> set(int map) {
+    synchronized List<Integer> set(int map) {
         Entry entry = entries.get(map);
         return entry == null ? List.of(map) : set(entry, entries::get);
     }
 
     /** The newest photos of a player first. */
-    List<Entry> of(UUID player) { return of(player, null); }
+    synchronized List<Entry> of(UUID player) { return of(player, null); }
 
-    List<Entry> of(UUID player, String world) {
+    synchronized List<Entry> of(UUID player, String world) {
         return of(player, world, null);
     }
 
-    List<Entry> of(UUID player, String world, String query) {
+    synchronized List<Entry> of(UUID player, String world, String query) {
         String needle = query == null ? "" : query.strip().toLowerCase(java.util.Locale.ROOT);
         List<Entry> out = new ArrayList<>();
         for (Entry entry : entries.values()) if (entry.photographer().equals(player)
@@ -255,7 +255,7 @@ final class Album {
     }
 
     /** Stored worlds, including unloaded ones; only suggest the player's own photo locations. */
-    List<String> worlds(UUID player) {
+    synchronized List<String> worlds(UUID player) {
         return of(player).stream().map(Entry::world).filter(world -> !world.isBlank()).distinct().sorted().toList();
     }
 
@@ -476,27 +476,27 @@ final class Album {
             Runnable action = holder.actions.get(slot);
             if (action != null) {
                 if (holder.tilePicker && event.getClick() != org.bukkit.event.inventory.ClickType.LEFT) return;
-                Bukkit.getScheduler().runTask(plugin.host, action);
+                SnapshotPlugin.nextTick(plugin, player, action);
                 return;
             }
             if (slot >= 0 && slot < holder.maps.size() && event.getClick() == org.bukkit.event.inventory.ClickType.SHIFT_RIGHT) {
                 int map = holder.maps.get(slot);
-                Bukkit.getScheduler().runTask(plugin.host, () -> plugin.tiles(player, map, 0, () -> holder.reopen(plugin, player, holder.page)));
+                SnapshotPlugin.nextTick(plugin, player, () -> plugin.tiles(player, map, 0, () -> holder.reopen(plugin, player, holder.page)));
                 return;
             }
             // 1.22.0: Q sends the photo as a postcard, Ctrl+Q edits its caption (each only while it is offered), one tick later
             if (slot >= 0 && slot < holder.maps.size() && event.getClick() == org.bukkit.event.inventory.ClickType.DROP && plugin.postcardsOn(player)) {
                 int map = holder.maps.get(slot), page = holder.page;
-                Bukkit.getScheduler().runTask(plugin.host, () -> plugin.postcardFromChest(player, map, () -> holder.reopen(plugin, player, page)));
+                SnapshotPlugin.nextTick(plugin, player, () -> plugin.postcardFromChest(player, map, () -> holder.reopen(plugin, player, page)));
                 return;
             }
             if (slot >= 0 && slot < holder.maps.size() && event.getClick() == org.bukkit.event.inventory.ClickType.CONTROL_DROP && plugin.captionsOn()) {
                 int map = holder.maps.get(slot), page = holder.page;
-                Bukkit.getScheduler().runTask(plugin.host, () -> plugin.captionFromChest(player, map, () -> holder.reopen(plugin, player, page)));
+                SnapshotPlugin.nextTick(plugin, player, () -> plugin.captionFromChest(player, map, () -> holder.reopen(plugin, player, page)));
                 return;
             }
             if (slot >= 0 && slot < holder.maps.size() && event.getClick() == org.bukkit.event.inventory.ClickType.RIGHT && plugin.galleryOn(player)) {
-                Bukkit.getScheduler().runTask(plugin.host, () -> plugin.chestPublish(player, holder.maps.get(slot),
+                SnapshotPlugin.nextTick(plugin, player, () -> plugin.chestPublish(player, holder.maps.get(slot),
                         () -> holder.reopen(plugin, player, holder.page)));
             }
             else if (slot >= 0 && slot < holder.maps.size() && (event.getClick() == org.bukkit.event.inventory.ClickType.LEFT || event.getClick() == org.bukkit.event.inventory.ClickType.SHIFT_LEFT)) plugin.reprint(player, holder.maps.get(slot), event.isShiftClick());

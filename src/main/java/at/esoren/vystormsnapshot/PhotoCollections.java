@@ -51,22 +51,22 @@ final class PhotoCollections {
         return text != null && !text.isBlank() && text.codePointCount(0, text.length()) <= max
                 && text.codePoints().noneMatch(c -> Character.isISOControl(c) || c == 0xa7 || c == 0x2028 || c == 0x2029);
     }
-    Collection get(UUID id) { return collections.get(id); }
-    Collection own(UUID owner, String name) {
+    synchronized Collection get(UUID id) { return collections.get(id); }
+    synchronized Collection own(UUID owner, String name) {
         return collections.values().stream().filter(c -> c.owner().equals(owner) && c.name().equalsIgnoreCase(name)).findFirst().orElse(null);
     }
-    List<Collection> visible(UUID viewer) { return collections.values().stream().filter(c -> c.visible(viewer)).toList(); }
-    List<String> referencing(List<Integer> maps) {
+    synchronized List<Collection> visible(UUID viewer) { return collections.values().stream().filter(c -> c.visible(viewer)).toList(); }
+    synchronized List<String> referencing(List<Integer> maps) {
         return collections.values().stream().filter(c -> !java.util.Collections.disjoint(c.photos(), maps))
                 .map(c -> c.name() + " (" + c.id() + ")").toList();
     }
-    Result create(UUID owner, String name) {
+    synchronized Result create(UUID owner, String name) {
         if (readOnly) return Result.UNAVAILABLE;
         if (!validName(name) || own(owner, name) != null) return Result.INVALID;
         if (collections.values().stream().filter(c -> c.owner().equals(owner)).count() >= 20) return Result.LIMIT;
         return store(new Collection(UUID.randomUUID(), owner, name, name, List.of(), Set.of()), false);
     }
-    Result addPhotos(UUID actor, UUID id, java.util.Collection<Integer> selection) {
+    synchronized Result addPhotos(UUID actor, UUID id, java.util.Collection<Integer> selection) {
         Collection c = get(id);
         Result check = editable(actor, c);
         if (check != null) return check;
@@ -76,12 +76,12 @@ final class PhotoCollections {
         return store(new Collection(id, actor, c.name(), c.title(), List.copyOf(ids), c.readers()), false);
     }
 
-    Result title(UUID actor, UUID id, String title) {
+    synchronized Result title(UUID actor, UUID id, String title) {
         Collection c = get(id); Result check = editable(actor, c); if (check != null) return check;
         if (!validText(title, 64)) return Result.INVALID;
         return store(new Collection(id, c.owner(), c.name(), title.strip(), c.photos(), c.readers()), false);
     }
-    Result photo(UUID actor, UUID id, int firstMap, UUID photographer, boolean add) {
+    synchronized Result photo(UUID actor, UUID id, int firstMap, UUID photographer, boolean add) {
         Collection c = get(id); Result check = editable(actor, c); if (check != null) return check;
         if (firstMap < 0 || !actor.equals(photographer)) return Result.DENIED;
         List<Integer> photos = new ArrayList<>(c.photos());
@@ -91,7 +91,7 @@ final class PhotoCollections {
         } else if (!add) photos.remove(Integer.valueOf(firstMap));
         return store(new Collection(id, c.owner(), c.name(), c.title(), photos, c.readers()), false);
     }
-    Result share(UUID actor, UUID id, UUID reader, boolean add) {
+    synchronized Result share(UUID actor, UUID id, UUID reader, boolean add) {
         Collection c = get(id); Result check = editable(actor, c); if (check != null) return check;
         if (reader == null || reader.equals(actor)) return Result.INVALID;
         Set<UUID> readers = new HashSet<>(c.readers());
@@ -99,7 +99,7 @@ final class PhotoCollections {
         else readers.remove(reader);
         return store(new Collection(id, c.owner(), c.name(), c.title(), c.photos(), readers), false);
     }
-    Result delete(UUID actor, UUID id) {
+    synchronized Result delete(UUID actor, UUID id) {
         Collection c = get(id); Result check = editable(actor, c); return check == null ? store(c, true) : check;
     }
     private Result editable(UUID actor, Collection c) {

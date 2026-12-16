@@ -110,7 +110,7 @@ final class ContestMenu {
             if (event.getClickedInventory() != inventories.top(event.getView()) || !(event.getWhoClicked() instanceof Player player)) return;
             if (event.getClick() != org.bukkit.event.inventory.ClickType.LEFT) return;
             int slot = event.getSlot();
-            Bukkit.getScheduler().runTask(plugin.host, () -> activate(player, holder, slot));
+            SnapshotPlugin.nextTick(plugin, player, () -> activate(player, holder, slot));
         }
 
         void activate(Player player, Holder holder, int slot) {

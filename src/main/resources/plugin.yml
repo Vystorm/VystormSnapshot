@@ -2,6 +2,7 @@ name: VystormSnapshot
 version: '${version}'
 main: at.esoren.vystormsnapshot.SnapshotEntry
 api-version: '1.20.6'
+folia-supported: true
 author: Esoren
 depend: [vystorm_core]
 website: https://vystorm.net

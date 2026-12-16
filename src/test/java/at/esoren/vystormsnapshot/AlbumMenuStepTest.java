@@ -148,11 +148,8 @@ class AlbumMenuStepTest {
         var lang = SnapshotPanelTest.languages();
         when(plugin.activeContest()).thenReturn(true);
         when(plugin.contestTitle(owner)).thenReturn("Contest: coast (1 h left)");
-        var scheduler = mock(org.bukkit.scheduler.BukkitScheduler.class);
-        doAnswer(call -> { call.<Runnable>getArgument(1).run(); return null; })
-                .when(scheduler).runTask(eq(plugin.host), any(Runnable.class));
+        // without Core tasks (a mocked plugin) the one-tick-later actions run right away
         try (var items = mockConstruction(org.bukkit.inventory.ItemStack.class); var bukkit = mockStatic(org.bukkit.Bukkit.class)) {
-            bukkit.when(org.bukkit.Bukkit::getScheduler).thenReturn(scheduler);
             empty.menu(lang, owner, 0, null, "saved", "coast", true, true);
             empty.footer(inventory, plugin, lang, owner);
             var view = mock(org.bukkit.inventory.InventoryView.class);

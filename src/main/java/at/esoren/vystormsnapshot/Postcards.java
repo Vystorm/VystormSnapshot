@@ -75,12 +75,12 @@ final class Postcards {
         return times.stream().filter(t -> now - t < 86_400_000L).count() < perDay;
     }
 
-    boolean mayBeSent(UUID sender, long now, int perDay) { return allowed(sent.getOrDefault(sender, List.of()), now, perDay); }
+    synchronized boolean mayBeSent(UUID sender, long now, int perDay) { return allowed(sent.getOrDefault(sender, List.of()), now, perDay); }
 
-    boolean inboxOnly(UUID owner) { return inboxOnly.contains(owner); }
-    boolean blocked(UUID owner, UUID sender) { return blocked.getOrDefault(owner, Set.of()).contains(sender); }
+    synchronized boolean inboxOnly(UUID owner) { return inboxOnly.contains(owner); }
+    synchronized boolean blocked(UUID owner, UUID sender) { return blocked.getOrDefault(owner, Set.of()).contains(sender); }
 
-    boolean deliveryMode(UUID owner, boolean inbox) {
+    synchronized boolean deliveryMode(UUID owner, boolean inbox) {
         boolean before = inboxOnly(owner);
         if (inbox) inboxOnly.add(owner); else inboxOnly.remove(owner);
         if (save()) return true;
@@ -88,7 +88,7 @@ final class Postcards {
         return false;
     }
 
-    boolean block(UUID owner, UUID sender, boolean block) {
+    synchronized boolean block(UUID owner, UUID sender, boolean block) {
         var ids = blocked.computeIfAbsent(owner, k -> new HashSet<>());
         boolean before = ids.contains(sender);
         if (block) ids.add(sender); else ids.remove(sender);
@@ -97,19 +97,19 @@ final class Postcards {
         return false;
     }
 
-    long minutesUntilAllowed(UUID owner, long now, int limit) {
+    synchronized long minutesUntilAllowed(UUID owner, long now, int limit) {
         var times = sent.getOrDefault(owner, List.of()).stream().filter(t -> now - t < 86_400_000L).sorted().toList();
         return times.size() < limit ? 0 : (times.get(times.size() - limit) + 86_400_000L - now + 59_999) / 60_000;
     }
 
-    int pending(UUID player) { return pending.getOrDefault(player, List.of()).size(); }
+    synchronized int pending(UUID player) { return pending.getOrDefault(player, List.of()).size(); }
 
     /** Keeps a card for later; false when the recipient's mailbox is full or the file could not be written. */
-    boolean keep(UUID to, Card card) {
+    synchronized boolean keep(UUID to, Card card) {
         return keep(to, card, false);
     }
 
-    boolean keep(UUID to, Card card, boolean recordSend) {
+    synchronized boolean keep(UUID to, Card card, boolean recordSend) {
         List<Card> cards = pending.computeIfAbsent(to, k -> new ArrayList<>());
         if (cards.size() >= MAX_PENDING) return false;
         cards.add(card);
@@ -121,11 +121,11 @@ final class Postcards {
         return false;
     }
 
-    List<Card> waiting(UUID to) {
+    synchronized List<Card> waiting(UUID to) {
         return List.copyOf(pending.getOrDefault(to, List.of()));
     }
 
-    boolean acknowledge(UUID to, Card card) {
+    synchronized boolean acknowledge(UUID to, Card card) {
         List<Card> cards = pending.get(to);
         int index = cards == null ? -1 : cards.indexOf(card);
         if (index < 0) return false;

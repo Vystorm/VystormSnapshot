@@ -47,6 +47,8 @@ final class PhotoJob {
 
     private final World world;
     private final Vector origin;
+    /** The camera's place: on Folia the photo develops on the thread of its region. */
+    private final Location at;
     private final double maxDistance;
     private final double daylight;
     private final boolean nether, end;
@@ -103,6 +105,7 @@ final class PhotoJob {
         this.pixels = new byte[width * height];
         this.world = eye.getWorld();
         this.origin = eye.toVector();
+        this.at = eye.clone();
         this.camera = new Optics.Camera(eye.getYaw(), eye.getPitch(), fov, width, height);
         this.maxDistance = maxDistance;
         this.daylight = Optics.daylight(world.getTime());
@@ -110,7 +113,15 @@ final class PhotoJob {
         this.end = world.getEnvironment() == World.Environment.THE_END;
         this.done = done;
         List<Entity> candidates = new ArrayList<>();
-        for (Entity entity : world.getNearbyEntities(eye, maxDistance, maxDistance, maxDistance)) {
+        java.util.Collection<Entity> nearby;
+        try { nearby = world.getNearbyEntities(eye, maxDistance, maxDistance, maxDistance); }
+        catch (IllegalStateException | UnsupportedOperationException elsewhere) {
+            // Folia: the box reaches into another region; only the entities of this region are in the photo
+            double near = 16;
+            try { nearby = world.getNearbyEntities(eye, near, near, near); }
+            catch (IllegalStateException | UnsupportedOperationException stillElsewhere) { nearby = List.of(); }
+        }
+        for (Entity entity : nearby) {
             if (entity.equals(photographer) || !(entity instanceof LivingEntity || entity instanceof Vehicle)) continue;
             if (entity instanceof LivingEntity living && living.isInvisible()) continue;
             if(viewer!=null && !entity.equals(viewer) && !viewer.canSee(entity))continue;
@@ -162,6 +173,7 @@ final class PhotoJob {
         return (int) (100L * (row * width + column) / pixels.length);
     }
 
+    Location at() { return at.clone(); }
     Quality quality() { return quality; }
     int width() { return width; }
     int height() { return height; }
@@ -300,6 +312,7 @@ final class PhotoJob {
         // Blocks without a map colour (glass, barriers, light blocks) are looked through: continue behind them.
         Vector start = origin.clone();
         double travelled = 0;
+        try {
         for (int pass = 0; pass < 6 && travelled < maxDistance; pass++) {
             RayTraceResult hit = world.rayTraceBlocks(start.toLocation(world), direction, maxDistance - travelled, FluidCollisionMode.SOURCE_ONLY, false);
             if (hit == null || hit.getHitBlock() == null) break;
@@ -333,6 +346,12 @@ final class PhotoJob {
             best = distance;
             key = ((long) data.getMaterial().hashCode() << 8) | (hitFace == null ? 7 : hitFace.ordinal());
             break;
+        }
+        } catch (IllegalStateException | UnsupportedOperationException elsewhere) {
+            // Folia: the ray reached a part of the world another thread owns; it ends there and shows the sky
+            color = -1;
+            best = maxDistance;
+            key = SKY;
         }
         for (int i = 0; i < targets.size(); i++) {
             Target target = targets.get(i);

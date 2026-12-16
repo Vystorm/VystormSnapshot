@@ -97,7 +97,7 @@ final class Gallery {
         readRows(yaml);
     }
 
-    void reloadRepaired() throws IOException, org.bukkit.configuration.InvalidConfigurationException {
+    synchronized void reloadRepaired() throws IOException, org.bukkit.configuration.InvalidConfigurationException {
         if (dirty) throw new IOException("Gallery has pending writes");
         var verified = YamlCheck.repaired(file, "exhibits");
         exhibits.clear();
@@ -135,12 +135,12 @@ final class Gallery {
     private void save() { dirty = true; }
 
     /** The file name the unreadable gallery.yml was moved to, or null when the gallery loaded fine. */
-    String broken() { return broken; }
+    synchronized String broken() { return broken; }
 
     /** Writes pending changes atomically; nothing happens when nothing changed or the gallery is read-only. */
     private boolean writeFailed;
 
-    void flush() {
+    synchronized void flush() {
         if (!dirty || broken != null) return;
         dirty = false;
         YamlConfiguration yaml = new YamlConfiguration();
@@ -165,35 +165,35 @@ final class Gallery {
         }
     }
 
-    Exhibit exhibit(int map) { return exhibits.get(map); }
+    synchronized Exhibit exhibit(int map) { return exhibits.get(map); }
 
     /** Every photo on show as a read-only view (server thread; the rankings count it). */
-    Collection<Exhibit> all() { return java.util.Collections.unmodifiableCollection(exhibits.values()); }
+    synchronized Collection<Exhibit> all() { return List.copyOf(exhibits.values()); }
 
-    boolean shown(int map) { return exhibits.containsKey(map); }
+    synchronized boolean shown(int map) { return exhibits.containsKey(map); }
 
-    int count(UUID photographer) {
+    synchronized int count(UUID photographer) {
         int count = 0;
         for (Exhibit exhibit : exhibits.values()) if (exhibit.photographer.equals(photographer)) count++;
         return count;
     }
 
-    void publish(int map, UUID photographer, String name, String date, long now) {
+    synchronized void publish(int map, UUID photographer, String name, String date, long now) {
         if (broken != null || holds.containsKey(map)) return;
         exhibits.put(map, new Exhibit(map, photographer, name, date, now));
         save();
     }
 
-    boolean remove(int map) {
+    synchronized boolean remove(int map) {
         if (broken != null) return false;
         if (exhibits.remove(map) == null) return false;
         save();
         return true;
     }
 
-    String hold(int map) { return holds.get(map); }
+    synchronized String hold(int map) { return holds.get(map); }
 
-    boolean moderate(int map, String reason) {
+    synchronized boolean moderate(int map, String reason) {
         Exhibit old = exhibits.get(map);
         if (old == null || broken != null) return false;
         holds.put(map, reason);
@@ -205,7 +205,7 @@ final class Gallery {
         return false;
     }
 
-    boolean release(int map) {
+    synchronized boolean release(int map) {
         if (broken != null) return false;
         String old = holds.remove(map);
         if (old == null) return false;
@@ -217,7 +217,7 @@ final class Gallery {
     }
 
     /** Toggles the like of {@code player}; photographers cannot like their own photos. */
-    Like like(int map, UUID player) {
+    synchronized Like like(int map, UUID player) {
         Exhibit exhibit = exhibits.get(map);
         if (exhibit == null || broken != null) return Like.MISSING;
         if (exhibit.photographer.equals(player)) return Like.OWN;
@@ -236,7 +236,7 @@ final class Gallery {
         return out;
     }
 
-    List<Exhibit> order(boolean top, UUID onlyBy) { return order(exhibits.values(), top, onlyBy); }
+    synchronized List<Exhibit> order(boolean top, UUID onlyBy) { return order(List.copyOf(exhibits.values()), top, onlyBy); }
 
     static final int PER_PAGE = 45;
 
@@ -316,7 +316,7 @@ final class Gallery {
             if (slot >= 0 && slot < holder.maps.size()) {
                 int map = holder.maps.get(slot);
                 if (event.getClick() == org.bukkit.event.inventory.ClickType.SHIFT_RIGHT) {
-                    Bukkit.getScheduler().runTask(plugin.host, () -> plugin.confirmUnpublish(player, map,
+                    SnapshotPlugin.nextTick(plugin, player, () -> plugin.confirmUnpublish(player, map,
                             () -> plugin.openGallery(player, holder.page, holder.top, holder.onlyBy, holder.onlyName)));
                     return;
                 }

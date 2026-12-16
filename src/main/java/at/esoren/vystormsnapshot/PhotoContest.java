@@ -40,24 +40,24 @@ final class PhotoContest {
         load();
     }
 
-    boolean running(long now) { return theme != null && now < ends; }
+    synchronized boolean running(long now) { return theme != null && now < ends; }
     /** Started and its end time has passed, but not yet closed. */
-    boolean due(long now) { return theme != null && now >= ends; }
-    String theme() { return theme; }
-    long ends() { return ends; }
-    long round() { return round; }
-    Optional<Result> last() { return Optional.ofNullable(last); }
-    Collection<Entry> entries() { return Collections.unmodifiableCollection(entries.values()); }
+    synchronized boolean due(long now) { return theme != null && now >= ends; }
+    synchronized String theme() { return theme; }
+    synchronized long ends() { return ends; }
+    synchronized long round() { return round; }
+    synchronized Optional<Result> last() { return Optional.ofNullable(last); }
+    synchronized Collection<Entry> entries() { return List.copyOf(entries.values()); }
 
     /** Entries by votes (most first), then by entry time. */
-    List<Entry> ranking() {
+    synchronized List<Entry> ranking() {
         List<Entry> list = new ArrayList<>(entries.values());
         list.sort(Comparator.comparingInt((Entry e) -> e.votes.size()).reversed().thenComparingLong(e -> e.entered));
         return list;
     }
 
     /** False when a contest is already running. */
-    boolean start(String newTheme, long now, long durationMillis) {
+    synchronized boolean start(String newTheme, long now, long durationMillis) {
         if (theme != null) return false;
         round++;
         theme = newTheme;
@@ -73,7 +73,7 @@ final class PhotoContest {
     }
 
     /** {@code ok}, {@code closed}, {@code taken} (photo entered by someone else). Re-entering replaces the own entry. */
-    String enter(int map, UUID photographer, String name, long now) {
+    synchronized String enter(int map, UUID photographer, String name, long now) {
         if (!running(now)) return "closed";
         for (Entry e : entries.values()) if (e.map == map && !e.photographer.equals(photographer)) return "taken";
         Entry old = entries.get(photographer);
@@ -86,7 +86,7 @@ final class PhotoContest {
     }
 
     /** {@code voted}, {@code unvoted}, {@code own}, {@code missing}, {@code closed}. */
-    String vote(int map, UUID voter, long now) {
+    synchronized String vote(int map, UUID voter, long now) {
         if (!running(now)) return "closed";
         for (Entry e : entries.values()) {
             if (e.map != map) continue;
@@ -102,7 +102,7 @@ final class PhotoContest {
     }
 
     /** Closes the contest (also before its end, by an admin); returns the result. */
-    boolean withdraw(int map) {
+    synchronized boolean withdraw(int map) {
         Entry entry = entries.values().stream().filter(e -> e.map == map).findFirst().orElse(null);
         if (entry == null) return true;
         entries.remove(entry.photographer);
@@ -111,7 +111,7 @@ final class PhotoContest {
         return false;
     }
 
-    int claimXp(UUID player) {
+    synchronized int claimXp(UUID player) {
         Integer amount = prizes.remove(player);
         if (amount == null) return 0;
         if (save()) return amount;
@@ -119,9 +119,9 @@ final class PhotoContest {
         return 0;
     }
 
-    Result close() { return close(0); }
+    synchronized Result close() { return close(0); }
 
-    Result close(int xp) {
+    synchronized Result close(int xp) {
         if (theme == null) return null;
         List<Entry> ranking = ranking();
         Entry winner = ranking.isEmpty() ? null : ranking.getFirst();

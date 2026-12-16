@@ -67,14 +67,62 @@ public final class SnapshotPlugin implements Listener {
     private PhotoStore store;
     private final Palette palette = new Palette();
     private NamespacedKey cameraKey, recipeKey;
-    private final List<PhotoJob> jobs = new ArrayList<>();
+    // Photos are started on the players' threads and developed on the threads of their places (Folia): concurrent
+    private List<PhotoJob> jobs = new java.util.concurrent.CopyOnWriteArrayList<>();
     private final java.util.LinkedHashMap<UUID, UUID> queue = new java.util.LinkedHashMap<>();
     private record Saving(List<CompletableFuture<Boolean>> writes, java.util.function.Consumer<Boolean> finish) {}
-    private final List<Saving> saving = new ArrayList<>();
-    private final Map<PhotoJob, UUID> developingPlayers = new HashMap<>();
-    private final Map<UUID, Long> lastShot = new HashMap<>();
-    private final Map<UUID, String> formatWarnings = new HashMap<>();
-    private final Map<Integer, Boolean> attached = new HashMap<>();
+    private final List<Saving> saving = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private final Map<PhotoJob, UUID> developingPlayers = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Folia: photos whose next step is running on their region's thread. */
+    private final java.util.Set<PhotoJob> stepping = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private final Map<UUID, Long> lastShot = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, String> formatWarnings = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<Integer, Boolean> attached = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Core tasks of the plugin (null in tests that build the plugin by hand: work then runs right away). */
+    private Vystorm.vystorm_core.schedule.TaskGroup tasks;
+
+    // ---- threads (Folia: one thread per region) ----
+
+    /** Work about a player or entity on its thread: inline when already there (always on Paper) or without tasks (tests). */
+    static boolean onThread(SnapshotPlugin plugin, org.bukkit.entity.Entity entity, Runnable work) {
+        var group = plugin == null ? null : plugin.tasks;
+        if (group == null) { work.run(); return true; }
+        return group.runFor(entity, work);
+    }
+
+    /** Work for a player one tick later on his thread (menus open after the click event); inline without tasks (tests). */
+    static void nextTick(SnapshotPlugin plugin, Player player, Runnable work) {
+        var group = plugin == null ? null : plugin.tasks;
+        if (group == null) { work.run(); return; }
+        group.entity(player, work);
+    }
+
+    /** Work on the global thread (Folia) or the main thread one tick later; inline without tasks (tests). */
+    static void later(SnapshotPlugin plugin, Runnable work) {
+        var group = plugin == null ? null : plugin.tasks;
+        if (group == null) { work.run(); return; }
+        group.now(work);
+    }
+
+    /** Work about a place on the thread that owns it (Folia), else right here. */
+    static void atPlace(SnapshotPlugin plugin, Location at, Runnable work) {
+        var group = plugin == null ? null : plugin.tasks;
+        if (group == null || owns(at)) work.run();
+        else group.region(at, work);
+    }
+
+    /** Whether this thread may touch the place: always on Paper, on Folia only the thread of its region. */
+    static boolean owns(Location at) { return !Vystorm.vystorm_core.schedule.TaskGroup.regionThreaded() || Vystorm.vystorm_core.schedule.TaskGroup.owns(at); }
+
+    /** Every online player, on Folia each on his own thread (not while disabling). */
+    static void eachPlayer(SnapshotPlugin plugin, java.util.function.Consumer<Player> work) {
+        var group = plugin == null ? null : plugin.tasks;
+        if (group != null && Vystorm.vystorm_core.schedule.TaskGroup.regionThreaded()) {
+            if (plugin.host.isEnabled()) group.eachPlayer(work);
+            return;
+        }
+        for (Player player : List.copyOf(Bukkit.getOnlinePlayers())) work.accept(player);
+    }
     private BukkitTask worker;
     private BukkitTask gallerySaver;
     private Material cameraMaterial = Material.SPYGLASS;
@@ -103,16 +151,16 @@ public final class SnapshotPlugin implements Listener {
     /** Formats with more maps than this need vystormsnapshot.format.large. */
     private int maxMapsWithoutPermission = 16;
     /** The last finished photos for /snapshot status, newest first: format, quality, rays, milliseconds, ticks, seconds. */
-    private final java.util.Deque<String[]> recentRenders = new java.util.ArrayDeque<>();
+    private final java.util.Deque<String[]> recentRenders = new java.util.concurrent.ConcurrentLinkedDeque<>();
     private List<Integer> timers = List.of(0, 3, 10);
-    private final Map<UUID, Object> timerRunning = new HashMap<>();
+    private final Map<UUID, Object> timerRunning = new java.util.concurrent.ConcurrentHashMap<>();
     private List<Style> styles = List.of(Style.values());
     private List<Style.Frame> frames = List.of(Style.Frame.values());
     private boolean menuKey = true;
     private Gallery gallery;
-    private final Map<Integer, Integer> pendingLikes = new HashMap<>();
+    private final Map<Integer, Integer> pendingLikes = new java.util.concurrent.ConcurrentHashMap<>();
     private PhotoContest contest;
-    private final Map<String, Long> pendingContestEnds = new HashMap<>();
+    private final Map<String, Long> pendingContestEnds = new java.util.concurrent.ConcurrentHashMap<>();
     private boolean galleryEnabled = true, galleryPrints = true;
     private int galleryMax = 20;
     private int captionMax = 80;
@@ -167,6 +215,7 @@ public final class SnapshotPlugin implements Listener {
         postcards = new Postcards(host.getDataFolder().toPath().resolve("postcards.yml"), core.data().files());
         gallery = new Gallery(host.getDataFolder().toPath().resolve("photos").resolve("gallery.yml"), host.getLogger(), core.data().files(), core.compat().platform());
         contest = new PhotoContest(host.getDataFolder().toPath().resolve("photos").resolve("contest.yml"), core.data().files());
+        tasks = core.tasks().of(host, "snapshot");
         host.saveDefaultConfig();
         lang = core.lang().register(host);
         registerTutorial();
@@ -182,7 +231,7 @@ public final class SnapshotPlugin implements Listener {
         host.getServer().getPluginManager().registerEvents(new CameraMenu.Clicks(this, core.compat().inventory()), host);
         host.getServer().getPluginManager().registerEvents(new Gallery.Clicks(this, core.compat().inventory()), host);
         host.getServer().getPluginManager().registerEvents(new ContestMenu.Clicks(this, core.compat().inventory()), host);
-        Bukkit.getScheduler().runTaskTimer(host, this::contestTick, 1200L, 1200L);
+        tasks.timer(1200L, 1200L, this::contestTick);
         registerPanels();
         try {
             var gui = core.gui();
@@ -415,13 +464,14 @@ public final class SnapshotPlugin implements Listener {
             recipe.setIngredient('G', Material.GLASS_PANE);
             recipe.setIngredient('R', Material.REDSTONE);
             Bukkit.addRecipe(recipe);
-            for (Player player : Bukkit.getOnlinePlayers()) player.discoverRecipe(recipeKey);
+            NamespacedKey discovered = recipeKey;
+            eachPlayer(this, player -> player.discoverRecipe(discovered));
         }
         // help and tab completion ask the switches live; only send online players their command list again
-        if (before != null) for (Player online : Bukkit.getOnlinePlayers()) {
+        if (before != null) eachPlayer(this, online -> {
             ItemStack held = online.getInventory().getItemInMainHand();
             if (isCamera(held)) describe(held, online);
-        }
+        });
         if (before != null && !before.equals(switches)) {
             try { core.command().refresh(); }
             catch (RuntimeException failure) { host.getLogger().log(Level.WARNING, "Command list not sent again", failure); }
@@ -522,7 +572,7 @@ public final class SnapshotPlugin implements Listener {
                 VanillaTextures.serverMinecraftVersion(), pack);
         return vanilla.start(settings, () -> {
             try {
-                Bukkit.getScheduler().runTask(host, () -> {
+                later(this, () -> {
                     if (!host.isEnabled()) return;
                     // the admin chose "own" while the download was still running: keep its result aside
                     if (!on(Feature.VANILLA_TEXTURES)) putAside(pack);
@@ -956,7 +1006,7 @@ public final class SnapshotPlugin implements Listener {
         int prize = contest.claimXp(joined.getUniqueId());
         if (prize > 0) joined.giveExp(prize);
         if (postcards != null && postcardsEnabled() && !postcards.inboxOnly(joined.getUniqueId()) && postcards.pending(joined.getUniqueId()) > 0)
-            Bukkit.getScheduler().runTaskLater(host, () -> { if (joined.isOnline()) collectPostcards(joined, false); }, 60L);
+            tasks.entityLater(joined, 60L, () -> { if (joined.isOnline()) collectPostcards(joined, false); });
     }
 
     // ---- postcards ----
@@ -1134,7 +1184,7 @@ public final class SnapshotPlugin implements Listener {
 
     @EventHandler
     public void onSkinQuit(org.bukkit.event.player.PlayerQuitEvent event) {
-        queue.remove(event.getPlayer().getUniqueId());
+        synchronized (queue) { queue.remove(event.getPlayer().getUniqueId()); }
         formatWarnings.remove(event.getPlayer().getUniqueId());
         timerRunning.remove(event.getPlayer().getUniqueId());
         assets.forget(event.getPlayer().getUniqueId());
@@ -1187,7 +1237,9 @@ public final class SnapshotPlugin implements Listener {
 
     private void shoot(Player player, boolean acceptsTemporary) {
         if (!player.hasPermission("vystormsnapshot.use")) { lang.send(player, "denied"); return; }
-        if (queue.remove(player.getUniqueId()) != null || timerRunning.remove(player.getUniqueId()) != null) {
+        boolean queued; // the queue is shared by the players' threads (Folia)
+        synchronized (queue) { queued = queue.remove(player.getUniqueId()) != null; }
+        if (queued || timerRunning.remove(player.getUniqueId()) != null) {
             preference(player, "timer-pending", false, false);
             lang.send(player, "timer-cancelled");
             lastShot.remove(player.getUniqueId());
@@ -1200,9 +1252,13 @@ public final class SnapshotPlugin implements Listener {
             return;
         }
         if (jobs.size() + timerRunning.size() >= maxJobs) {
-            if (queue.size() >= maxJobs * 4) { lang.send(player, "busy"); return; }
-            queue.put(player.getUniqueId(), player.getWorld().getUID());
-            lang.send(player, "photo-queued", "position", queue.size());
+            int position;
+            synchronized (queue) {
+                position = queue.size() >= maxJobs * 4 ? -1 : 0;
+                if (position == 0) { queue.put(player.getUniqueId(), player.getWorld().getUID()); position = queue.size(); }
+            }
+            if (position < 0) { lang.send(player, "busy"); return; }
+            lang.send(player, "photo-queued", "position", position);
             return;
         }
         ItemStack held = player.getInventory().getItemInMainHand();
@@ -1248,7 +1304,10 @@ public final class SnapshotPlugin implements Listener {
         int[] left = {seconds};
         core.compat().platform().sendActionBar(player, lang.component(player, "timer-countdown", "seconds", Integer.toString(left[0])));
         player.playSound(eye, Sound.BLOCK_NOTE_BLOCK_HAT, 0.8f, 1.6f);
-        Bukkit.getScheduler().runTaskTimer(host, task -> {
+        org.bukkit.scheduler.BukkitTask[] handle = new org.bukkit.scheduler.BukkitTask[1];
+        // on the player's thread (Folia); stops by itself when the player leaves
+        handle[0] = tasks.entityTimer(player, 20L, 20L, () -> {
+            org.bukkit.scheduler.BukkitTask task = handle[0];
             if (timerRunning.get(id) != reservation) { task.cancel(); return; }
             left[0]--;
             Player now = Bukkit.getPlayer(id);
@@ -1268,7 +1327,7 @@ public final class SnapshotPlugin implements Listener {
             preference(now, "timer-pending", false, false);
             if (!on(Feature.CAMERA) || !now.hasPermission("vystormsnapshot.use") || !flags.mayTakePhoto(now)) { lang.send(now, "timer-cancelled"); return; }
             capture(now, eye, camera, format, true);
-        }, 20L, 20L);
+        });
     }
 
     /** Takes the photo from {@code eye} with the settings of {@code camera}; {@code timed} keeps the photographer in it. */
@@ -1297,9 +1356,14 @@ public final class SnapshotPlugin implements Listener {
         if (turned) {
             cameraAt = Format.selfie(eye);
         }
-        boolean dark = eye.getBlock().getLightLevel() < 8;
+        // Folia: a self-timer camera the player walked far away from is in another region; it is not read or heard there
+        boolean here = owns(eye);
+        boolean dark = here && eye.getBlock().getLightLevel() < 8;
         double flashUsed = dark ? flashRange : 0;
-        if (on(Feature.SHUTTER_SOUND)) eye.getWorld().playSound(eye, Sound.BLOCK_IRON_TRAPDOOR_CLOSE, 0.8f, 1.8f);
+        if (on(Feature.SHUTTER_SOUND)) {
+            if (here) eye.getWorld().playSound(eye, Sound.BLOCK_IRON_TRAPDOOR_CLOSE, 0.8f, 1.8f);
+            else player.playSound(player.getLocation(), Sound.BLOCK_IRON_TRAPDOOR_CLOSE, 0.8f, 1.8f);
+        }
         var flash = eye.clone().add(eye.getDirection().multiply(0.6));
         if (flashUsed > 0) try { eye.getWorld().spawnParticle(Particle.FLASH, flash, 1, 0, 0, 0, 0, org.bukkit.Color.WHITE); }
         catch (IllegalArgumentException noColour) { eye.getWorld().spawnParticle(Particle.FLASH, flash, 1, 0, 0, 0, 0); }
@@ -1312,7 +1376,7 @@ public final class SnapshotPlugin implements Listener {
         Quality quality = Quality.fitting(chosen, (long) tilesX * tilesY * Optics.SIZE * Optics.SIZE, maxSamples);
         PhotoJob job = dithered(new PhotoJob(cameraAt, turned || timed ? null : player, player, angle, distance, tilesX, tilesY, flashUsed, styleOf(camera), frameOf(camera),
                 blockTextures,playerSkins?assets:null, quality,
-                pixels -> deliver(ticket, photographer, name, world, where, pixels, tilesX, tilesY)));
+                pixels -> later(this, () -> deliver(ticket, photographer, name, world, where, pixels, tilesX, tilesY))));
         jobs.add(job);
         developingPlayers.put(job, photographer);
         core.compat().platform().sendActionBar(player, quality == chosen ? lang.component(player, "developing")
@@ -1371,7 +1435,7 @@ public final class SnapshotPlugin implements Listener {
                     if (y > 0) body.append(Component.newline());
                     for (int rgb : image[y]) body.append(Component.text("█", net.kyori.adventure.text.format.TextColor.color(rgb)));
                 }
-                Bukkit.getScheduler().runTask(host, () -> {
+                nextTick(this, player, () -> {
                     if (!player.isOnline() || !access.test(player)) return;
                     var button = new DialogButton(lang.component(player, "collections.back"), (who, response) -> back.run());
                     core.dialogs().open(host, player, new DialogRequest(lang.component(player, "photo-name"),
@@ -1379,7 +1443,7 @@ public final class SnapshotPlugin implements Listener {
                             List.of(), List.of(button), access, back));
                 });
             } catch (IOException failure) {
-                Bukkit.getScheduler().runTask(host, () -> { if (player.isOnline()) lang.send(player, "missing-tile", "map", map); });
+                nextTick(this, player, () -> { if (player.isOnline()) lang.send(player, "missing-tile", "map", map); });
             }
         })) lang.send(player, "busy");
     }
@@ -1648,14 +1712,16 @@ public final class SnapshotPlugin implements Listener {
                     lang.plain(Bukkit.getConsoleSender(), "contest.news-text", "player", result.name(), "votes", result.votes()));
         } catch (RuntimeException noNews) { host.getLogger().fine("Contest news not posted: " + noNews); }
         Player winner = Bukkit.getPlayer(result.photographer());
-        if (winner != null) {
+        if (winner != null) onThread(this, winner, () -> { // the experience on the winner's thread (Folia)
             int xp = contest.claimXp(winner.getUniqueId());
             if (xp > 0) winner.giveExp(xp);
-        }
+        });
         for (String command : host.getConfig().getStringList("contest.reward-commands")) {
             String line = command.replace("{player}", result.name()).strip();
             if (line.startsWith("/")) line = line.substring(1);
-            if (!line.isEmpty()) host.getServer().dispatchCommand(host.getServer().getConsoleSender(), line);
+            if (line.isEmpty()) continue;
+            if (tasks != null) tasks.console(line); // through Core: the global thread on Folia
+            else host.getServer().dispatchCommand(host.getServer().getConsoleSender(), line);
         }
         if (winner == null) core.message().inbox().send(host, result.photographer(), "contest.won-inbox", "theme", result.theme(), "votes", result.votes());
         return result;
@@ -1667,12 +1733,12 @@ public final class SnapshotPlugin implements Listener {
             player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6f, 1.6f);
             Gallery.Exhibit exhibit = gallery.exhibit(map);
             if (!exhibit.notified.add(player.getUniqueId())) return;
-            if (pendingLikes.merge(map, 1, Integer::sum) == 1) Bukkit.getScheduler().runTaskLater(host, () -> {
-                int count = pendingLikes.remove(map);
+            if (pendingLikes.merge(map, 1, Integer::sum) == 1) tasks.later(100L, () -> {
+                Integer count = pendingLikes.remove(map);
                 Player photographer = Bukkit.getPlayer(exhibit.photographer);
-                if (gallery.exhibit(map) == exhibit && photographer != null && preference(photographer, "like-alerts", true))
+                if (count != null && gallery.exhibit(map) == exhibit && photographer != null && preference(photographer, "like-alerts", true))
                     core.compat().platform().sendActionBar(photographer, lang.component(photographer, "likes-summary", "count", count, "map", map));
-            }, 100L);
+            });
         } else if (result == Gallery.Like.OWN) {
             core.compat().platform().sendActionBar(player, lang.component(player, "gallery-own"));
         }
@@ -1750,30 +1816,72 @@ public final class SnapshotPlugin implements Listener {
     }
 
     private void finishWrites() {
-        var iterator = saving.iterator();
-        while (iterator.hasNext()) {
-            Saving photo = iterator.next();
+        for (Saving photo : List.copyOf(saving)) {
             if (photo.writes().stream().anyMatch(write -> !write.isDone())) continue;
-            iterator.remove();
+            if (!saving.remove(photo)) continue;
             photo.finish().accept(photo.writes().stream().allMatch(write -> !write.isCompletedExceptionally() && write.getNow(false)));
+        }
+    }
+
+    /**
+     * Folia: every photo develops on the thread of the region its camera stands in, one step at a time; the global
+     * clock only hands the steps out. Rays into another region end there (they show the sky).
+     */
+    private void workOnRegions() {
+        int left = Math.max(1, jobs.size());
+        int rows = Math.max(1, rowsPerTick / left);
+        long budget = (long) (tickBudgetMs * 1_000_000) / left;
+        for (PhotoJob job : List.copyOf(jobs)) {
+            if (!stepping.add(job)) continue;
+            tasks.region(job.at(), () -> {
+                boolean finished;
+                long now = System.nanoTime();
+                try { finished = job.step(now + budget, (long) rows * job.width(), palette); }
+                catch (RuntimeException failure) {
+                    host.getLogger().log(Level.WARNING, "A photo could not be developed", failure);
+                    finished = true;
+                }
+                boolean done = finished;
+                later(this, () -> {
+                    stepping.remove(job);
+                    if (done) {
+                        developingPlayers.remove(job);
+                        jobs.remove(job);
+                        remember(job);
+                        return;
+                    }
+                    UUID owner = developingPlayers.get(job);
+                    int percent = owner == null ? -1 : job.progress(System.nanoTime());
+                    Player player = percent < 0 ? null : Bukkit.getPlayer(owner);
+                    if (player != null) core.compat().platform().sendActionBar(player, lang.component(player, "developing").append(Component.text(" " + percent + "%")));
+                });
+            });
         }
     }
 
     private void work() {
         finishWrites();
-        if (!queue.isEmpty() && jobs.size() + timerRunning.size() < maxJobs) {
-            var next = queue.pollFirstEntry();
+        Map.Entry<UUID, UUID> next = null;
+        synchronized (queue) {
+            if (!queue.isEmpty() && jobs.size() + timerRunning.size() < maxJobs) next = queue.pollFirstEntry();
+        }
+        if (next != null) {
             Player player = Bukkit.getPlayer(next.getKey());
-            if (player != null && player.getWorld().getUID().equals(next.getValue()) && on(Feature.CAMERA)
-                    && isCamera(player.getInventory().getItemInMainHand()) && flags.mayTakePhoto(player)) shoot(player);
+            UUID world = next.getValue();
+            // the queued photo is taken on the player's thread (Folia)
+            if (player != null) onThread(this, player, () -> {
+                if (player.isOnline() && player.getWorld().getUID().equals(world) && on(Feature.CAMERA)
+                        && isCamera(player.getInventory().getItemInMainHand()) && flags.mayTakePhoto(player)) shoot(player);
+            });
         }
         if (jobs.isEmpty()) return;
+        if (Vystorm.vystorm_core.schedule.TaskGroup.regionThreaded() && tasks != null) { workOnRegions(); return; }
         // two limits per tick for all photos together: rows-per-tick picture rows (as before 1.23.0, shared between the
         // photos) and render-milliseconds-per-tick of server time, split evenly between the photos in progress
         int budget = rowsPerTick;
         long deadline = System.nanoTime() + (long) (tickBudgetMs * 1_000_000);
         int left = jobs.size();
-        Iterator<PhotoJob> iterator = jobs.iterator();
+        Iterator<PhotoJob> iterator = List.copyOf(jobs).iterator();
         while (iterator.hasNext() && budget > 0) {
             PhotoJob job = iterator.next();
             long now = System.nanoTime();
@@ -1791,7 +1899,7 @@ public final class SnapshotPlugin implements Listener {
             }
             if (finished) {
                 developingPlayers.remove(job);
-                iterator.remove();
+                jobs.remove(job);
                 remember(job);
             }
         }
@@ -1833,12 +1941,18 @@ public final class SnapshotPlugin implements Listener {
         Player player = Bukkit.getPlayer(photographer);
         if (!success || (!temporary && !album.addAll(entries))) {
             pickup.interrupted(ticket);
-            if (player != null) { lang.send(player, "storage-error"); collectPrints(player); }
+            if (player != null) { lang.send(player, "storage-error"); onThread(this, player, () -> collectPrints(player)); }
             return;
         }
         try { pickup.finish(photographer, ticket, photos); }
         catch (IOException failure) { pickupError(player, failure); return; }
         if (player == null) return;
+        // the prints go into the inventory on the player's thread (Folia)
+        onThread(this, player, () -> finishDelivery(player, tilesX, tilesY, temporary));
+    }
+
+    private void finishDelivery(Player player, int tilesX, int tilesY, boolean temporary) {
+        if (!player.isOnline()) return;
         collectPrints(player);
         if (temporary) { lang.send(player, "temporary-photo"); return; }
         core.compat().platform().sendActionBar(player, lang.component(player, tilesX * tilesY == 1 ? "done" : "done-big", "maps", Integer.toString(tilesX * tilesY), "format", tilesX + "x" + tilesY));
@@ -1914,7 +2028,8 @@ public final class SnapshotPlugin implements Listener {
             UUID destination = recipient == null ? null : recipient.getUniqueId();
             Quality wanted = args.length > 8 && Quality.parse(args[8]) != null && on(Feature.PHOTO_QUALITY) ? Quality.parse(args[8]) : defaultQuality;
             Quality quality = Quality.fitting(wanted, (long) size[0] * size[1] * Optics.SIZE * Optics.SIZE, maxSamples);
-            jobs.add(dithered(new PhotoJob(eye, null, null, fov, distance, size[0], size[1], 0, Style.COLOR,Style.Frame.NONE,blockTextures,playerSkins?assets:null,quality,pixels -> {
+            // the photo starts on the thread of the camera's place (Folia: it reads the entities there)
+            atPlace(this, eye, () -> jobs.add(dithered(new PhotoJob(eye, null, null, fov, distance, size[0], size[1], 0, Style.COLOR,Style.Frame.NONE,blockTextures,playerSkins?assets:null,quality,pixels -> later(this, () -> { // the maps are made on the global thread (Folia)
                 var writes = new ArrayList<CompletableFuture<Boolean>>();
                 List<Integer> ids = new ArrayList<>();
                 for (int ty = 0; ty < size[1]; ty++) for (int tx = 0; tx < size[0]; tx++)
@@ -1925,11 +2040,11 @@ public final class SnapshotPlugin implements Listener {
                         try { pickup.finish(destination, null, ids); }
                         catch (IOException failure) { pickupError(null, failure); lang.send(sender, "storage-error"); return; }
                         Player online = Bukkit.getPlayer(destination);
-                        if (online != null) collectPrints(online);
+                        if (online != null) onThread(this, online, () -> collectPrints(online));
                     }
                     lang.send(sender, "captured", "id", ids.getFirst(), "ids", String.join(", ", ids.stream().map(Object::toString).toList()));
                 }));
-            })));
+            })))));
         } catch (NumberFormatException wrong) {
             lang.send(sender, "usage-capture");
         }
@@ -2089,9 +2204,9 @@ public final class SnapshotPlugin implements Listener {
                     long bytes = 0;
                     for (int id : ids) bytes += java.nio.file.Files.size(store.file(id));
                     long total = bytes;
-                    Bukkit.getScheduler().runTask(host, () -> lang.send(sender, "storage-summary", "maps", ids.size(), "bytes", total));
+                    later(this, () -> lang.send(sender, "storage-summary", "maps", ids.size(), "bytes", total));
                 } catch (IOException failure) {
-                    Bukkit.getScheduler().runTask(host, () -> lang.send(sender, "storage-error"));
+                    later(this, () -> lang.send(sender, "storage-error"));
                 }
             })) lang.send(sender, "busy");
             return;

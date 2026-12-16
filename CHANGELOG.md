@@ -1,3 +1,8 @@
+## 1.25.1 — 2026-12-16
+
+- Runs on Folia: photos develop on the thread of the place the camera stands in; rays that reach a part of the world run by another thread end there and show the sky, and only the entities of that part are in the picture.
+- Requires Vystorm Core 0.88.0 or newer.
+
 ## 1.25.0 — 2026-12-15
 
 - Photos show block surfaces right after install, with no setup. When `textures.zip` is missing, Snapshot now draws its own block textures: stone grain, cobblestone, ore specks, planks, bark with rings on log ends, leaves, bricks, stone bricks, tiles, sand, gravel, dirt, grass, wool, concrete, glass, water, lava, ice, layered stone and metal blocks. They are made by the plugin's own code from each block's map colour. Nothing is copied from Minecraft. With a `textures.zip`, its textures come first and the generated ones only fill in blocks it lacks. Switch: `rendering.generated-textures` (default `true`), listed in `/vadmin features` as "Own block textures".

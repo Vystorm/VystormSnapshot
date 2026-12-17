@@ -7,7 +7,8 @@ import Vystorm.vystorm_core.region.AreaFlag;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
-interface SnapshotFlags {
+/** Checks whether a player may take a photograph. Server thread only. Internal, not API. */
+public interface SnapshotFlags {
     String TAKE_PHOTOS = "take-photos";
 
     boolean mayTakePhoto(Player player);
@@ -17,6 +18,7 @@ interface SnapshotFlags {
         return player -> true;
     }
 
+    /** Checks the Core area flag at the photographer’s location. Server thread only. */
     final class CoreFlags implements SnapshotFlags {
         private final AreaFlag takePhotos;
 

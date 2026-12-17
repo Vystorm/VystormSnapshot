@@ -37,6 +37,11 @@ rendering:
   generated-textures: true
   # Official profile skins are fetched asynchronously, with bounded cache/downloads.
   player-skins: true
+  # Animals and monsters (about 60 kinds: farm animals, zombies, skeletons, creepers, spiders, endermen, witches,
+  # illagers, piglins, golems and more) are drawn as their real models with the entity textures from textures.zip.
+  # Mobs without a model, and every mob while textures.zip has no entity textures, are a soft particle cloud in
+  # their colours. false: every mob is a coloured block as before 1.26.0.
+  mob-models: true
   # Let the plugin build textures.zip itself from Mojang's files. Nothing is ever downloaded unless BOTH keys below
   # are true. A textures.zip you put there yourself is never touched.
   vanilla-textures:
@@ -45,7 +50,7 @@ rendering:
     download: false
     # Setting this to true means you, the server owner, accept the Minecraft EULA (https://www.minecraft.net/eula).
     # The plugin then downloads Mojang's client jar for this Minecraft version once to this server (into
-    # plugins/VystormSnapshot/cache/), keeps only the block textures, block models and blockstates in textures.zip,
+    # plugins/VystormSnapshot/cache/), keeps only the block textures, block models, blockstates and mob textures in textures.zip,
     # and deletes the jar again. Mojang's files stay on this server.
     accept-download: false
     # auto: the server's own Minecraft version. Or a version from Mojang's list (for example 26.2), or latest-release

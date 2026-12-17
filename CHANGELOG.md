@@ -1,3 +1,14 @@
+## 1.26.0 — 2026-12-17
+
+- Animals and monsters in photos are now their real models with Minecraft's own textures instead of coloured blocks: cow (temperate, warm and cold), mooshroom, pig, chicken, sheep in its wool colour (shorn sheep without wool), zombie, husk, drowned, zombie villager, skeleton, stray, wither skeleton, creeper, spider, cave spider, horse with its coat and markings, donkey, mule, skeleton and zombie horse, wolf (all variants, tame and angry), cat (all breeds), ocelot and villager with its biome and profession. Babies get their baby models where the game has them.
+- Also as models: enderman and phantom with their glowing eyes, witch, slime (its jelly lets the face show through) and magma cube in their size, pillager, vindicator, evoker, iron golem, goat, fox (red and snow), bee (angry, with nectar), frog, axolotl, rabbit, llama and trader llama, polar bear, panda (all genes), turtle, squid and glow squid, blaze, ghast, piglin, piglin brute, zombified piglin, hoglin, zoglin, strider, warden, allay, sniffer, camel, armadillo, breeze and wandering trader.
+- Mobs without a model (guardian, ravager, snow golem, parrot, fish and others), and every mob while `textures.zip` has no mob textures, are no longer solid blocks: they are a soft cloud of particles in their colours, thick in the middle and thin at the edge, so the background shows through. A mob looks the same in every photo.
+- The mob textures come from the same `textures.zip` as the block textures. Nothing from Minecraft is in the plugin. A `textures.zip` downloaded by an older version of Snapshot has no mob textures, so it is downloaded again once (only when the download from Mojang is on); a `textures.zip` you made yourself from a client jar already has them. Without mob textures every mob is such a cloud.
+- Switch: `rendering.mob-models` (default `true`), listed in `/vadmin features` as "Mob models"; `false` brings back the coloured blocks for every mob. The console start line says how many mob textures were loaded.
+- Photos take about as long as before. A frame filled with one mob costs a few milliseconds more.
+- Inside: the code is split into smaller parts by feature, the way Vystorm Core is. Apart from the points above, commands, permissions, configs and saved data stay the same.
+- Requires Vystorm Core 0.88.0 or newer.
+
 ## 1.25.1 — 2026-12-16
 
 - Runs on Folia: photos develop on the thread of the place the camera stands in; rays that reach a part of the world run by another thread end there and show the sky, and only the entities of that part are in the picture.

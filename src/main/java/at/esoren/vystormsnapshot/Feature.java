@@ -11,8 +11,9 @@ import org.bukkit.configuration.ConfigurationSection;
  * key existed behaves as before. The exceptions are {@link #VANILLA_TEXTURES} (it downloads from Mojang and stays off
  * until the server owner turns it on) and {@link #PUBLIC_RESULTS} (a chat line for everyone). The description shown in {@code /vadmin features} is the language key
  * {@code switches.<id>} (see {@link #description()}). Keys that existed before 1.19.0 keep their names.
+ * Server thread only. Internal, not API.
  */
-enum Feature {
+public enum Feature {
     /** Master switch: no photo is taken, no menu opens, commands except reload are off; photos already taken keep showing. */
     CAMERA("camera.enabled"),
     /** Older key that keeps its name; declared as a feature. */
@@ -42,6 +43,8 @@ enum Feature {
     GENERATED_TEXTURES("rendering.generated-textures"),
     /** Older key that keeps its name; declared as a feature. */
     SKINS("rendering.player-skins"),
+    /** 1.26.0: mobs as box models with their entity textures from textures.zip (coloured blocks without them). */
+    MOB_MODELS("rendering.mob-models"),
     /** Off by default (1.20.3): fetch the block textures from Mojang; also needs rendering.vanilla-textures.accept-download. */
     VANILLA_TEXTURES("rendering.vanilla-textures.download", false),
     ALBUM("album.enabled"),
@@ -58,9 +61,10 @@ enum Feature {
     RANKINGS("rankings.enabled"),
     TUTORIAL("tutorial.enabled");
 
-    final String path;
-    /** The value when config.yml lacks the key. */
-    final boolean defaultOn;
+    /** Internal, not API. */
+    public final String path;
+    /** The value when config.yml lacks the key. Internal, not API. */
+    public final boolean defaultOn;
 
     Feature(String path) { this(path, true); }
 
@@ -69,42 +73,44 @@ enum Feature {
         this.defaultOn = defaultOn;
     }
 
-    /** The features that are off when config.yml says nothing. */
-    static Set<Feature> offByDefault() {
+    /** The features that are off when config.yml says nothing. Internal, not API. */
+    public static Set<Feature> offByDefault() {
         Set<Feature> off = EnumSet.noneOf(Feature.class);
         for (Feature feature : values()) if (!feature.defaultOn) off.add(feature);
         return off;
     }
 
-    /** Language key of the one-line description. */
-    String description() { return "switches." + name().toLowerCase(Locale.ROOT).replace('_', '-'); }
+    /** Language key of the one-line description. Internal, not API. */
+    public String description() { return "switches." + name().toLowerCase(Locale.ROOT).replace('_', '-'); }
 
-    /** Language key of the readable name shown in {@code /vadmin features}. */
-    String label() { return "switch-names." + name().toLowerCase(Locale.ROOT).replace('_', '-'); }
+    /** Language key of the readable name shown in {@code /vadmin features}. Internal, not API. */
+    public String label() { return "switch-names." + name().toLowerCase(Locale.ROOT).replace('_', '-'); }
 
-    /** The switches as read from a config; a missing key counts as on. */
-    static final class Switches {
+    /** The switches as read from a config; a missing key counts as on. Server thread only. Internal, not API. */
+    public static final class Switches {
         private final Set<Feature> off = EnumSet.noneOf(Feature.class);
 
-        static Switches read(ConfigurationSection config) {
+        /** Internal, not API. */
+        public static Switches read(ConfigurationSection config) {
             Switches switches = new Switches();
             if (config == null) switches.off.addAll(offByDefault());
             else for (Feature feature : values()) if (!config.getBoolean(feature.path, feature.defaultOn)) switches.off.add(feature);
             return switches;
         }
 
-        /** Every feature at its default, except that the given features are off too. */
-        static Switches without(Feature... off) {
+        /** Every feature at its default, except that the given features are off too. Internal, not API. */
+        public static Switches without(Feature... off) {
             Switches switches = new Switches();
             switches.off.addAll(offByDefault());
             switches.off.addAll(List.of(off));
             return switches;
         }
 
-        /** On when its own switch and the master switch are on. */
-        boolean on(Feature feature) { return !off.contains(feature) && (feature == CAMERA || !off.contains(CAMERA)); }
+        /** On when its own switch and the master switch are on. Internal, not API. */
+        public boolean on(Feature feature) { return !off.contains(feature) && (feature == CAMERA || !off.contains(CAMERA)); }
 
-        Set<Feature> off() { return off.isEmpty() ? EnumSet.noneOf(Feature.class) : EnumSet.copyOf(off); }
+        /** Internal, not API. */
+        public Set<Feature> off() { return off.isEmpty() ? EnumSet.noneOf(Feature.class) : EnumSet.copyOf(off); }
 
         @Override public boolean equals(Object other) { return other instanceof Switches s && s.off.equals(off); }
 

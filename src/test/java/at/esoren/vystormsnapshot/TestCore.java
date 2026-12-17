@@ -7,16 +7,16 @@ import Vystorm.vystorm_core._uiMethods.autoGui.GuiInteface;
 import Vystorm.vystorm_core.compat.CompatInterface;
 import Vystorm.vystorm_core.panel.PanelsInterface;
 
-/** A Core hub for tests without a server: its parts are Core's defaults, which delegate to the static classes. */
-final class TestCore {
+/** A Core hub for tests without a server: its parts are Core's defaults, which delegate to the static classes. Any thread. Internal, not API. */
+public final class TestCore {
     private TestCore() {}
 
-    static SnapshotPlugin snapshot(org.mockito.stubbing.Answer<?> defaults) {
+    public static SnapshotPlugin snapshot(org.mockito.stubbing.Answer<?> defaults) {
         var host = mock(org.bukkit.plugin.java.JavaPlugin.class);
         return mock(SnapshotPlugin.class, withSettings().useConstructor(host).defaultAnswer(defaults));
     }
 
-    static API api() {
+    public static API api() {
         API core = mock(API.class);
         GuiInteface gui = mock(GuiInteface.class);
         when(gui.panels()).thenReturn(PanelsInterface.DEFAULT);

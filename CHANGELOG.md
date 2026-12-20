@@ -1,3 +1,14 @@
+## 1.27.0 — 2026-12-20
+
+- Album (`/snapshot album`): each photo now starts with printing ("Print whole photo" for photos of several maps, then "Print this map"), followed by publishing and the postcard; "Choose tile" (it showed the chest hint "Shift + right-click to choose a tile") and taking a photo down from the gallery come last. The list line under a photo shows its date instead of your own name.
+- Only the first action of a photo is highlighted; the other buttons are plain, and taking a photo down stays red. "Take down from gallery" is the button's name again; the number of likes you would lose is asked in the confirmation.
+- Photo details leave out empty rows (a location the photographer keeps private), and "Photographer" is now "Taken by" so it is no longer cut off.
+- Contest (`/snapshot contest`): "Vote" comes before "Preview photo", and "Enter a photo" is the highlighted button.
+- Camera menu: shorter setting names (Format, Frame, Quality); the description under each setting still explains it.
+- Photo albums (`/snapshot albums`): "Create album", "Select album photos" and "Share with a player" are highlighted as the main actions; "Add the photo in your main hand" is now "Add held photo".
+- Contest, photo albums and sharing screens no longer show the line "Select an entry to see details and actions."
+- Requires Vystorm Core 0.88.0 or newer.
+
 ## 1.26.0 — 2026-12-17
 
 - Animals and monsters in photos are now their real models with Minecraft's own textures instead of coloured blocks: cow (temperate, warm and cold), mooshroom, pig, chicken, sheep in its wool colour (shorn sheep without wool), zombie, husk, drowned, zombie villager, skeleton, stray, wither skeleton, creeper, spider, cave spider, horse with its coat and markings, donkey, mule, skeleton and zombie horse, wolf (all variants, tame and angry), cat (all breeds), ocelot and villager with its biome and profession. Babies get their baby models where the game has them.

@@ -8,7 +8,16 @@ import org.bukkit.entity.Player;
 /** Pure, shared layout for Snapshot screens. Services and viewer state live in SnapshotPanels. Server thread only. */
 final class SnapshotPanel {
     /** Describes a panel action and its confirmation policy. Server thread only. */
-    record Button(String id, String label, Material icon, String value, boolean danger, boolean confirm, boolean leave) {}
+    record Button(String id, String label, Material icon, String value, boolean danger, boolean confirm, boolean leave,
+                  boolean main, String confirmText) {
+        Button(String id, String label, Material icon, String value, boolean danger, boolean confirm, boolean leave) {
+            this(id, label, icon, value, danger, confirm, leave, false, "");
+        }
+        /** The screen's main action (1.27.0): drawn as the primary button. */
+        Button asMain() { return new Button(id, label, icon, value, danger, confirm, leave, true, confirmText); }
+        /** The question of the confirmation instead of the default one (1.27.0). */
+        Button asking(String text) { return new Button(id, label, icon, value, danger, confirm, leave, main, text); }
+    }
     /** Groups a photo or setting with its available actions. Server thread only. */
     record Row(String id, String title, String subtitle, Material icon, List<Stat> stats, List<Button> buttons, List<Field> fields) {
         Row(String id, String title, String subtitle, Material icon, List<Stat> stats, List<Button> buttons) { this(id, title, subtitle, icon, stats, buttons, List.of()); }
@@ -43,8 +52,9 @@ final class SnapshotPanel {
     static final java.util.Set<String> HAND_OVER = java.util.Set.of("postcard");
 
     static Panel render(PanelContext ctx, View view, Actions actions) {
-        Panel panel = Panel.page(view.title()).subtitle(view.subtitle()).icon(Ui.item(view.icon()))
+        Panel panel = Panel.page(view.title()).icon(Ui.item(view.icon()))
                 .size(view.choices().isEmpty() ? Panel.Size.LARGE : Panel.Size.MEDIUM);
+        if (view.subtitle() != null && !view.subtitle().isBlank()) panel.subtitle(view.subtitle());
         if (view.album() != null) {
             AlbumNavigation nav = view.album();
             panel.child(Ui.tabs("album-navigation").lazyTab("photos", ctx.text("panel.photos"))
@@ -82,11 +92,18 @@ final class SnapshotPanel {
                     .selected(chosen.id()).grow(2).onSelect((a, value) -> change(a, actions, "select", value));
             Ui.Box detail = Ui.col().gap(8).grow(3).child(Ui.heading(chosen.title()).level(2));
             Ui.Kv stats = Ui.kv().id("details");
-            for (Stat stat : chosen.stats()) stats.row(stat.label(), stat.value());
+            // 1.27.0: rows without a value (a location the photographer keeps private) are left out
+            for (Stat stat : chosen.stats()) if (stat.value() != null && !stat.value().isBlank()) stats.row(stat.label(), stat.value());
             detail.child(stats);
             for (Field field : chosen.fields()) detail.child(Ui.input(field.id(), field.label()).value(field.value()).maxLength(field.maxLength())
                     .placeholder(field.hint()).tooltip(field.hint()).onChange((a, value) -> change(a, actions, field.action(), value)));
-            for (Button button : chosen.buttons()) detail.child(button(ctx, button, actions));
+            // 1.27.0: only the first action of a photo is the primary button, the others stay quiet
+            boolean first = true;
+            for (Button button : chosen.buttons()) {
+                boolean main = first && !button.danger();
+                if (!button.danger()) first = false;
+                detail.child(button(ctx, main ? button.asMain() : button, actions));
+            }
             panel.child(Ui.row().gap(8).children(list, detail));
         }
         if (view.pages() > 1) {
@@ -102,8 +119,10 @@ final class SnapshotPanel {
 
     private static Ui.Button button(PanelContext ctx, Button spec, Actions actions) {
         Ui.Button button = Ui.button(spec.id()).label(spec.label()).icon(Ui.item(spec.icon()));
-        if (spec.danger()) button.danger(); else if (spec.leave()) button.ghost(); else button.primary();
-        if (spec.confirm()) button.confirm(spec.label(), ctx.text(spec.id().equals("delete") ? "collections.delete-confirm"
+        // 1.27.0: primary only for the screen's main action; other actions plain, ways to other screens ghost
+        if (spec.danger()) button.danger(); else if (spec.main()) button.primary(); else if (spec.leave()) button.ghost();
+        if (spec.confirm()) button.confirm(spec.label(), !spec.confirmText().isBlank() ? spec.confirmText()
+                : ctx.text(spec.id().equals("delete") ? "collections.delete-confirm"
                 : spec.id().startsWith("print") ? "panel.print-confirm" : "panel.confirm"));
         return button.onClick(a -> {
             if (HAND_OVER.contains(spec.id())) return actions.run(a, spec.id(), spec.value());

@@ -51,6 +51,37 @@ public class SnapshotPanelTest {
         assertTrue(doc.toString().contains("Page 2/3"));
     }
 
+    @Test void givenSeveralActions_whenRendered_thenOnlyTheFirstIsPrimaryAndEmptyDetailsAreLeftOut() throws Exception {
+        var row = new Row("1", "Castle", "2026-12-19", Material.FILLED_MAP,
+                List.of(new Stat("World", "nether"), new Stat("Location", "")),
+                List.of(new Button("print-all", "Print whole photo", Material.MAP, "1", false, true, false),
+                        new Button("print", "Print this map", Material.PAPER, "1", false, true, false),
+                        new Button("tiles", "Choose tile", Material.MAP, "1", false, false, true),
+                        new Button("unpublish", "Take down from gallery", Material.BARRIER, "1", true, true, false).asking("Lose 3 likes?")));
+        View view = new View("Album", "", Material.BOOK, List.of(row), "1", 0, 1, null, List.of(), List.of());
+        JsonObject doc = PanelTesting.render(SnapshotPanel.render(context(mock(Player.class), "en"), view, (p, a, v) -> Result.ok()));
+        assertEquals("primary", PanelTesting.find(doc, "print-all").get("style").getAsString());
+        assertFalse(PanelTesting.find(doc, "print").has("style"), PanelTesting.find(doc, "print").toString());
+        assertEquals("ghost", PanelTesting.find(doc, "tiles").get("style").getAsString());
+        assertEquals("danger", PanelTesting.find(doc, "unpublish").get("style").getAsString());
+        assertTrue(PanelTesting.find(doc, "unpublish").get("confirm").toString().contains("Lose 3 likes?"));
+        assertFalse(PanelTesting.find(doc, "details").toString().contains("Location"), "a row without a value is left out");
+        View empty = new View("Albums", "", Material.BOOK, List.of(), null, 0, 1, null, List.of(), List.of());
+        assertFalse(PanelTesting.render(SnapshotPanel.render(context(mock(Player.class), "en"), empty, (p, a, v) -> Result.ok()))
+                .toString().contains("subtitle"), "no empty subtitle line");
+    }
+
+    @Test void givenEveryLanguage_whenDetailKeysAreRead_thenTheyFitTheScreensKeyColumn() throws Exception {
+        Lang lang = languages();
+        for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn"))
+            for (String key : List.of("panel.photographer", "panel.world", "panel.date", "panel.location", "panel.maps",
+                    "panel.format", "panel.frame", "panel.quality")) {
+                String label = lang.plain(code, key);
+                assertFalse(label.equals(key) || label.isBlank(), code + " " + key);
+                assertTrue(label.codePointCount(0, label.length()) <= 11, code + " " + key + ": " + label);
+            }
+    }
+
     @Test void givenCameraSettings_whenRendered_thenTabsContainCurrentChoicesAndNavigation() throws Exception {
         List<Choice> choices = List.of(new Choice("style", "Film style", "sepia", List.of(new Option("color", "Color"), new Option("sepia", "Sepia"))),
                 new Choice("timer", "Self-timer", "3", List.of(new Option("0", "Off"), new Option("3", "3 s"))));

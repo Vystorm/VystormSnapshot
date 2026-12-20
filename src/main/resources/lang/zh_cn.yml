@@ -338,6 +338,9 @@ panel:
   timer-desc: "点击到拍照之间的秒数。"
   quality-name: "照片画质"
   quality-desc: "更精细的照片会更仔细地处理边缘和细小物体，冲洗时间更长。"
+  quality: "画质"
+  tiles: "选择分块"
+  add-held: "添加手中照片"
 feature-off: "<red>此功能在本服务器上已关闭。"
 switches:
   shutter-sound: "附近玩家可听到拍照声"

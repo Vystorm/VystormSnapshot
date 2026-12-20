@@ -335,6 +335,9 @@ panel:
   timer-desc: "Secondi tra il clic e la foto."
   quality-name: "Qualità della foto"
   quality-desc: "Le foto più fini guardano meglio bordi e piccoli dettagli; richiedono più tempo di sviluppo."
+  quality: "Qualità"
+  tiles: "Scegli tessera"
+  add-held: "Aggiungi foto in mano"
 feature-off: "<red>Questa funzione è disattivata su questo server."
 switches:
   shutter-sound: "I giocatori vicini sentono lo scatto"

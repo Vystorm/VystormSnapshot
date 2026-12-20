@@ -180,7 +180,7 @@ public final class SnapshotPanels {
 
     View view(PanelContext ctx, String name, State s) {
         Player p = ctx.player(); UUID viewer = p.getUniqueId();
-        String title = ctx.text(titleKey(name)), subtitle = ctx.text("panel.browse");
+        String title = ctx.text(titleKey(name)), subtitle = ""; // 1.27.0: no "Select an entry..." line
         List<Row> rows = new ArrayList<>(); List<Button> footer = new ArrayList<>(); List<Choice> choices = new ArrayList<>();
         Material icon = Material.BOOK;
         switch (name) {
@@ -189,11 +189,11 @@ public final class SnapshotPanels {
                 var camera = held(p, s);
                 choices.add(new Choice("style", ctx.text("panel.style"), plugin.styleOf(camera).id,
                         plugin.styles().stream().map(v -> new Option(v.id, ctx.text("style-" + v.id))).toList(), ctx.text("panel.style-desc")));
-                choices.add(new Choice("format", ctx.text("panel.format-name"), plugin.formatOf(camera),
+                choices.add(new Choice("format", ctx.text("panel.format"), plugin.formatOf(camera),
                         plugin.formats(p).stream().map(v -> new Option(v, v + qualitySuffix(ctx, v, plugin.qualityOf(camera)))).toList(), ctx.text("panel.format-desc")));
-                if (plugin.qualities().size() > 1) choices.add(new Choice("quality", ctx.text("panel.quality-name"), plugin.qualityOf(camera).id,
+                if (plugin.qualities().size() > 1) choices.add(new Choice("quality", ctx.text("panel.quality"), plugin.qualityOf(camera).id,
                         plugin.qualities().stream().map(v -> new Option(v.id, ctx.text("quality-" + v.id) + qualitySuffix(ctx, plugin.formatOf(camera), v))).toList(), ctx.text("panel.quality-desc")));
-                choices.add(new Choice("frame", ctx.text("panel.frame-name"), plugin.frameOf(camera).id,
+                choices.add(new Choice("frame", ctx.text("panel.frame"), plugin.frameOf(camera).id,
                         plugin.frames().stream().map(v -> new Option(v.id, ctx.text("frame-" + v.id))).toList(), ctx.text("panel.frame-desc")));
                 choices.add(new Choice("timer", ctx.text("panel.timer"), Integer.toString(plugin.timerOf(camera)),
                         plugin.timers().stream().map(v -> new Option(v.toString(), v == 0 ? ctx.text("camera-menu-timer-off") : ctx.text("camera-menu-timer", "seconds", v))).toList(), ctx.text("panel.timer-desc")));
@@ -207,15 +207,13 @@ public final class SnapshotPanels {
                 if (plugin.activeContest()) footer.add(new Button("contest", plugin.contestTitle(p), Material.GOLD_INGOT, "", false, false, true));
                 if (plugin.postcardsOn(p)) footer.add(new Button("collect", ctx.text("qol.collect", "count", plugin.waitingPostcards(p)), Material.PAPER, "", false, false, false));
                 for (var photo : album.shots(viewer, s.world, SnapshotPlugin.enabled(plugin, Feature.SEARCH) ? s.query : null)) {
+                    // 1.27.0: printing first, the tile choice later, taking a photo down last
                     List<Button> buttons = new ArrayList<>();
-                    if (album.set(photo.map()).size() > 1) buttons.add(button(ctx, "tiles", "tile-browser", Material.MAP, photo.map(), false, false, true));
+                    boolean several = album.set(photo.map()).size() > 1;
+                    if (several) buttons.add(button(ctx, "print-all", "panel.print-all", Material.MAP, photo.map(), false, true, false));
                     buttons.add(button(ctx, "print", "panel.print", Material.PAPER, photo.map(), false, true, false));
-                    if (album.set(photo.map()).size() > 1) buttons.add(button(ctx, "print-all", "panel.print-all", Material.MAP, photo.map(), false, true, false));
-                    if (plugin.galleryOn(p)) {
-                        var shown = gallery.exhibit(album.set(photo.map()).getFirst());
-                        if (shown == null) buttons.add(button(ctx, "publish", "panel.publish", Material.PAINTING, photo.map(), false, false, false));
-                        else buttons.add(removal(ctx, shown));
-                    }
+                    var shown = plugin.galleryOn(p) ? gallery.exhibit(album.set(photo.map()).getFirst()) : null;
+                    if (plugin.galleryOn(p) && shown == null) buttons.add(button(ctx, "publish", "panel.publish", Material.PAINTING, photo.map(), false, false, false));
                     // 1.22.0: caption and postcard without holding the print or typing the command
                     List<Field> fields = new ArrayList<>();
                     if (plugin.captionsOn()) fields.add(new Field("caption", ctx.text("panel.caption"), photo.caption(),
@@ -225,7 +223,10 @@ public final class SnapshotPanels {
                                 ctx.text("panel.postcard-text-hint"), "greeting"));
                         buttons.add(button(ctx, "postcard", "panel.postcard", Material.WRITABLE_BOOK, photo.map(), false, false, false));
                     }
-                    rows.add(withFields(photo(ctx, photo, buttons, ""), fields));
+                    if (several) buttons.add(button(ctx, "tiles", "panel.tiles", Material.MAP, photo.map(), false, false, true));
+                    if (shown != null) buttons.add(removal(ctx, shown));
+                    // your own album: the list line shows the date, not your own name
+                    rows.add(withFields(photo(ctx, photo, buttons, photo.date()), fields));
                 }
             }
             case "gallery" -> {
@@ -248,11 +249,12 @@ public final class SnapshotPanels {
                 for (var entry : contest.ranking()) {
                     var photo = album.entry(entry.map); if (photo == null) continue;
                     List<Button> buttons = new ArrayList<>();
-                    buttons.add(button(ctx, "preview", "preview-photo", Material.MAP, entry.map, false, false, true));
+                    // 1.27.0: voting first, it is what the contest screen is for
                     if (!entry.photographer.equals(viewer)) buttons.add(button(ctx, "vote", entry.votes.contains(viewer) ? "panel.unvote" : "panel.vote", Material.EMERALD, entry.map, false, false, false));
+                    buttons.add(button(ctx, "preview", "preview-photo", Material.MAP, entry.map, false, false, true));
                     rows.add(photo(ctx, photo, buttons, ctx.text("contest.entry-by", "player", entry.name, "votes", entry.votes.size())));
                 }
-                footer.add(button(ctx, "enter-picker", "contest.enter-button", Material.WRITABLE_BOOK, "", false, false, true));
+                footer.add(button(ctx, "enter-picker", "contest.enter-button", Material.WRITABLE_BOOK, "", false, false, true).asMain());
             }
             case "contest-picker" -> {
                 for (var exhibit : gallery.order(false, viewer)) {
@@ -266,7 +268,7 @@ public final class SnapshotPanels {
                         ctx.text("collections.summary", "name", c.name(), "count", c.photos().size()), Material.BOOK,
                         List.of(new Stat(ctx.text("panel.photos"), Integer.toString(c.photos().size()))),
                         List.of(button(ctx, "open-collection", "panel.open", Material.BOOK, c.id(), false, false, true))));
-                footer.add(button(ctx, "create", "collections.create", Material.WRITABLE_BOOK, "", false, false, true));
+                footer.add(button(ctx, "create", "collections.create", Material.WRITABLE_BOOK, "", false, false, true).asMain());
             }
             case "collection", "sharing" -> {
                 var c = collections.data.get(s.target);
@@ -279,7 +281,7 @@ public final class SnapshotPanels {
                         rows.add(new Row(reader.toString(), readerName, "", Material.PLAYER_HEAD, List.of(),
                                 List.of(button(ctx, "revoke", "panel.revoke", Material.BARRIER, reader, true, true, false))));
                     }
-                    footer.add(button(ctx, "share", "collections.share", Material.EMERALD, c.id(), false, false, true));
+                    footer.add(button(ctx, "share", "collections.share", Material.EMERALD, c.id(), false, false, true).asMain());
                     footer.add(button(ctx, "open-collection", "contest.back", Material.ARROW, c.id(), false, false, true));
                 } else {
                     for (int map : c.photos()) {
@@ -290,8 +292,8 @@ public final class SnapshotPanels {
                         rows.add(photo(ctx, photo, buttons, ""));
                     }
                     if (c.owner().equals(viewer)) {
-                        footer.add(button(ctx, "select-photos", "select-photos", Material.MAP, c.id(), false, false, true));
-                        footer.add(button(ctx, "add-held", "collections.add-held", Material.PAPER, c.id(), false, false, false));
+                        footer.add(button(ctx, "select-photos", "select-photos", Material.MAP, c.id(), false, false, true).asMain());
+                        footer.add(button(ctx, "add-held", "panel.add-held", Material.PAPER, c.id(), false, false, false));
                         footer.add(button(ctx, "rename", "collections.rename", Material.NAME_TAG, c.id(), false, false, true));
                         footer.add(button(ctx, "sharing", "collections.sharing", Material.PLAYER_HEAD, c.id(), false, false, true));
                         footer.add(button(ctx, "delete", "collections.delete", Material.BARRIER, c.id(), true, true, true));
@@ -331,8 +333,9 @@ public final class SnapshotPanels {
     }
 
     private static Button removal(PanelContext ctx, Gallery.Exhibit exhibit) {
-        return new Button("unpublish", ctx.text("qol.lose-likes", "count", exhibit.likes.size()), Material.BARRIER,
-                Integer.toString(exhibit.map), true, true, false);
+        // 1.27.0: the label says what the button does; the likes that are lost are the confirmation's question
+        return new Button("unpublish", ctx.text("panel.unpublish"), Material.BARRIER,
+                Integer.toString(exhibit.map), true, true, false).asking(ctx.text("qol.lose-likes", "count", exhibit.likes.size()));
     }
 
     private static Button button(PanelContext ctx, String id, String key, Material icon, Object value, boolean danger, boolean confirm, boolean leave) {

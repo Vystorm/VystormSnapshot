@@ -335,6 +335,9 @@ panel:
   timer-desc: "Segundos entre o clique e a foto."
   quality-name: "Qualidade da foto"
   quality-desc: "Fotos mais finas olham com mais cuidado bordas e coisas pequenas; demoram mais para revelar."
+  quality: "Qualidade"
+  tiles: "Escolher mapa"
+  add-held: "Adicionar foto da mão"
 feature-off: "<red>Este recurso está desligado neste servidor."
 switches:
   shutter-sound: "Jogadores próximos ouvem o obturador"

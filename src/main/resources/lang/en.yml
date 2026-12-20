@@ -322,7 +322,7 @@ panel:
   open: "Open album"
   revoke: "Revoke access"
   remove-photo: "Remove from album"
-  photographer: "Photographer"
+  photographer: "Taken by"
   world: "World"
   date: "Date"
   location: "Location"
@@ -338,6 +338,9 @@ panel:
   timer-desc: "Seconds between the click and the photo."
   quality-name: "Photo quality"
   quality-desc: "Finer photos look closer at edges and small things; they take longer to develop."
+  quality: "Quality"
+  tiles: "Choose tile"
+  add-held: "Add held photo"
 feature-off: "<red>This feature is switched off on this server."
 switches:
   shutter-sound: "Nearby players hear the camera shutter"

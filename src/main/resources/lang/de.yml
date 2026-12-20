@@ -338,6 +338,9 @@ panel:
   timer-desc: "Sekunden zwischen dem Klick und dem Foto."
   quality-name: "Fotoqualität"
   quality-desc: "Feinere Fotos sehen bei Kanten und kleinen Dingen genauer hin; sie brauchen länger zum Entwickeln."
+  quality: "Qualität"
+  tiles: "Kachel wählen"
+  add-held: "Foto in der Hand hinzufügen"
 feature-off: "<red>Diese Funktion ist auf diesem Server ausgeschaltet."
 switches:
   shutter-sound: "Spieler in der Nähe hören den Auslöser"

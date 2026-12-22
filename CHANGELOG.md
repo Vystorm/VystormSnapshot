@@ -1,3 +1,7 @@
+## 1.27.1 — 2026-12-22
+
+- config.yml: every setting now has a short explanation in plain English, which the config editor (/vadmin config) shows as well. No setting, default or behaviour changed, and an existing config.yml is kept as it is.
+
 ## 1.27.0 — 2026-12-20
 
 - Album (`/snapshot album`): each photo now starts with printing ("Print whole photo" for photos of several maps, then "Print this map"), followed by publishing and the postcard; "Choose tile" (it showed the chest hint "Shift + right-click to choose a tile") and taking a photo down from the gallery come last. The list line under a photo shows its date instead of your own name.

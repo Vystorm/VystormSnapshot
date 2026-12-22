@@ -77,15 +77,19 @@ camera-menu:
 
 # Horizontal field of view in degrees and how far the camera sees in blocks.
 field-of-view: 70
+# Blocks (16 to 256). More shows more of the landscape but takes longer.
 view-distance: 96
 
+# Seconds a player waits between two photos. 0 = no wait.
 cooldown-seconds: 5
 
 # Rendering is spread over ticks, for all photos together. Two limits apply per tick, whichever comes first:
 # rows-per-tick rows of the picture (8 rows = a 1x1 photo in 0.8 s at the fastest) and
 # render-milliseconds-per-tick of server time (a tick has 50 ms). Finer photo qualities are held back by the time limit.
 rows-per-tick: 8
+# Milliseconds per tick (0.5 to 40). Lower = less lag, slower photos.
 render-milliseconds-per-tick: 5
+# Photos worked on at the same time (1 to 32).
 max-parallel-photos: 3
 
 # Photo quality. A map always has 128x128 pixels and the map colours; finer qualities look closer at every pixel instead:

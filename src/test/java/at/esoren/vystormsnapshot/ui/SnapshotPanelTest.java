@@ -18,7 +18,7 @@ import static at.esoren.vystormsnapshot.ui.SnapshotPanel.*;
 public class SnapshotPanelTest {
     public static Lang languages() throws Exception {
         Map<String, String> files = new HashMap<>();
-        for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn"))
+        for (String code : List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn"))
             try (var in = SnapshotPanelTest.class.getResourceAsStream("/lang/" + code + ".yml")) {
                 files.put(code, new String(in.readAllBytes(), StandardCharsets.UTF_8));
             }
@@ -73,7 +73,7 @@ public class SnapshotPanelTest {
 
     @Test void givenEveryLanguage_whenDetailKeysAreRead_thenTheyFitTheScreensKeyColumn() throws Exception {
         Lang lang = languages();
-        for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn"))
+        for (String code : List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn"))
             for (String key : List.of("panel.photographer", "panel.world", "panel.date", "panel.location", "panel.maps",
                     "panel.format", "panel.frame", "panel.quality")) {
                 String label = lang.plain(code, key);
@@ -93,7 +93,7 @@ public class SnapshotPanelTest {
         assertNull(PanelTesting.find(doc, "entries"));
     }
 
-    @ParameterizedTest @ValueSource(strings = {"en", "de", "fr", "it", "pt_br", "ru", "zh_cn"})
+    @ParameterizedTest @ValueSource(strings = {"en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn"})
     void givenCameraSettings_whenRendered_thenTheyAreAListWithANameAndADescriptionPerRow(String language) throws Exception {
         var ctx = context(mock(Player.class), language);
         List<Choice> choices = new java.util.ArrayList<>();
@@ -113,7 +113,7 @@ public class SnapshotPanelTest {
         assertFalse(doc.toString().contains("panel."), doc.toString());
     }
 
-    @ParameterizedTest @ValueSource(strings = {"en", "de", "fr", "it", "pt_br", "ru", "zh_cn"})
+    @ParameterizedTest @ValueSource(strings = {"en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn"})
     void givenLanguage_whenEmptyPanelRendered_thenLabelsResolveAndSchemaIsValid(String language) throws Exception {
         var ctx = context(mock(Player.class), language);
         View view = new View(ctx.text("menu-album"), ctx.text("panel.browse"), Material.BOOK, List.of(), null, 0, 1, "", List.of(), List.of());

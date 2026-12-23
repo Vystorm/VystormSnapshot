@@ -14,7 +14,7 @@
 - Self-timer (3 or 10 seconds, camera menu): the camera stays where you clicked, counts down and takes the photo with you in it.
 - Photos remember where they were taken (coordinates and compass direction in the lore).
 - `/snapshot capture <world> <x> <y> <z> <yaw> <pitch>`: admins and the console take photos from any position (spawn boards, news, events).
-- Texts in seven languages (`lang/en.yml`, `de`, `fr`, `it`, `pt_br`, `ru` and `zh_cn`) through the Vystorm Core language system (player language, `/vadmin language audit`); `config.yml` is editable in game with `/vadmin config`.
+- Texts in eight languages (`lang/en.yml`, `de`, `fr`, `es`, `it`, `pt_br`, `ru` and `zh_cn`) through the Vystorm Core language system (player language, `/vadmin language audit`); `config.yml` is editable in game with `/vadmin config`.
 - Needs [Vystorm Core](https://www.spigotmc.org/resources/139848/) 0.88.0 or newer (free). What the build checks: Java 21 bytecode (`--release 21`), compiled against the Paper API 1.21.11 and, in `compat1206` and `compat1206Test`, against Paper 1.20.6. Use the Java version your server needs.
 - Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2.
 
@@ -32,6 +32,10 @@ Admins start a themed contest (`/snapshot contest start <hours> <theme>`); playe
 - Shortcuts to your album and to the gallery.
 
 The settings stay on the camera and show in its lore, so every camera can have its own look.
+
+## Album as an HTML screen (1.28.0)
+
+With Vystorm Core 0.90.0 or newer, `/snapshot album` opens as an HTML screen that shows your photos as the real pictures (six per page, big photos with their parts side by side) with print, postcard and gallery buttons, caption search and pages. Players whose client cannot show it, older Core versions and the world filter get the album menu as before. Switch it off with `album.html-screen: false`.
 
 ## Album world filter
 

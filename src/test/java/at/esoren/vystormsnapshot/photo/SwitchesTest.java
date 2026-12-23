@@ -54,7 +54,7 @@ import org.junit.jupiter.api.io.TempDir;
  * Any thread.
  */
 class SwitchesTest {
-    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn");
+    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn");
     private static final List<String> PLACEHOLDERS = List.of("photos", "gallery_shown", "gallery_max", "gallery_likes", "collections",
             "contest_running", "contest_theme", "contest_ends_minutes", "contest_entries", "camera_cooldown");
     @TempDir Path dir;
@@ -210,7 +210,7 @@ class SwitchesTest {
         CommandSpec tree = SnapshotCommand.commandSpec(snapshot);
         assertTrue(tree.children().get("search").visibleTo(null));
         assertFalse(tree.children().get("album").visibleTo(null));
-        for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn"))
+        for (String code : List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn"))
             assertTrue(YamlConfiguration.loadConfiguration(new java.io.File("src/main/resources/lang/" + code + ".yml")).getString("feature-needs", "").matches("(?s).*\\{name}.*\\{switch}.*"), code);
     }
 

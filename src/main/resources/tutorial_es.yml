@@ -1,0 +1,14 @@
+title: 'Snapshot'
+permission: vystormsnapshot.use
+pages:
+  - title: 'Haz una foto'
+    text: |
+      Lee el gesto del disparador en tu cámara. Por defecto, el clic derecho mira por el catalejo y el clic izquierdo hace una foto. Cuelga el mapa resultante en un marco.
+      Con disparador de clic derecho, apunta normalmente y haz clic derecho para disparar.
+  - title: 'Álbum y galería'
+    text: |
+      /snapshot abre tu álbum. Expón fotos en la galería o comparte álbumes privados con tus amigos.
+  - title: 'Ajustes de la cámara'
+    text: |
+      /snapshot camera define el estilo de película y el marco; /snapshot format 2x1 hace fotos anchas; /snapshot caption añade un título.
+      Escribe /snapshot help para ver todos los comandos.

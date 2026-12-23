@@ -343,6 +343,7 @@ panel:
   add-held: "Foto in der Hand hinzufügen"
 feature-off: "<red>Diese Funktion ist auf diesem Server ausgeschaltet."
 switches:
+  html-album: "Album als HTML-Screen mit deinen echten Fotos (Core 0.90.0); aus: das Menü"
   shutter-sound: "Spieler in der Nähe hören den Auslöser"
   public-results: "Sieger allen Kameranutzern melden"
   camera: "Das ganze Plugin: die Kamera, ihre Menüs und Befehle"
@@ -389,6 +390,7 @@ placeholder:
   camera_cooldown: "Sekunden bis zum nächsten Foto des Spielers"
 feature-needs: "<red>Dafür braucht es „{name}“ ({switch}), das auf diesem Server ausgeschaltet ist."
 switch-names:
+  html-album: "HTML-Album"
   shutter-sound: "Auslösegeräusch"
   public-results: "Wettbewerbsergebnis im Chat für alle"
   camera: "Kamerafotos"
@@ -513,3 +515,8 @@ textures:
   own-active: "<green>Fotos nutzen wieder Snapshots eigene erzeugte Texturen. Die geladenen Mojang-Texturen liegen beiseite im cache-Ordner; erneutes Laden braucht keinen neuen Download."
   own-file-in-use: "<yellow>Fotos nutzen weiter deine eigene {path}. Entferne oder benenne die Datei um, um Snapshots erzeugte Texturen zu sehen."
   usage: "<gray>/snapshot texturen mojang: Original-Texturen von Mojang (fragt vorher) · /snapshot texturen own: Snapshots eigene Texturen"
+html-album:
+  classic: "Alle Funktionen"
+  confirm-all: "Alle {maps} Karten für {price} drucken?"
+  print-yes: "Drucken"
+  print-no: "Abbrechen"

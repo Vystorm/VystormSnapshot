@@ -343,6 +343,7 @@ panel:
   add-held: "Add held photo"
 feature-off: "<red>This feature is switched off on this server."
 switches:
+  html-album: "Album as an HTML screen with your real photos (Core 0.90.0); off: the menu"
   shutter-sound: "Nearby players hear the camera shutter"
   public-results: "Announce contest winners to camera users"
   camera: "The whole plugin: the camera, its menus and commands"
@@ -389,6 +390,7 @@ placeholder:
   camera_cooldown: "Seconds until the player's next photo"
 feature-needs: "<red>This needs “{name}” ({switch}), which is switched off on this server."
 switch-names:
+  html-album: "HTML album"
   shutter-sound: "Shutter sound"
   public-results: "Contest results in chat for everyone"
   camera: "Camera photos"
@@ -513,3 +515,8 @@ textures:
   own-active: "<green>Photos use Snapshot's own generated textures again. The downloaded Mojang textures were put aside in the cache folder; loading them again needs no new download."
   own-file-in-use: "<yellow>Photos keep using your own {path}. Remove or rename that file to see Snapshot's generated textures."
   usage: "<gray>/snapshot textures mojang: original textures from Mojang (asks first) · /snapshot textures own: Snapshot's own textures"
+html-album:
+  classic: "All functions"
+  confirm-all: "Print all {maps} maps for {price}?"
+  print-yes: "Print"
+  print-no: "Cancel"

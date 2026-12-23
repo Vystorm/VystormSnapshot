@@ -340,6 +340,7 @@ panel:
   add-held: "Ajouter la photo en main"
 feature-off: "<red>Cette fonctionnalité est désactivée sur ce serveur."
 switches:
+  html-album: "Album en écran HTML avec tes vraies photos (Core 0.90.0) ; désactivé : le menu"
   shutter-sound: "Les joueurs proches entendent le déclencheur"
   public-results: "Annoncer les gagnants aux photographes"
   camera: "Tout le plugin : l'appareil photo, ses menus et commandes"
@@ -386,6 +387,7 @@ placeholder:
   camera_cooldown: "Secondes avant la prochaine photo du joueur"
 feature-needs: "<red>Cela nécessite « {name} » ({switch}), qui est désactivé sur ce serveur."
 switch-names:
+  html-album: "Album HTML"
   shutter-sound: "Son du déclencheur"
   public-results: "Résultats publics du concours"
   camera: "Photos de l'appareil"
@@ -510,3 +512,8 @@ textures:
   own-active: "<green>Les photos utilisent de nouveau les textures générées par Snapshot. Les textures Mojang téléchargées ont été mises de côté dans le dossier cache ; les recharger ne demande pas de nouveau téléchargement."
   own-file-in-use: "<yellow>Les photos utilisent toujours votre propre {path}. Supprimez ou renommez ce fichier pour voir les textures générées par Snapshot."
   usage: "<gray>/snapshot textures mojang : textures originales de Mojang (demande d'abord) · /snapshot textures own : textures de Snapshot"
+html-album:
+  classic: "Toutes les fonctions"
+  confirm-all: "Imprimer les {maps} cartes pour {price} ?"
+  print-yes: "Imprimer"
+  print-no: "Annuler"

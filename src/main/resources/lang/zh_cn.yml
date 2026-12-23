@@ -343,6 +343,7 @@ panel:
   add-held: "添加手中照片"
 feature-off: "<red>此功能在本服务器上已关闭。"
 switches:
+  html-album: "以 HTML 屏幕显示相册和你的真实照片（Core 0.90.0）；关闭：菜单"
   shutter-sound: "附近玩家可听到拍照声"
   public-results: "向摄影玩家公布获奖者"
   camera: "整个插件：相机、菜单和命令"
@@ -389,6 +390,7 @@ placeholder:
   camera_cooldown: "距玩家下一张照片的秒数"
 feature-needs: "<red>这需要 “{name}”（{switch}），但它已在本服务器上关闭。"
 switch-names:
+  html-album: "HTML 相册"
   shutter-sound: "快门声"
   public-results: "公开比赛结果"
   camera: "相机拍照"
@@ -513,3 +515,8 @@ textures:
   own-active: "<green>照片重新使用 Snapshot 自己生成的材质。已下载的 Mojang 材质已移到 cache 文件夹，再次加载无需重新下载。"
   own-file-in-use: "<yellow>照片继续使用你自己的 {path}。删除或重命名该文件即可看到 Snapshot 生成的材质。"
   usage: "<gray>/snapshot 材质 mojang：来自 Mojang 的原版材质（会先询问）· /snapshot 材质 own：Snapshot 自己的材质"
+html-album:
+  classic: "全部功能"
+  confirm-all: "以 {price} 打印全部 {maps} 张地图？"
+  print-yes: "打印"
+  print-no: "取消"

@@ -237,7 +237,7 @@ class AlbumMenuStepTest {
     }
 
     @Test void givenEveryLanguage_whenRead_thenTheNewTextsExist() throws Exception {
-        for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn")) {
+        for (String code : List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn")) {
             String text = Files.readString(Path.of("src/main/resources/lang/" + code + ".yml"));
             for (String key : List.of("album-caption-key:", "album-postcard-key:", "  caption:", "  caption-hint:", "  postcard:",
                     "  postcard-text:", "  postcard-text-hint:", "  postcard-pick-title:", "  postcard-pick-subtitle:",

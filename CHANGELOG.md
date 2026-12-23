@@ -1,3 +1,8 @@
+## 1.28.0 — 2026-12-23
+
+- The album can open as an HTML screen (with Vystorm Core 0.90.0 or newer): your photos appear as the real pictures, six per page, big photos with their parts side by side, each with its date and caption. Buttons under each photo print one map or the whole photo, send it as a postcard and put it in the gallery; caption search and page buttons sit at the top and bottom. The buttons do exactly what the album menu does, with the same film cost and messages.
+- With an older Core, a world filter (`/snapshot album WORLD`) or a client that cannot show the screen, the album menu opens as before. Switch: `album.html-screen` (on).
+
 ## 1.27.1 — 2026-12-22
 
 - config.yml: every setting now has a short explanation in plain English, which the config editor (/vadmin config) shows as well. No setting, default or behaviour changed, and an existing config.yml is kept as it is.

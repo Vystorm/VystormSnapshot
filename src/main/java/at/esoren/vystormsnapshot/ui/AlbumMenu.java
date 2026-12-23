@@ -33,6 +33,18 @@ public final class AlbumMenu {
     /** Internal, not API. */
     public void openAlbum(Player player, int page, String world, String query) {
         if (query != null ? plugin.off(player, Feature.SEARCH) || plugin.needs(player, Feature.ALBUM) : plugin.off(player, Feature.ALBUM)) return;
+        // 1.28.0: the album as an HTML screen with the real pictures (Core 0.90.0); a world filter keeps the menu
+        if (world == null && SnapshotPlugin.enabled(plugin, Feature.HTML_ALBUM) && AlbumHtml.available()) {
+            if (html == null) html = new AlbumHtml(plugin);
+            if (html.open(player, page, query, p -> openAlbumMenu(p, page, null, query))) return;
+        }
+        openAlbumMenu(player, page, world, query);
+    }
+
+    private AlbumHtml html;
+
+    /** The album menu (Core screen panel, else chest), as before 1.28.0. */
+    void openAlbumMenu(Player player, int page, String world, String query) {
         if (plugin.openPanel(player, "album", page, world, query, null, null, false)) return;
         plugin.openAlbumChest(player, page, world, query);
     }

@@ -1,0 +1,522 @@
+photo-caption: "<gray>Pie de foto: "
+album-caption-hint: "<gray>Sujeta una copia: /snapshot caption TEXT"
+caption-missing: "<gray>Sujeta una de tus fotos de Snapshot en la mano principal."
+caption-not-owner: "<gray>Solo el fotógrafo puede cambiar este pie de foto."
+caption-invalid: "<gray>Usa como máximo {max} caracteres, sin códigos de control ni de formato."
+caption-unavailable: "<gray>No se pudo guardar el álbum. Tu pie de foto no cambió."
+caption-saved: "<gray>Pie de foto guardado para toda la foto. Las copias futuras lo incluyen."
+caption-cleared: "<gray>Pie de foto quitado de toda la foto."
+album-title-world: "Álbum: {world} ({count}) · {page}/{pages}"
+camera-name: "<gold>Cámara"
+camera-lore-left: "<gray>Clic izquierdo para hacer una foto"
+camera-lore-right: "<gray>Clic derecho para hacer una foto"
+photo-name: "<gold>Foto"
+photo-lore: "<gray>📷 {player} · {world} · {date}"
+developing: "<gray>📷 Revelando …"
+developing-lowered: "<gray>📷 Revelando … esta foto grande se hace con menos calidad ({quality})."
+camera-lore-quality: "<gray>Calidad: <white>{quality}"
+quality-normal: "<yellow>Calidad normal"
+quality-fine: "<yellow>Calidad fina"
+quality-finer: "<yellow>Calidad más fina"
+quality-finest: "<yellow>Calidad máxima"
+done: "<green>📷 Tu foto está lista."
+cooldown: "<red>La cámara aún se está rebobinando ({seconds} s)."
+busy: "<red>Hay demasiadas fotos revelándose ahora, inténtalo de nuevo en un momento."
+no-film: "<red>Necesitas {film} para hacer una foto."
+denied: "<red>No tienes permiso para esto."
+reloaded: "<green>Vystorm Snapshot recargado."
+unknown-player: "<red>Jugador no encontrado."
+given: "<green>Cámara dada a {player}."
+usage-capture: "<gray>/snapshot capture WORLD X Y Z YAW PITCH [WxH] [QUALITY]"
+unknown-world: "<red>Mundo desconocido: {world} <gray>Pulsa Tab para ver los valores válidos."
+captured: "<green>Foto lista: IDs de mapa {ids}. Archivos: photos/ID.png. Primera copia: /give @p filled_map[map_id={id}]"
+photo-name-part: "<gold>Foto <gray>({part})"
+photo-where: "<dark_gray>{where}"
+done-big: "<green>📷 Tu foto {format} está lista: {maps} mapas, cuélgalos uno junto a otro."
+hold-camera: "<red>Sujeta tu cámara en la mano principal."
+usage-format: "<gray>/snapshot format FORMAT – disponibles: {formats}"
+format-set: "<green>Cámara en {format} · {maps}"
+album-title: "Álbum ({count})"
+album-reprint: "<yellow>Clic izquierdo para volver a imprimir"
+album-caption-key: "<yellow>Ctrl+Q: editar el pie de foto"
+album-postcard-key: "<yellow>Q: enviar como postal"
+album-title-page: "Álbum ({count}) · página {page}/{pages}"
+album-reprint-all: "<yellow>Mayús + clic para imprimir toda la imagen · {maps}"
+album-previous: "<yellow>« Página {page}"
+album-next: "<yellow>Página {page} »"
+camera-lore-settings: "<gray>Película: <white>{style}</white> · {format} · <white>{frame}"
+camera-lore-menu: "<dark_gray>Tecla de cambiar mano (F): menú de la cámara"
+camera-lore-sneak-menu: "<dark_gray>Agacharse + clic derecho: menú de la cámara"
+camera-lore-timer: "<gray>Temporizador: <white>{seconds} s"
+camera-menu-timer: "<yellow>Temporizador {seconds} s <gray>(ponte en la foto)"
+camera-menu-timer-off: "<yellow>Sin temporizador"
+timer-countdown: "<gold>📷 Temporizador: <yellow>{seconds}</yellow> … Pulsa el disparador otra vez para cancelar."
+timer-running: "<gray>El temporizador ya está en marcha."
+camera-menu-title: "Cámara"
+camera-menu-format: "<yellow>Formato {format} <gray>({maps} mapas)"
+camera-menu-album: "<yellow>Álbum"
+camera-menu-gallery: "<yellow>Galería"
+style-color: "<yellow>Color"
+style-black-white: "<yellow>Blanco y negro"
+style-sepia: "<yellow>Sepia"
+style-vintage: "<yellow>Vintage"
+style-noir: "<yellow>Noir"
+style-vivid: "<yellow>Vivo"
+frame-none: "<yellow>Sin marco"
+frame-white: "<yellow>Marco blanco"
+frame-black: "<yellow>Marco negro"
+album-publish: "<aqua>Clic derecho para mostrarla en la galería"
+album-published: "<light_purple>En la galería · ❤ {likes} <gray>(clic derecho para retirarla)"
+gallery-title: "Galería ({count}) · {page}/{pages}"
+gallery-title-player: "Fotos de {player} ({count}) · {page}/{pages}"
+gallery-likes: "<red>❤ <gray>{likes}"
+gallery-likes-yours: "<red>❤ <gray>{likes} (te gusta)"
+gallery-like: "<yellow>Clic para dar me gusta"
+gallery-unlike: "<yellow>Clic para quitar tu me gusta"
+gallery-print: "<yellow>Mayús + clic para una copia · {maps}"
+gallery-remove: "<red>Mayús + clic derecho para retirarla"
+gallery-sort-new: "<yellow>Más nuevas primero"
+gallery-sort-top: "<yellow>Más gustadas primero"
+gallery-sort-hint: "<gray>Clic para cambiar"
+gallery-published: "<green>Tu foto se expone ahora en la galería."
+gallery-taken-down: "<gray>Foto retirada de la galería."
+gallery-full: "<red>Ya expones {max} fotos, retira una primero."
+gallery-liked-by: "<red>❤ <gray>A {player} le gusta tu foto."
+gallery-own: "<gray>Esa es tu propia foto."
+gallery-broken: "<red>La galería de fotos está cerrada por mantenimiento ahora mismo."
+gallery-broken-admin: "<red>La galería de fotos está desactivada: gallery.yml no se pudo leer y se guardó como photos/{file}. Corrígelo, vuelve a llamarlo gallery.yml y reinicia."
+menu-album: "Álbum de fotos"
+menu-album-desc: "Tus fotos: vuelve a imprimirlas o ponlas en la galería"
+menu-gallery: "Galería de fotos"
+menu-gallery-desc: "Las fotos de todos los jugadores, primero las nuevas o las más gustadas"
+menu-photos: "<yellow>Fotos de {player}"
+menu-photos-lore: "<gray>{count} fotos en la galería"
+
+# /snapshot a través de Vystorm Core: descripción, ayuda y autocompletado por jugador. Los "aliases" bajo commands.snapshot son
+# comandos raíz adicionales (en todo el servidor, el admin elige los idiomas: config de Core commands.localized-aliases); "name"
+# y "aliases" de un subcomando se aceptan en todos los idiomas, el inglés siempre funciona.
+commands:
+  snapshot:
+    description: "Fotos con cámara: álbum, menú de la cámara, galería y formato de foto"
+    aliases: []
+    sub:
+      albums:
+        name: albums
+        aliases: []
+        description: "Crea álbumes privados y compártelos con jugadores elegidos."
+        args:
+          action: ACTION
+      search:
+        name: search
+        aliases: []
+        description: "Buscar pies de foto en tu propio álbum"
+        args:
+          text: TEXT
+      album:
+        name: album
+        aliases: []
+        description: "Abre tu álbum de fotos, opcionalmente filtrado por mundo"
+        args:
+          world: WORLD
+      contest:
+        name: contest
+        aliases: []
+        description: "Concurso de fotos: vota y presenta una foto"
+        sub:
+          start:
+            name: start
+            aliases: []
+            description: "Iniciar un concurso de fotos"
+            args:
+              hours: HOURS
+              theme: THEME
+          end:
+            name: end
+            aliases: []
+            description: "Confirmar antes de terminar la votación antes de tiempo"
+            args:
+              confirm: "confirm"
+      camera:
+        name: camera
+        aliases: []
+        description: "Estilo de película, formato y marco de la cámara de tu mano"
+      gallery:
+        sub:
+          release:
+            name: release
+            aliases: []
+            description: "Liberar una foto moderada"
+            args:
+              map: ID
+        name: gallery
+        aliases: []
+        description: "Fotos que todos expusieron, o las de un jugador"
+        args:
+          player: PLAYER
+      format:
+        name: format
+        aliases: []
+        description: "Formato de foto de la cámara de tu mano (p. ej. 2x1)"
+        args:
+          format: WxH
+      postcard:
+        name: postcard
+        aliases: []
+        description: "Envía una copia de la foto que sujetas con un saludo"
+        args:
+          player: PLAYER
+          text: TEXT
+      postcards:
+        name: postcards
+        aliases: []
+        description: "Recoger las postales que te esperan"
+      caption:
+        name: caption
+        aliases: []
+        description: "Pon un pie a la foto que sujetas; sin texto lo quita"
+        args:
+          text: TEXT
+      give:
+        name: give
+        aliases: []
+        description: "Darte una cámara a ti o a un jugador"
+        args:
+          player: PLAYER
+      capture-form:
+        name: capture-form
+        aliases: []
+        description: "Abrir el formulario de fotos de admin"
+      capture:
+        name: capture
+        aliases: []
+        description: "Hacer una foto desde cualquier posición, p. ej. para paneles del spawn"
+        args:
+          world: WORLD
+          x: X
+          "y": "Y"
+          z: Z
+          yaw: YAW
+          pitch: PITCH
+          format: WxH
+          quality: QUALITY
+      textures:
+        name: "textures"
+        aliases: []
+        description: "Texturas de bloques: cargar las originales de Mojang o volver a las propias de Snapshot"
+      status:
+        name: "status"
+        aliases: []
+        description: "Texturas de bloques y skins: qué usan las fotos ahora mismo"
+      reload:
+        name: reload
+        aliases: []
+        description: "Recargar la config y los archivos de idioma"
+
+album-title-search: "<gold>Búsqueda: {count} mapas ({page}/{pages})"
+capture-unloaded: "<red>El chunk de la cámara no está cargado. Visita el lugar antes de hacer una foto desde la consola."
+
+# Versión de funciones gratuitas: colecciones
+collections:
+  title: "Álbumes de fotos"
+  description: "Crea álbumes privados y compártelos con jugadores elegidos."
+  create: "Crear álbum"
+  name-prompt: "Nombre del álbum: 1–24 letras, números, _ o -"
+  title-prompt: "Título del álbum (hasta 64 caracteres)"
+  player-prompt: "Jugador con el que compartir este álbum"
+  summary: "{name} · {count} fotos"
+  previous: "Página anterior"
+  next: "Página siguiente"
+  back: "Volver a los álbumes"
+  add-held: "Añadir la foto de tu mano principal"
+  rename: "Editar título del álbum"
+  sharing: "Gestionar compartidos"
+  share: "Compartir con un jugador"
+  revoke: "Clic para retirar el acceso al instante"
+  delete: "Borrar álbum"
+  delete-confirm: "¿Borrar este álbum y sus permisos de compartir? Las fotos originales y las copias existentes se conservan."
+  photo-owner: "Clic: imprimir la foto entera. Mayús + clic: quitar de este álbum."
+  photo-reader: "Clic para imprimir la foto entera."
+  result-saved: "<green>Álbum guardado."
+  result-missing: "<red>Álbum o foto no encontrados."
+  result-denied: "<red>No tienes acceso a este álbum o foto."
+  result-invalid: "<red>Nombre, título o foto no válidos o duplicados. Usa una foto que hayas hecho tú."
+  result-limit: "<red>Límite alcanzado: 20 álbumes, 200 fotos por álbum, 32 jugadores compartidos."
+  result-unavailable: "<red>El almacén de álbumes no está disponible. No se guardó ningún cambio."
+  usage: "/snapshot albums [create NAME | open NAME | add NAME | title NAME TEXT | share NAME PLAYER | unshare NAME PLAYER | delete NAME]"
+postcard:
+  disabled: "<gray>Las postales están desactivadas en este servidor."
+  no-photo: "<red>Sujeta una foto para enviarla como postal."
+  unknown: "<red>{player} nunca ha estado en este servidor."
+  self: "<red>Envía postales a otros jugadores."
+  too-long: "<red>El saludo puede tener como máximo {max} caracteres."
+  limit: "<red>Puedes enviar {max} postales al día."
+  mailbox-full: "<red>El buzón de {player} está lleno."
+  sent: "<green>✉ Postal enviada a {player}."
+  waiting: "<gold>✉ Tienes {count} postal(es) esperando: haz sitio y usa /snapshot postcards."
+  inbox: "Recibiste una postal de {player}. Se entrega al entrar; /snapshot postcards la recoge."
+  none: "<gray>No te espera ninguna postal."
+  inventory-full: "<gold>✉ Aún esperan {count} postal(es): haz sitio y usa /snapshot postcards."
+  lore: "<gold>✉ Postal de {player}"
+  received: "<gold>✉ ¡Una postal de {player}!"
+  received-text: "<gold>✉ Una postal de {player}: <gray>«{text}»"
+contest:
+  title: "Concurso: {theme} (quedan {time})"
+  entry-by: "<gray>de {player} · <gold>{votes} voto(s)"
+  entry-vote: "<green>Clic: votar"
+  entry-unvote: "<yellow>Clic: retirar tu voto"
+  entry-own: "<gray>Tu participación"
+  enter-button: "<gold>Presentar una foto"
+  enter-hint: "<gray>Elige una de tus fotos de la galería"
+  picker-title: "Elige tu participación"
+  back: "<gray>Volver"
+  enter-ok: "<green>Tu foto está en el concurso."
+  enter-closed: "<red>El concurso está cerrado."
+  enter-taken: "<red>Esa foto ya está presentada."
+  vote-unvoted: "<yellow>Voto retirado."
+  vote-own: "<gray>No puedes votar tu propia foto."
+  vote-missing: "<red>Esa foto ya no está en el concurso."
+  vote-closed: "<red>El concurso está cerrado."
+  none: "<gray>Ahora mismo no hay concurso de fotos."
+  none-last: "<gray>Ahora no hay concurso. Último ganador ({theme}): <gold>{player}</gold> con {votes} voto(s)."
+  no-photos: "<gray>Primero expón una foto en la galería (clic derecho en ella en tu álbum)."
+  disabled: "<gray>Los concursos de fotos están desactivados en este servidor."
+  start-usage: "<gray>/snapshot contest start HOURS THEME (de 0.25 a 336 horas, tema de hasta 48 caracteres)"
+  already: "<red>Ya hay un concurso en marcha."
+  started: "<gold>📸 Concurso de fotos iniciado: \"{theme}\" – {time}. ¡Participa y vota con /snapshot contest!"
+  winner: "<gold>📸 ¡{player} ganó el concurso \"{theme}\" con {votes} voto(s)!"
+  ended-empty: "<gray>📸 El concurso \"{theme}\" terminó sin participaciones."
+  news-title: "Concurso de fotos: {theme}"
+  news-text: "{player} ganó con {votes} voto(s). ¡Enhorabuena!"
+  won-inbox: "¡Ganaste el concurso de fotos \"{theme}\" con {votes} voto(s)!"
+
+# Paneles de Core
+panel:
+  browse: "Selecciona una entrada para ver detalles y acciones."
+  empty: "No hay entradas que mostrar."
+  search: "Buscar pies de foto"
+  page: "Página {page}/{pages}"
+  style: "Estilo de película"
+  format: "Formato"
+  frame: "Marco"
+  timer: "Temporizador"
+  print: "Imprimir este mapa"
+  print-all: "Imprimir foto entera"
+  caption: "Pie de foto"
+  caption-hint: "Se muestra en todas las copias de esta foto; vacío lo quita"
+  postcard: "Enviar como postal"
+  postcard-text: "Saludo de la postal"
+  postcard-text-hint: "Opcional, como máximo 80 caracteres"
+  postcard-pick-title: "Enviar una postal a"
+  postcard-pick-subtitle: "El jugador recibe una copia de esta foto"
+  postcard-player-prompt: "¿Quién debe recibir la postal? Escribe el nombre del jugador."
+  postcard-text-prompt: "Un saludo para la postal (opcional, como máximo 80 caracteres)."
+  caption-prompt: "Pie para esta foto (vacío lo quita)."
+  prompt-failed: "<gray>Este servidor no puede mostrar aquí una ventana de texto. Usa {command}."
+  publish: "Publicar en la galería"
+  unpublish: "Retirar de la galería"
+  like: "Me gusta"
+  unlike: "Quitar me gusta"
+  vote: "Votar"
+  unvote: "Retirar voto"
+  photos: "Fotos"
+  open: "Abrir álbum"
+  revoke: "Retirar acceso"
+  remove-photo: "Quitar del álbum"
+  photographer: "Fotógrafo"
+  world: "Mundo"
+  date: "Fecha"
+  location: "Ubicación"
+  maps: "Mapas"
+  confirm: "¿Continuar con esta acción?"
+  print-confirm: "¿Imprimir esta foto? Se aplica el coste de película habitual (gratis en Creativo)."
+  camera-settings: "Ajustes de la cámara"
+  style-desc: "Color, blanco y negro u otro aspecto para las próximas fotos."
+  format-name: "Tamaño de foto en mapas"
+  format-desc: "Cuántos mapas de ancho y de alto tiene la próxima foto."
+  frame-name: "Marco alrededor de la foto"
+  frame-desc: "El borde dibujado alrededor de las próximas fotos."
+  timer-desc: "Segundos entre el clic y la foto."
+  quality-name: "Calidad de la foto"
+  quality-desc: "Las fotos más finas se ven mejor en bordes y cosas pequeñas; tardan más en revelarse."
+  quality: "Calidad"
+  tiles: "Elegir pieza"
+  add-held: "Añadir foto en mano"
+feature-off: "<red>Esta función está desactivada en este servidor."
+switches:
+  html-album: "Álbum como pantalla HTML con tus fotos reales (Core 0.90.0); desactivado: el menú"
+  shutter-sound: "Los jugadores cercanos oyen el disparador de la cámara"
+  public-results: "Anunciar los ganadores del concurso a quienes usan cámara"
+  camera: "Todo el plugin: la cámara, sus menús y comandos"
+  craftable: "La cámara se puede fabricar"
+  film: "Cada foto gasta película"
+  saved-photos: "Las fotos se guardan y se vuelven a mostrar tras un reinicio"
+  big-photos: "Fotos grandes en varios mapas"
+  photo-quality: "Calidades de foto más finas (bordes más suaves, más detalle)"
+  camera-menu: "El menú de la cámara"
+  menu-key: "La tecla F abre el menú de la cámara"
+  styles: "Estilos de película como blanco y negro o sepia"
+  frames: "Marcos alrededor de las fotos"
+  timer: "Temporizador"
+  telephoto: "Teleobjetivo a través del catalejo"
+  selfie: "Agacharse gira la cámara"
+  flash: "Flash en la oscuridad"
+  show-location: "Coordenadas y dirección en la foto"
+  textures: "Texturas de bloque reales de textures.zip"
+  skins: "Skins reales en las figuras de jugadores"
+  mob-models: "Animales y monstruos como modelos reales con sus texturas de textures.zip, el resto como nube de partículas"
+  vanilla-textures: "Descargar una vez las texturas de bloque de Mojang (necesita rendering.vanilla-textures.accept-download)"
+  generated-textures: "Texturas de bloque generadas por Snapshot cuando falta textures.zip (sin configuración)"
+  album: "Álbum de fotos con copias"
+  search: "Buscar fotos propias por pie de foto"
+  captions: "Pies de foto"
+  collections: "Colecciones privadas de fotos"
+  gallery: "Galería pública de fotos con me gusta"
+  prints: "Copias de fotos de otros jugadores desde la galería"
+  postcards: "Postales con un saludo"
+  contest: "Concursos de fotos con votos y una recompensa"
+  admin-photos: "Fotos de admin desde cualquier posición y regalos de cámaras"
+  tutorial: "Tutorial en el menú principal"
+  rankings: "Clasificaciones de fotos y me gusta para Vystorm Boards (Core 0.67.0 o más nuevo)"
+placeholder:
+  photos: "Fotos en el álbum del jugador"
+  gallery_shown: "Fotos que el jugador expone en la galería"
+  gallery_max: "Fotos que puede exponer un jugador, 0 = sin límite"
+  gallery_likes: "Me gusta en las fotos expuestas del jugador"
+  collections: "Colecciones del jugador"
+  contest_running: "true o false: hay un concurso en marcha"
+  contest_theme: "Tema del concurso en marcha"
+  contest_ends_minutes: "Minutos hasta que termine el concurso"
+  contest_entries: "Participaciones en el concurso en marcha"
+  camera_cooldown: "Segundos hasta la próxima foto del jugador"
+feature-needs: "<red>Esto necesita “{name}” ({switch}), que está desactivado en este servidor."
+switch-names:
+  html-album: "Álbum HTML"
+  shutter-sound: "Sonido del disparador"
+  public-results: "Resultados del concurso en el chat para todos"
+  camera: "Fotos con cámara"
+  craftable: "Receta de la cámara"
+  film: "Coste de película"
+  saved-photos: "Fotos guardadas"
+  big-photos: "Fotos grandes"
+  photo-quality: "Calidad de foto"
+  camera-menu: "Menú de la cámara"
+  menu-key: "Menú de la cámara con la tecla F"
+  styles: "Estilos de película"
+  frames: "Marcos de foto"
+  timer: "Temporizador"
+  telephoto: "Teleobjetivo"
+  selfie: "Selfi"
+  flash: "Flash"
+  show-location: "Ubicación en la foto"
+  textures: "Texturas de bloques"
+  skins: "Skins de jugadores"
+  mob-models: "Modelos de criaturas"
+  vanilla-textures: "Texturas de bloques de Mojang"
+  generated-textures: "Texturas de bloques propias"
+  album: "Álbum"
+  search: "Búsqueda por pie de foto"
+  captions: "Pies de foto"
+  collections: "Colecciones privadas"
+  gallery: "Galería de fotos"
+  prints: "Copias de la galería"
+  postcards: "Postales"
+  contest: "Concurso de fotos"
+  admin-photos: "Fotos de admin"
+  tutorial: "Tutorial"
+  rankings: "Clasificaciones"
+config-error: "<red>config.yml no se cargó: error de YAML en {problem}. El archivo no se tocó y siguen activos los últimos ajustes buenos."
+status:
+  title: "<gold>Estado de Vystorm Snapshot"
+  textures-off: "<gray>Texturas de bloques: desactivadas (block-textures.enabled: false). Las fotos usan colores de mapa."
+  textures-missing: "<yellow>Texturas de bloques: faltan. Las fotos usan colores planos de mapa. Pon un textures.zip en {path} (assets/minecraft/textures/block, models/block y blockstates de un jar de cliente de Minecraft) y ejecuta /snapshot reload. O pon rendering.vanilla-textures.download: true y rendering.vanilla-textures.accept-download: true para que el plugin las descargue de Mojang."
+  textures-loading: "<gray>Texturas de bloques: cargando desde {path} ..."
+  textures-loaded: "<green>Texturas de bloques: {count} cargadas desde {path}."
+  textures-failed: "<red>Texturas de bloques: {path} no se pudo usar ({problem}). Siguen activas {count} texturas."
+  skins-off: "<gray>Skins de jugadores: desactivadas (rendering.player-skins: false)."
+  quality: "<gray>Calidad de foto: por defecto {quality}, opciones {levels}; hasta {budget} ms de servidor por tick, {jobs} foto(s) revelándose."
+  render: "<gray>Última foto: {format} {quality}, {rays} rayos, {ms} ms de servidor en {ticks} ticks ({per-tick} ms por tick), lista tras {seconds} s. Guardar los mapas: {save} ms."
+  skins-on: "<green>Skins de jugadores: activadas, {count} en caché, sin fallos."
+  skins-failure: "<yellow>Skins de jugadores: activadas, {count} en caché, {waiting} esperando otro intento. Último fallo hace {ago}: {problem}"
+  textures-hint: "<yellow>Aviso para admins: esta foto usa colores planos de mapa porque faltan las texturas de bloques. Pon un textures.zip en {path} y ejecuta /snapshot reload. /snapshot status muestra el estado. O deja que el plugin las descargue de Mojang: rendering.vanilla-textures.download: true y rendering.vanilla-textures.accept-download: true."
+  vanilla-off: "<gray>Descarga desde Mojang: desactivada (rendering.vanilla-textures.download: false)."
+  vanilla-consent: "<yellow>Descarga desde Mojang: esperando tu consentimiento. rendering.vanilla-textures.download: true está puesto; rendering.vanilla-textures.accept-download: true acepta el EULA de Minecraft (https://www.minecraft.net/eula) y deja que el plugin descargue el jar del cliente una vez."
+  vanilla-own-file: "<gray>Descarga desde Mojang: no hace falta, {path} es tu propio archivo y nunca se reemplaza."
+  vanilla-checking: "<gray>Descarga desde Mojang: consultando la lista de versiones de Mojang ..."
+  vanilla-downloading: "<gray>Descarga desde Mojang: Minecraft {version}, {percent} % de {size}."
+  vanilla-done: "<green>Descarga desde Mojang: hecha, texturas de Minecraft {version} del {date}."
+  vanilla-failed: "<red>Descarga desde Mojang: falló: {problem}. No hay más intentos hasta el próximo arranque o /snapshot reload."
+  vanilla-retrying: "<yellow>Descarga desde Mojang: falló: {problem}. Próximo intento en {time}."
+  textures-generated: "<green>Texturas de bloques: las generadas por Snapshot (no hay textures.zip en {path}). Para las texturas originales de Minecraft: menú de admin o /snapshot textures mojang."
+  textures-generated-rest: "<gray>Los bloques que textures.zip no cubre usan las texturas generadas por Snapshot."
+rankings:
+  photos:
+    label: "Fotos hechas"
+    description: "Fotos en el álbum del jugador"
+  likes:
+    label: "Me gusta en la galería"
+    description: "Me gusta en las fotos que el jugador expone en la galería"
+area-flag:
+  take-photos: "Fotografía"
+  take-photos-desc: "Deniega esta bandera para impedir que los jugadores de esta zona hagan fotos."
+
+qol:
+  remaining: "Postales que aún esperan: {count}."
+  tools: "Herramientas del álbum"
+  all-worlds: "Todos los mundos"
+  hub: "Hub"
+  community: "Comunidad"
+  clear: "Quitar filtros"
+  collect: "Recoger postales ({count})"
+  lose-likes: "¿Retirar esta foto y perder {count} me gusta?"
+  end: "¿Terminar el concurso?"
+  end-console: "{contest}. Para terminar la votación, ejecuta /snapshot contest end confirm."
+  capture: "Hacer foto"
+storage-error: "Error al guardar. Contacta con el staff del servidor."
+camera-full: "{player} necesita una casilla libre en el inventario."
+gallery-required: "Participar en el concurso requiere una galería disponible."
+photo-removed: "El staff quitó la foto #{map} de la galería y del concurso."
+capture-options: "Tamaño: 1x1–8x8. Calidad: normal, fine, finer, finest."
+postcard-collected: "Recogiste {count} postales."
+timer-cancelled: "Temporizador cancelado. No se gastó película."
+missing-tile: "Falta el mapa #{map}."
+film-refund: "Se devolvieron {count} películas de una foto interrumpida."
+prints-waiting: "{count} copias esperando. Haz sitio y abre tu álbum para recogerlas."
+temporary-photo: "Guardar fotos está desactivado. Esta imagen dura hasta el reinicio."
+tile-browser: "Mayús + clic derecho para elegir una pieza"
+photo-queued: "Posición en la cola {position}. Pulsa el disparador otra vez para cancelar."
+shared-by: "Compartido por {player}"
+select-photos: "Elegir fotos del álbum"
+save-selection: "Añadir fotos elegidas ({count})"
+name-error: "Elige un nombre único de 1–24 letras, números, guiones bajos o guiones."
+format-fallback: "Ese formato no está disponible. La cámara usa ahora {format}. Pulsa el disparador para continuar."
+gallery-held: "Retenida por el staff: {reason}"
+gallery-released: "Foto liberada para publicarse."
+moderation-reason: "¿Por qué se retiene esta foto?"
+postcard-blocked: "Este destinatario no acepta tus postales."
+postcard-limit-time: "Límite de {max} al día. Próxima postal en {minutes} min."
+postcard-preview: "Agacharse + clic derecho para ver la imagen entera"
+preview-photo: "Vista previa de la foto"
+likes-summary: "Foto #{map}: {count} me gusta nuevos"
+replace-entry: "¿Reemplazar la participación #{map}? Se perderán sus {votes} votos y su hora de entrada."
+partial-print: "¿Imprimir las {count} piezas disponibles de {total}?"
+storage-summary: "{maps} mapas guardados, {bytes} bytes de imágenes PNG."
+archive-preview: "¿Archivar los mapas {maps}? Galería {gallery}, concurso {contest}, colecciones {albums}."
+archived: "Mapas archivados: {maps}."
+entry-withdrawn: "Participación #{map} retirada del concurso."
+film-waiting: "{count} películas devueltas esperando. Haz sitio y abre tu álbum."
+textures:
+  menu-mojang: "Cargar texturas de Mojang"
+  menu-own: "Texturas propias"
+  menu-status: "Estado de las texturas"
+  eula: "Las texturas de bloque originales de Minecraft vienen de Mojang. Al cargarlas tú, el dueño del servidor, aceptas el EULA de Minecraft (https://www.minecraft.net/eula). El plugin descarga el jar del cliente una vez (unos 40 MB), guarda solo las texturas de bloque (unos 2 MB) en este servidor y no las envía a ninguna parte."
+  console-confirm: "<yellow>Ejecuta /snapshot textures mojang confirm para aceptar e iniciar la descarga."
+  mojang-started: "<green>Texturas originales: descarga desde Mojang iniciada. Hasta que termine, las fotos usan las texturas propias de Snapshot. /snapshot status muestra el progreso."
+  own-file-kept: "<yellow>Tu propio {path} está en uso y nunca se reemplaza; quítalo o renómbralo para que el plugin descargue las texturas de Mojang."
+  own-active: "<green>Las fotos vuelven a usar las texturas generadas por Snapshot. Las texturas de Mojang descargadas se apartaron en la carpeta de caché; volver a cargarlas no necesita una nueva descarga."
+  own-file-in-use: "<yellow>Las fotos siguen usando tu propio {path}. Quita o renombra ese archivo para ver las texturas generadas por Snapshot."
+  usage: "<gray>/snapshot textures mojang: texturas originales de Mojang (pregunta antes) · /snapshot textures own: texturas propias de Snapshot"
+html-album:
+  classic: "Todas las funciones"
+  confirm-all: "¿Imprimir los {maps} mapas por {price}?"
+  print-yes: "Imprimir"
+  print-no: "Cancelar"

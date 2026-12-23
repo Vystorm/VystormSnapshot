@@ -27,7 +27,7 @@ import org.junit.jupiter.api.Test;
 
 /** {@code /snapshot status} and the one-time admin hint about missing block textures (1.20.3). Any thread. */
 class StatusTest {
-    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn");
+    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn");
     private static final List<String> KEYS = List.of("title", "textures-off", "textures-missing", "textures-loading", "textures-loaded",
             "textures-failed", "skins-off", "skins-on", "skins-failure", "textures-hint",
             "vanilla-off", "vanilla-consent", "vanilla-own-file", "vanilla-checking", "vanilla-downloading", "vanilla-done", "vanilla-failed", "vanilla-retrying");

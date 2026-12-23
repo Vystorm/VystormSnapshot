@@ -340,6 +340,7 @@ panel:
   add-held: "Adicionar foto da mão"
 feature-off: "<red>Este recurso está desligado neste servidor."
 switches:
+  html-album: "Álbum como tela HTML com suas fotos reais (Core 0.90.0); desligado: o menu"
   shutter-sound: "Jogadores próximos ouvem o obturador"
   public-results: "Anunciar os vencedores aos fotógrafos"
   camera: "O plugin inteiro: a câmera, seus menus e comandos"
@@ -386,6 +387,7 @@ placeholder:
   camera_cooldown: "Segundos até a próxima foto do jogador"
 feature-needs: "<red>Isto precisa de “{name}” ({switch}), que está desligado neste servidor."
 switch-names:
+  html-album: "Álbum HTML"
   shutter-sound: "Som do obturador"
   public-results: "Resultados públicos do concurso"
   camera: "Fotos da câmera"
@@ -510,3 +512,8 @@ textures:
   own-active: "<green>As fotos voltam a usar as texturas geradas pelo Snapshot. As texturas da Mojang baixadas foram guardadas na pasta cache; carregá-las de novo não precisa de novo download."
   own-file-in-use: "<yellow>As fotos continuam usando seu próprio {path}. Remova ou renomeie esse arquivo para ver as texturas geradas pelo Snapshot."
   usage: "<gray>/snapshot textures mojang: texturas originais da Mojang (pergunta antes) · /snapshot textures own: texturas do Snapshot"
+html-album:
+  classic: "Todas as funções"
+  confirm-all: "Imprimir os {maps} mapas por {price}?"
+  print-yes: "Imprimir"
+  print-no: "Cancelar"

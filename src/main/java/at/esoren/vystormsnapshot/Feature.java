@@ -48,6 +48,8 @@ public enum Feature {
     /** Off by default (1.20.3): fetch the block textures from Mojang; also needs rendering.vanilla-textures.accept-download. */
     VANILLA_TEXTURES("rendering.vanilla-textures.download", false),
     ALBUM("album.enabled"),
+    /** 1.28.0: the album as an HTML screen with the real pictures (Core 0.90.0 or newer); off = the menu as before. */
+    HTML_ALBUM("album.html-screen"),
     SEARCH("caption-search.enabled"),
     CAPTIONS("captions.enabled"),
     COLLECTIONS("collections.enabled"),

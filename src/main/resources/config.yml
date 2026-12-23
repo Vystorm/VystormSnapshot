@@ -162,6 +162,10 @@ self-timer:
 # new photos are still added to it.
 album:
   enabled: true
+  # 1.28.0: with Vystorm Core 0.90.0 or newer the album opens as an HTML screen showing your real photos, six per
+  # page, with print, postcard and gallery buttons. Players whose client cannot show it get the menu below as before.
+  # false: always the menu.
+  html-screen: true
 # /snapshot search TEXT finds own photos by caption (needs album.enabled). Off: the command is switched off.
 caption-search:
   enabled: true

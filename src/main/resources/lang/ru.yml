@@ -340,6 +340,7 @@ panel:
   add-held: "Добавить фото из руки"
 feature-off: "<red>Эта функция выключена на этом сервере."
 switches:
+  html-album: "Альбом как HTML-экран с твоими настоящими фото (Core 0.90.0); выкл.: меню"
   shutter-sound: "Игроки поблизости слышат затвор"
   public-results: "Объявлять победителей всем фотографам"
   camera: "Весь плагин: камера, её меню и команды"
@@ -386,6 +387,7 @@ placeholder:
   camera_cooldown: "Секунд до следующего фото игрока"
 feature-needs: "<red>Для этого нужна функция «{name}» ({switch}), а она отключена на этом сервере."
 switch-names:
+  html-album: "HTML-альбом"
   shutter-sound: "Звук затвора"
   public-results: "Публичные результаты конкурса"
   camera: "Фото с камеры"
@@ -510,3 +512,8 @@ textures:
   own-active: "<green>Фото снова используют собственные текстуры Snapshot. Скачанные текстуры Mojang отложены в папку cache; для повторного включения новая загрузка не нужна."
   own-file-in-use: "<yellow>Фото по-прежнему используют ваш {path}. Удалите или переименуйте файл, чтобы увидеть текстуры Snapshot."
   usage: "<gray>/snapshot textures mojang: оригинальные текстуры от Mojang (сначала спросит) · /snapshot textures own: текстуры Snapshot"
+html-album:
+  classic: "Все функции"
+  confirm-all: "Напечатать все {maps} карт за {price}?"
+  print-yes: "Напечатать"
+  print-no: "Отмена"

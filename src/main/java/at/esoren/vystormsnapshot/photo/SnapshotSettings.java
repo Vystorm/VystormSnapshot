@@ -6,7 +6,6 @@ import at.esoren.vystormsnapshot.SnapshotPlugin;
 import at.esoren.vystormsnapshot.camera.internal.Format;
 import at.esoren.vystormsnapshot.camera.internal.Quality;
 import at.esoren.vystormsnapshot.camera.internal.Style;
-import at.esoren.vystormsnapshot.photo.storage.YamlCheck;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -67,8 +66,8 @@ public final class SnapshotSettings {
      * Start and reload read config.yml through here. A file with a YAML error is never saved over: it is reported and
      * left as it is (jar defaults at start, the last good settings on a reload). Returns the problem or null.
      */
-    static String readConfig(org.bukkit.plugin.java.JavaPlugin plugin, boolean reload) {
-        String problem = YamlCheck.readConfig(plugin, reload);
+    static String readConfig(Vystorm.vystorm_core.config.YamlFilesInterface yaml, org.bukkit.plugin.java.JavaPlugin plugin) {
+        String problem = yaml.safeReload(plugin);
         if (problem == null && captionDefaults(plugin.getConfig())) plugin.saveConfig();
         return problem;
     }
@@ -78,7 +77,7 @@ public final class SnapshotSettings {
 
     /** Internal, not API. */
     public String load() {
-        String problem = readConfig(plugin.host, configLoaded);
+        String problem = readConfig(plugin.core().data().yaml(), plugin.host);
         if (problem != null && configLoaded) return problem;
         configLoaded = true;
         Feature.Switches before = plugin.switches();

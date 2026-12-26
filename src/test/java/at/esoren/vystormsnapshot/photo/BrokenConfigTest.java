@@ -2,7 +2,6 @@ package at.esoren.vystormsnapshot.photo;
 
 import at.esoren.vystormsnapshot.SnapshotPlugin;
 import at.esoren.vystormsnapshot.TestCore;
-import at.esoren.vystormsnapshot.photo.storage.YamlCheck;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -30,6 +29,8 @@ class BrokenConfigTest {
     static final String BROKEN = "camera:\n  enabled: true\n  material: SPYGLASS\n film PAPER\ncooldown-seconds: 5\n";
 
     @TempDir Path folder;
+    /** Core's YAML part (0.91.0): reads config.yml strictly. */
+    final Vystorm.vystorm_core.config.YamlFilesInterface yaml = spy(new Vystorm.vystorm_core.config.YamlFilesInterface() {});
     final List<LogRecord> logged = new ArrayList<>();
 
     /** The plugin with Bukkit's JavaPlugin config behaviour: reloadConfig() swallows parse errors and leaves an empty config. */
@@ -49,6 +50,11 @@ class BrokenConfigTest {
         doAnswer(call -> { config[0] = bukkitLoad(file); return null; }).when(plugin.host).reloadConfig();
         doAnswer(call -> { if (config[0] == null) config[0] = bukkitLoad(file); return config[0]; }).when(plugin.host).getConfig();
         doAnswer(call -> { config[0].save(file); return null; }).when(plugin.host).saveConfig();
+        var core = TestCore.api();
+        var data = mock(Vystorm.vystorm_core._coreMethods.dataStorage.DataStorageInterface.class);
+        when(core.data()).thenReturn(data);
+        when(data.yaml()).thenReturn(yaml);
+        try { set(plugin, "core", core); } catch (Exception failure) { throw new IllegalStateException(failure); }
         return plugin;
     }
 
@@ -66,19 +72,20 @@ class BrokenConfigTest {
         SnapshotPlugin plugin = plugin();
         for (boolean reload : new boolean[]{false, true}) {
             logged.clear();
-            String problem = SnapshotSettings.readConfig(plugin.host, reload);
+            String problem = SnapshotSettings.readConfig(yaml, plugin.host);
             assertNotNull(problem, "the error is reported");
             assertArrayEquals(before, Files.readAllBytes(file), "config.yml was changed (reload=" + reload + ")");
             assertEquals(1, logged.stream().filter(r -> r.getLevel() == Level.SEVERE).count(), "one SEVERE line per load");
             assertTrue(logged.getFirst().getMessage().contains("line 4, column"), logged.getFirst().getMessage());
         }
         verify(plugin.host, never()).saveConfig();
+        verify(yaml, times(2)).safeReload(plugin.host);
     }
 
     @Test void givenValidConfigWithoutCaptionLength_whenRead_thenTheDefaultIsStillAdded() throws Exception {
         Path file = folder.resolve("config.yml");
         Files.writeString(file, "cooldown-seconds: 5\n", StandardCharsets.UTF_8);
-        assertNull(SnapshotSettings.readConfig(plugin().host, false));
+        assertNull(SnapshotSettings.readConfig(yaml, plugin().host));
         assertEquals(80, YamlConfiguration.loadConfiguration(file.toFile()).getInt("captions.max-length"));
     }
 
@@ -99,14 +106,20 @@ class BrokenConfigTest {
             assertTrue(YamlConfiguration.loadConfiguration(new File("src/main/resources/lang/" + code + ".yml")).getString("config-error", "").contains("{problem}"), code);
     }
 
-    @Test void givenBrokenYaml_whenDescribed_thenLineColumnAndProblemAreNamed() throws Exception {
-        Path file = folder.resolve("data.yml");
+    @Test void givenBrokenAlbumYaml_whenRepairIsAsked_thenLineColumnAndProblemAreNamedAndTheRowsStay() throws Exception {
+        Path file = folder.resolve("album.yml");
+        var album = new at.esoren.vystormsnapshot.ui.Album(file, Logger.getAnonymousLogger(),
+                Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.compat.PlatformCompatInterface.DEFAULT);
+        var owner = java.util.UUID.randomUUID();
+        album.add(new at.esoren.vystormsnapshot.ui.Album.Entry(1, owner, "Pat", "world", "", "", ""));
         Files.writeString(file, BROKEN, StandardCharsets.UTF_8);
-        String problem = YamlCheck.problem(file.toFile());
-        assertTrue(problem.matches("line 4, column \\d+: .+"), problem);
-        assertNull(YamlCheck.problem(folder.resolve("missing.yml").toFile()));
-        Files.writeString(file, "a: 1\n", StandardCharsets.UTF_8);
-        assertNull(YamlCheck.problem(file.toFile()));
+        var failure = assertThrows(org.bukkit.configuration.InvalidConfigurationException.class, () -> album.reloadRepaired(yaml));
+        assertTrue(failure.getMessage().matches("line 4, column \\d+: .+"), failure.getMessage());
+        verify(yaml).loadStrict(file.toFile());
+        assertEquals(owner, album.entry(1).photographer(), "the live rows stay");
+        Files.delete(file);
+        assertThrows(java.io.FileNotFoundException.class, () -> album.reloadRepaired(yaml), "a missing file is no empty album");
+        assertEquals(owner, album.entry(1).photographer());
     }
 
     private static void set(Object target, String name, Object value) throws Exception {

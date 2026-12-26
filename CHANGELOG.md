@@ -1,3 +1,8 @@
+## 1.29.0 — 2026-12-26
+
+- Needs Vystorm Core 0.91.0 or newer.
+- YAML error handling now comes from Vystorm Core: a config.yml with a typo is still left as it is and reported with line and column, and `/snapshot reload album|gallery` still names the line and column of a typo and keeps the photos in use.
+
 ## 1.28.0 — 2026-12-23
 
 - The album can open as an HTML screen (with Vystorm Core 0.90.0 or newer): your photos appear as the real pictures, six per page, big photos with their parts side by side, each with its date and caption. Buttons under each photo print one map or the whole photo, send it as a postcard and put it in the gallery; caption search and page buttons sit at the top and bottom. The buttons do exactly what the album menu does, with the same film cost and messages.

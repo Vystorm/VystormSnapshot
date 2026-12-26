@@ -364,10 +364,10 @@ class AnnoyanceTest {
         var owner = UUID.randomUUID();
         album.add(new Album.Entry(1, owner, "Pat", "world", "", "", ""));
         Files.writeString(path, "photos: {2: {by: invalid}}");
-        assertThrows(IllegalArgumentException.class, album::reloadRepaired);
+        assertThrows(IllegalArgumentException.class, () -> album.reloadRepaired(Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT));
         assertEquals(owner, album.entry(1).photographer());
         Files.writeString(path, "photos: {'2': {by: '" + owner + "'}}");
-        album.reloadRepaired();
+        album.reloadRepaired(Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertNull(album.entry(1));
         assertEquals(owner, album.entry(2).photographer());
     }

@@ -2,7 +2,6 @@ package at.esoren.vystormsnapshot.ui;
 
 import at.esoren.vystormsnapshot.SnapshotPlugin;
 import at.esoren.vystormsnapshot.photo.SnapshotThreads;
-import at.esoren.vystormsnapshot.photo.storage.YamlCheck;
 
 import Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface;
 import Vystorm.vystorm_core.compat.InventoryCompatInterface;
@@ -109,9 +108,9 @@ public final class Gallery {
     }
 
     /** Internal, not API. */
-    public synchronized void reloadRepaired() throws IOException, org.bukkit.configuration.InvalidConfigurationException {
+    public synchronized void reloadRepaired(Vystorm.vystorm_core.config.YamlFilesInterface yaml) throws IOException, org.bukkit.configuration.InvalidConfigurationException {
         if (dirty) throw new IOException("Gallery has pending writes");
-        var verified = YamlCheck.repaired(file, "exhibits");
+        var verified = Album.repaired(yaml, file, "exhibits");
         exhibits.clear();
         holds.clear();
         broken = null;

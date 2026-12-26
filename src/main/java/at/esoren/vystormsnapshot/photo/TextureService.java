@@ -279,7 +279,7 @@ public final class TextureService {
 
     /** Re-reads config.yml first: a file with a YAML error is never saved over. */
     private boolean setTextureKeys(CommandSender sender, boolean mojang) {
-        String problem = SnapshotSettings.readConfig(plugin.host, true);
+        String problem = SnapshotSettings.readConfig(plugin.core().data().yaml(), plugin.host);
         if (problem != null) { plugin.language().send(sender, "config-error", "problem", problem); return false; }
         var config = plugin.host.getConfig();
         config.set("rendering.vanilla-textures.download", mojang);

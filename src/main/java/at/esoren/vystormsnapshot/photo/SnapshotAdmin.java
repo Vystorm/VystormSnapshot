@@ -7,7 +7,6 @@ import at.esoren.vystormsnapshot.camera.internal.Format;
 import at.esoren.vystormsnapshot.camera.internal.Optics;
 import at.esoren.vystormsnapshot.camera.internal.Quality;
 import at.esoren.vystormsnapshot.camera.internal.Style;
-import at.esoren.vystormsnapshot.photo.storage.YamlCheck;
 import at.esoren.vystormsnapshot.render.PhotoJob;
 
 import Vystorm.vystorm_core.compat.dialog.DialogButton;
@@ -119,8 +118,8 @@ public final class SnapshotAdmin {
     public void repair(CommandSender sender, String target, String id) {
         try {
             switch (target.toLowerCase(Locale.ROOT)) {
-                case "album" -> plugin.album().reloadRepaired();
-                case "gallery" -> plugin.gallery().reloadRepaired();
+                case "album" -> plugin.album().reloadRepaired(plugin.core().data().yaml());
+                case "gallery" -> plugin.gallery().reloadRepaired(plugin.core().data().yaml());
                 case "map" -> {
                     int map = Integer.parseInt(id);
                     MapView view = Bukkit.getMap(map);
@@ -132,7 +131,9 @@ public final class SnapshotAdmin {
             }
             plugin.language().send(sender, "reloaded");
         } catch (IOException | org.bukkit.configuration.InvalidConfigurationException | IllegalArgumentException invalid) {
-            plugin.language().send(sender, "config-error", "problem", YamlCheck.describe(invalid));
+            // a YAML error already reads "line L, column C: problem" (Core's strict load); other failures name the bad row
+            plugin.language().send(sender, "config-error", "problem",
+                    String.valueOf(invalid.getMessage()).strip().replaceFirst("^[\\w.$]+(Exception|Error):\\s*", ""));
         }
     }
 

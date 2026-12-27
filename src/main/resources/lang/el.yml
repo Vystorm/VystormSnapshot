@@ -1,0 +1,522 @@
+photo-caption: "<gray>Λεζάντα: "
+album-caption-hint: "<gray>Κράτα μια εκτύπωση: /snapshot caption TEXT"
+caption-missing: "<gray>Κράτα μία από τις φωτογραφίες Snapshot στο κύριο χέρι σου."
+caption-not-owner: "<gray>Μόνο ο φωτογράφος μπορεί να αλλάξει αυτή τη λεζάντα."
+caption-invalid: "<gray>Χρησιμοποίησε το πολύ {max} χαρακτήρες, χωρίς κωδικούς ελέγχου ή μορφοποίησης."
+caption-unavailable: "<gray>Το άλμπουμ δεν μπόρεσε να αποθηκευτεί. Η λεζάντα σου δεν άλλαξε."
+caption-saved: "<gray>Η λεζάντα αποθηκεύτηκε για ολόκληρη τη φωτογραφία. Οι μελλοντικές εκτυπώσεις την περιλαμβάνουν."
+caption-cleared: "<gray>Η λεζάντα αφαιρέθηκε από ολόκληρη τη φωτογραφία."
+album-title-world: "Άλμπουμ: {world} ({count}) · {page}/{pages}"
+camera-name: "<gold>Κάμερα"
+camera-lore-left: "<gray>Αριστερό κλικ για φωτογραφία"
+camera-lore-right: "<gray>Δεξί κλικ για φωτογραφία"
+photo-name: "<gold>Φωτογραφία"
+photo-lore: "<gray>📷 {player} · {world} · {date}"
+developing: "<gray>📷 Εμφάνιση …"
+developing-lowered: "<gray>📷 Εμφάνιση … αυτή η μεγάλη φωτογραφία τραβιέται σε χαμηλότερη ποιότητα ({quality})."
+camera-lore-quality: "<gray>Ποιότητα: <white>{quality}"
+quality-normal: "<yellow>Κανονική ποιότητα"
+quality-fine: "<yellow>Καλή ποιότητα"
+quality-finer: "<yellow>Καλύτερη ποιότητα"
+quality-finest: "<yellow>Άριστη ποιότητα"
+done: "<green>📷 Η φωτογραφία σου είναι έτοιμη."
+cooldown: "<red>Η κάμερα κουρδίζεται ακόμη ({seconds} δ)."
+busy: "<red>Πολλές φωτογραφίες εμφανίζονται τώρα, δοκίμασε ξανά σε λίγο."
+no-film: "<red>Χρειάζεσαι {film} για να βγάλεις φωτογραφία."
+denied: "<red>Δεν έχεις άδεια για αυτό."
+reloaded: "<green>Το Vystorm Snapshot επαναφορτώθηκε."
+unknown-player: "<red>Ο παίκτης δεν βρέθηκε."
+given: "<green>Η κάμερα δόθηκε στον {player}."
+usage-capture: "<gray>/snapshot capture WORLD X Y Z YAW PITCH [WxH] [QUALITY]"
+unknown-world: "<red>Άγνωστος κόσμος: {world} <gray>Πάτα Tab για να δεις τις έγκυρες τιμές."
+captured: "<green>Η φωτογραφία είναι έτοιμη: ID χαρτών {ids}. Αρχεία: photos/ID.png. Πρώτη εκτύπωση: /give @p filled_map[map_id={id}]"
+photo-name-part: "<gold>Φωτογραφία <gray>({part})"
+photo-where: "<dark_gray>{where}"
+done-big: "<green>📷 Η φωτογραφία σου {format} είναι έτοιμη: {maps} χάρτες, κρέμασέ τους δίπλα-δίπλα."
+hold-camera: "<red>Κράτα την κάμερά σου στο κύριο χέρι."
+usage-format: "<gray>/snapshot format FORMAT – διαθέσιμα: {formats}"
+format-set: "<green>Η κάμερα ορίστηκε σε {format} · {maps}"
+album-title: "Άλμπουμ ({count})"
+album-reprint: "<yellow>Αριστερό κλικ για νέα εκτύπωση"
+album-caption-key: "<yellow>Ctrl+Q: επεξεργασία λεζάντας"
+album-postcard-key: "<yellow>Q: αποστολή ως καρτ ποστάλ"
+album-title-page: "Άλμπουμ ({count}) · σελίδα {page}/{pages}"
+album-reprint-all: "<yellow>Shift-κλικ για νέα εκτύπωση ολόκληρης της εικόνας · {maps}"
+album-previous: "<yellow>« Σελίδα {page}"
+album-next: "<yellow>Σελίδα {page} »"
+camera-lore-settings: "<gray>Φιλμ: <white>{style}</white> · {format} · <white>{frame}"
+camera-lore-menu: "<dark_gray>Πλήκτρο αλλαγής χεριού (F): μενού κάμερας"
+camera-lore-sneak-menu: "<dark_gray>Σκύψιμο + δεξί κλικ: μενού κάμερας"
+camera-lore-timer: "<gray>Χρονοδιακόπτης: <white>{seconds} δ"
+camera-menu-timer: "<yellow>Χρονοδιακόπτης {seconds} δ <gray>(μπες στο κάδρο)"
+camera-menu-timer-off: "<yellow>Χωρίς χρονοδιακόπτη"
+timer-countdown: "<gold>📷 Χρονοδιακόπτης: <yellow>{seconds}</yellow> … Πάτα ξανά το κλείστρο για ακύρωση."
+timer-running: "<gray>Ο χρονοδιακόπτης τρέχει ήδη."
+camera-menu-title: "Κάμερα"
+camera-menu-format: "<yellow>Μορφή {format} <gray>({maps} χάρτες)"
+camera-menu-album: "<yellow>Άλμπουμ"
+camera-menu-gallery: "<yellow>Γκαλερί"
+style-color: "<yellow>Έγχρωμο"
+style-black-white: "<yellow>Ασπρόμαυρο"
+style-sepia: "<yellow>Σέπια"
+style-vintage: "<yellow>Vintage"
+style-noir: "<yellow>Νουάρ"
+style-vivid: "<yellow>Ζωηρό"
+frame-none: "<yellow>Χωρίς πλαίσιο"
+frame-white: "<yellow>Λευκό πλαίσιο"
+frame-black: "<yellow>Μαύρο πλαίσιο"
+album-publish: "<aqua>Δεξί κλικ για έκθεση στη γκαλερί"
+album-published: "<light_purple>Στη γκαλερί · ❤ {likes} <gray>(δεξί κλικ για απόσυρση)"
+gallery-title: "Γκαλερί ({count}) · {page}/{pages}"
+gallery-title-player: "Φωτογραφίες του {player} ({count}) · {page}/{pages}"
+gallery-likes: "<red>❤ <gray>{likes}"
+gallery-likes-yours: "<red>❤ <gray>{likes} (σου αρέσει)"
+gallery-like: "<yellow>Κλικ για «μου αρέσει»"
+gallery-unlike: "<yellow>Κλικ για να πάρεις πίσω το «μου αρέσει»"
+gallery-print: "<yellow>Shift-κλικ για εκτύπωση · {maps}"
+gallery-remove: "<red>Shift-δεξί κλικ για απόσυρση"
+gallery-sort-new: "<yellow>Πρώτα τα νεότερα"
+gallery-sort-top: "<yellow>Πρώτα τα πιο αγαπημένα"
+gallery-sort-hint: "<gray>Κλικ για εναλλαγή"
+gallery-published: "<green>Η φωτογραφία σου εκτίθεται πλέον στη γκαλερί."
+gallery-taken-down: "<gray>Η φωτογραφία αποσύρθηκε από τη γκαλερί."
+gallery-full: "<red>Εκθέτεις ήδη {max} φωτογραφίες, απόσυρε πρώτα μία."
+gallery-liked-by: "<red>❤ <gray>Στον {player} αρέσει η φωτογραφία σου."
+gallery-own: "<gray>Αυτή είναι η δική σου φωτογραφία."
+gallery-broken: "<red>Η γκαλερί φωτογραφιών είναι κλειστή για συντήρηση."
+gallery-broken-admin: "<red>Η γκαλερί φωτογραφιών είναι ανενεργή: το gallery.yml δεν μπόρεσε να διαβαστεί και κρατήθηκε ως photos/{file}. Διόρθωσέ το, μετονόμασέ το ξανά σε gallery.yml και κάνε επανεκκίνηση."
+menu-album: "Άλμπουμ φωτογραφιών"
+menu-album-desc: "Οι φωτογραφίες σου: εκτύπωσέ τες ξανά ή βάλε τες στη γκαλερί"
+menu-gallery: "Γκαλερί φωτογραφιών"
+menu-gallery-desc: "Οι φωτογραφίες όλων των παικτών, πρώτα οι νεότερες ή οι πιο αγαπημένες"
+menu-photos: "<yellow>Φωτογραφίες του {player}"
+menu-photos-lore: "<gray>{count} φωτογραφίες στη γκαλερί"
+
+# Το /snapshot μέσω Vystorm Core: περιγραφή, βοήθεια και συμπλήρωση με Tab ανά παίκτη. Τα "aliases" στο commands.snapshot είναι
+# πρόσθετες βασικές εντολές (σε όλο τον διακομιστή, ο διαχειριστής επιλέγει τις γλώσσες: ρύθμιση Core commands.localized-aliases)· τα "name"
+# και "aliases" μιας υποεντολής γίνονται δεκτά σε κάθε γλώσσα, τα αγγλικά λειτουργούν πάντα.
+commands:
+  snapshot:
+    description: "Φωτογραφίες κάμερας: άλμπουμ, μενού κάμερας, γκαλερί και μορφή φωτογραφίας"
+    aliases: []
+    sub:
+      albums:
+        name: albums
+        aliases: []
+        description: "Δημιούργησε ιδιωτικά άλμπουμ και μοιράσου τα με επιλεγμένους παίκτες."
+        args:
+          action: ACTION
+      search:
+        name: search
+        aliases: []
+        description: "Αναζήτηση λεζαντών στο δικό σου άλμπουμ"
+        args:
+          text: TEXT
+      album:
+        name: album
+        aliases: []
+        description: "Άνοιγμα του άλμπουμ φωτογραφιών σου, προαιρετικά φιλτραρισμένου ανά κόσμο"
+        args:
+          world: WORLD
+      contest:
+        name: contest
+        aliases: []
+        description: "Διαγωνισμός φωτογραφίας: ψήφισε και υπέβαλε μια φωτογραφία"
+        sub:
+          start:
+            name: start
+            aliases: []
+            description: "Έναρξη διαγωνισμού φωτογραφίας"
+            args:
+              hours: HOURS
+              theme: THEME
+          end:
+            name: end
+            aliases: []
+            description: "Επιβεβαίωση πριν τον πρόωρο τερματισμό της ψηφοφορίας"
+            args:
+              confirm: "confirm"
+      camera:
+        name: camera
+        aliases: []
+        description: "Στυλ φιλμ, μορφή και πλαίσιο της κάμερας στο χέρι σου"
+      gallery:
+        sub:
+          release:
+            name: release
+            aliases: []
+            description: "Αποδέσμευση μιας φωτογραφίας υπό έλεγχο"
+            args:
+              map: ID
+        name: gallery
+        aliases: []
+        description: "Φωτογραφίες που εκθέτουν όλοι ή ενός παίκτη"
+        args:
+          player: PLAYER
+      format:
+        name: format
+        aliases: []
+        description: "Μορφή φωτογραφίας της κάμερας στο χέρι σου (π.χ. 2x1)"
+        args:
+          format: WxH
+      postcard:
+        name: postcard
+        aliases: []
+        description: "Αποστολή αντιγράφου της φωτογραφίας που κρατάς με έναν χαιρετισμό"
+        args:
+          player: PLAYER
+          text: TEXT
+      postcards:
+        name: postcards
+        aliases: []
+        description: "Παραλαβή καρτ ποστάλ που σε περιμένουν"
+      caption:
+        name: caption
+        aliases: []
+        description: "Ορισμός λεζάντας για τη φωτογραφία που κρατάς· χωρίς κείμενο για διαγραφή"
+        args:
+          text: TEXT
+      give:
+        name: give
+        aliases: []
+        description: "Δώσε μια κάμερα στον εαυτό σου ή σε έναν παίκτη"
+        args:
+          player: PLAYER
+      capture-form:
+        name: capture-form
+        aliases: []
+        description: "Άνοιγμα της φόρμας λήψης φωτογραφιών διαχειριστή"
+      capture:
+        name: capture
+        aliases: []
+        description: "Βγάλε φωτογραφία από οποιαδήποτε θέση, π.χ. για πίνακες spawn"
+        args:
+          world: WORLD
+          x: X
+          "y": "Y"
+          z: Z
+          yaw: YAW
+          pitch: PITCH
+          format: WxH
+          quality: QUALITY
+      textures:
+        name: "textures"
+        aliases: []
+        description: "Textures μπλοκ: φόρτωσε τα πρωτότυπα από τη Mojang ή γύρνα στα δικά του Snapshot"
+      status:
+        name: "status"
+        aliases: []
+        description: "Textures μπλοκ και skins παικτών: τι χρησιμοποιούν τώρα οι φωτογραφίες"
+      reload:
+        name: reload
+        aliases: []
+        description: "Επαναφόρτωση αρχείων ρυθμίσεων και γλώσσας"
+
+album-title-search: "<gold>Αναζήτηση: {count} χάρτες ({page}/{pages})"
+capture-unloaded: "<red>Το chunk της κάμερας δεν είναι φορτωμένο. Επισκέψου τη θέση πριν βγάλεις φωτογραφία από την κονσόλα."
+
+# Δωρεάν έκδοση λειτουργίας: συλλογές
+collections:
+  title: "Άλμπουμ φωτογραφιών"
+  description: "Δημιούργησε ιδιωτικά άλμπουμ και μοιράσου τα με επιλεγμένους παίκτες."
+  create: "Δημιουργία άλμπουμ"
+  name-prompt: "Όνομα άλμπουμ: 1–24 γράμματα, ψηφία, _ ή -"
+  title-prompt: "Τίτλος άλμπουμ (έως 64 χαρακτήρες)"
+  player-prompt: "Παίκτης με τον οποίο θα μοιραστείς αυτό το άλμπουμ"
+  summary: "{name} · {count} φωτογραφίες"
+  previous: "Προηγούμενη σελίδα"
+  next: "Επόμενη σελίδα"
+  back: "Πίσω στα άλμπουμ"
+  add-held: "Προσθήκη της φωτογραφίας στο κύριο χέρι σου"
+  rename: "Επεξεργασία τίτλου άλμπουμ"
+  sharing: "Διαχείριση κοινής χρήσης"
+  share: "Κοινή χρήση με έναν παίκτη"
+  revoke: "Κλικ για άμεση ανάκληση της πρόσβασης"
+  delete: "Διαγραφή άλμπουμ"
+  delete-confirm: "Διαγραφή αυτού του άλμπουμ και των αδειών κοινής χρήσης του; Οι αρχικές φωτογραφίες και οι υπάρχουσες εκτυπώσεις διατηρούνται."
+  photo-owner: "Κλικ: εκτύπωση ολόκληρης της φωτογραφίας. Shift-κλικ: αφαίρεση από αυτό το άλμπουμ."
+  photo-reader: "Κλικ για εκτύπωση ολόκληρης της φωτογραφίας."
+  result-saved: "<green>Το άλμπουμ αποθηκεύτηκε."
+  result-missing: "<red>Το άλμπουμ ή η φωτογραφία δεν βρέθηκε."
+  result-denied: "<red>Δεν έχεις πρόσβαση σε αυτό το άλμπουμ ή τη φωτογραφία."
+  result-invalid: "<red>Μη έγκυρο ή διπλό όνομα, τίτλος ή φωτογραφία. Χρησιμοποίησε μια φωτογραφία που τράβηξες εσύ."
+  result-limit: "<red>Συμπληρώθηκε το όριο: 20 άλμπουμ, 200 φωτογραφίες ανά άλμπουμ, 32 παίκτες κοινής χρήσης."
+  result-unavailable: "<red>Ο χώρος αποθήκευσης άλμπουμ δεν είναι διαθέσιμος. Δεν αποθηκεύτηκε καμία αλλαγή."
+  usage: "/snapshot albums [create ΟΝΟΜΑ | open ΟΝΟΜΑ | add ΟΝΟΜΑ | title ΟΝΟΜΑ ΚΕΙΜΕΝΟ | share ΟΝΟΜΑ ΠΑΙΚΤΗΣ | unshare ΟΝΟΜΑ ΠΑΙΚΤΗΣ | delete ΟΝΟΜΑ]"
+postcard:
+  disabled: "<gray>Οι καρτ ποστάλ είναι απενεργοποιημένες σε αυτόν τον διακομιστή."
+  no-photo: "<red>Κράτα μια φωτογραφία για να την στείλεις ως καρτ ποστάλ."
+  unknown: "<red>Ο {player} δεν έχει μπει ποτέ σε αυτόν τον διακομιστή."
+  self: "<red>Στείλε καρτ ποστάλ σε άλλους παίκτες."
+  too-long: "<red>Ο χαιρετισμός μπορεί να έχει το πολύ {max} χαρακτήρες."
+  limit: "<red>Μπορείς να στείλεις {max} καρτ ποστάλ την ημέρα."
+  mailbox-full: "<red>Το γραμματοκιβώτιο του {player} είναι γεμάτο."
+  sent: "<green>✉ Η καρτ ποστάλ στάλθηκε στον {player}."
+  waiting: "<gold>✉ Έχεις {count} καρτ ποστάλ να σε περιμένουν – κάνε χώρο και χρησιμοποίησε /snapshot postcards."
+  inbox: "Έλαβες μια καρτ ποστάλ από τον {player}. Παραδίδεται όταν συνδεθείς· το /snapshot postcards την παραλαμβάνει."
+  none: "<gray>Δεν σε περιμένει καμία καρτ ποστάλ."
+  inventory-full: "<gold>✉ Περιμένουν ακόμη {count} καρτ ποστάλ – κάνε χώρο και χρησιμοποίησε /snapshot postcards."
+  lore: "<gold>✉ Καρτ ποστάλ από τον {player}"
+  received: "<gold>✉ Μια καρτ ποστάλ από τον {player}!"
+  received-text: "<gold>✉ Μια καρτ ποστάλ από τον {player}: <gray>«{text}»"
+contest:
+  title: "Διαγωνισμός: {theme} (απομένουν {time})"
+  entry-by: "<gray>από τον {player} · <gold>{votes} ψήφοι"
+  entry-vote: "<green>Κλικ: ψήφισε"
+  entry-unvote: "<yellow>Κλικ: πάρε πίσω την ψήφο σου"
+  entry-own: "<gray>Η συμμετοχή σου"
+  enter-button: "<gold>Υπέβαλε μια φωτογραφία"
+  enter-hint: "<gray>Διάλεξε μία από τις φωτογραφίες σου στη γκαλερί"
+  picker-title: "Διάλεξε τη συμμετοχή σου"
+  back: "<gray>Πίσω"
+  enter-ok: "<green>Η φωτογραφία σου συμμετέχει στον διαγωνισμό."
+  enter-closed: "<red>Ο διαγωνισμός έχει κλείσει."
+  enter-taken: "<red>Αυτή η φωτογραφία έχει ήδη υποβληθεί."
+  vote-unvoted: "<yellow>Η ψήφος αποσύρθηκε."
+  vote-own: "<gray>Δεν μπορείς να ψηφίσεις τη δική σου φωτογραφία."
+  vote-missing: "<red>Αυτή η φωτογραφία δεν είναι πια στον διαγωνισμό."
+  vote-closed: "<red>Ο διαγωνισμός έχει κλείσει."
+  none: "<gray>Δεν υπάρχει αυτή τη στιγμή διαγωνισμός φωτογραφίας."
+  none-last: "<gray>Δεν υπάρχει διαγωνισμός αυτή τη στιγμή. Τελευταίος νικητής ({theme}): <gold>{player}</gold> με {votes} ψήφους."
+  no-photos: "<gray>Έκθεσε πρώτα μια φωτογραφία στη γκαλερί (δεξί κλικ πάνω της στο άλμπουμ σου)."
+  disabled: "<gray>Οι διαγωνισμοί φωτογραφίας είναι απενεργοποιημένοι σε αυτόν τον διακομιστή."
+  start-usage: "<gray>/snapshot contest start ΩΡΕΣ ΘΕΜΑ (0,25 έως 336 ώρες, θέμα έως 48 χαρακτήρες)"
+  already: "<red>Ένας διαγωνισμός τρέχει ήδη."
+  started: "<gold>📸 Ξεκίνησε διαγωνισμός φωτογραφίας: «{theme}» – {time}. Συμμετέχεις και ψήφισε με /snapshot contest!"
+  winner: "<gold>📸 Τον διαγωνισμό «{theme}» κέρδισε ο {player} με {votes} ψήφους!"
+  ended-empty: "<gray>📸 Ο διαγωνισμός «{theme}» έληξε χωρίς συμμετοχές."
+  news-title: "Διαγωνισμός φωτογραφίας: {theme}"
+  news-text: "Ο {player} κέρδισε με {votes} ψήφους. Συγχαρητήρια!"
+  won-inbox: "Κέρδισες τον διαγωνισμό φωτογραφίας «{theme}» με {votes} ψήφους!"
+
+# Πάνελ Core
+panel:
+  browse: "Διάλεξε μια καταχώριση για λεπτομέρειες και ενέργειες."
+  empty: "Δεν υπάρχουν καταχωρίσεις για εμφάνιση."
+  search: "Αναζήτηση λεζαντών"
+  page: "Σελίδα {page}/{pages}"
+  style: "Στυλ φιλμ"
+  format: "Μορφή"
+  frame: "Πλαίσιο"
+  timer: "Χρονοδιακόπτης"
+  print: "Εκτύπωση αυτού του χάρτη"
+  print-all: "Εκτύπωση ολόκληρης της φωτογραφίας"
+  caption: "Λεζάντα"
+  caption-hint: "Εμφανίζεται σε κάθε εκτύπωση αυτής της φωτογραφίας· κενό την αφαιρεί"
+  postcard: "Αποστολή ως καρτ ποστάλ"
+  postcard-text: "Χαιρετισμός καρτ ποστάλ"
+  postcard-text-hint: "Προαιρετικός, το πολύ 80 χαρακτήρες"
+  postcard-pick-title: "Αποστολή καρτ ποστάλ σε"
+  postcard-pick-subtitle: "Ο παίκτης λαμβάνει αντίγραφο αυτής της φωτογραφίας"
+  postcard-player-prompt: "Ποιος θα λάβει την καρτ ποστάλ; Πληκτρολόγησε το όνομα του παίκτη."
+  postcard-text-prompt: "Ένας χαιρετισμός για την καρτ ποστάλ (προαιρετικός, το πολύ 80 χαρακτήρες)."
+  caption-prompt: "Λεζάντα για αυτή τη φωτογραφία (κενό την αφαιρεί)."
+  prompt-failed: "<gray>Αυτός ο διακομιστής δεν μπορεί να εμφανίσει παράθυρο κειμένου εδώ. Χρησιμοποίησε {command}."
+  publish: "Δημοσίευση στη γκαλερί"
+  unpublish: "Απόσυρση από τη γκαλερί"
+  like: "Μου αρέσει"
+  unlike: "Αφαίρεση «μου αρέσει»"
+  vote: "Ψήφος"
+  unvote: "Απόσυρση ψήφου"
+  photos: "Φωτογραφίες"
+  open: "Άνοιγμα άλμπουμ"
+  revoke: "Ανάκληση πρόσβασης"
+  remove-photo: "Αφαίρεση από το άλμπουμ"
+  photographer: "Φωτογράφος"
+  world: "Κόσμος"
+  date: "Ημερομηνία"
+  location: "Τοποθεσία"
+  maps: "Χάρτες"
+  confirm: "Συνέχεια με αυτή την ενέργεια;"
+  print-confirm: "Εκτύπωση αυτής της φωτογραφίας; Ισχύει το συνηθισμένο κόστος φιλμ (δωρεάν σε Creative)."
+  camera-settings: "Ρυθμίσεις κάμερας"
+  style-desc: "Έγχρωμο, ασπρόμαυρο ή άλλη εμφάνιση για τις επόμενες φωτογραφίες."
+  format-name: "Μέγεθος φωτογραφίας σε χάρτες"
+  format-desc: "Πόσους χάρτες πλάτος και ύψος θα έχει η επόμενη φωτογραφία."
+  frame-name: "Πλαίσιο γύρω από τη φωτογραφία"
+  frame-desc: "Το περίγραμμα που σχεδιάζεται γύρω από τις επόμενες φωτογραφίες."
+  timer-desc: "Δευτερόλεπτα ανάμεσα στο κλικ και τη φωτογραφία."
+  quality-name: "Ποιότητα φωτογραφίας"
+  quality-desc: "Οι πιο λεπτομερείς φωτογραφίες δείχνουν καλύτερα τις άκρες και τα μικρά πράγματα· χρειάζονται περισσότερη ώρα για να εμφανιστούν."
+  quality: "Ποιότητα"
+  tiles: "Επιλογή πλακιδίου"
+  add-held: "Προσθήκη φωτογραφίας που κρατάς"
+feature-off: "<red>Αυτή η λειτουργία είναι απενεργοποιημένη σε αυτόν τον διακομιστή."
+switches:
+  html-album: "Άλμπουμ ως οθόνη HTML με τις πραγματικές φωτογραφίες σου (Core 0.90.0)· ανενεργό: το μενού"
+  shutter-sound: "Οι κοντινοί παίκτες ακούν το κλείστρο της κάμερας"
+  public-results: "Ανακοίνωση νικητών διαγωνισμών στους χρήστες κάμερας"
+  camera: "Ολόκληρο το plugin: η κάμερα, τα μενού και οι εντολές της"
+  craftable: "Η κάμερα μπορεί να κατασκευαστεί"
+  film: "Κάθε φωτογραφία χρησιμοποιεί φιλμ"
+  saved-photos: "Οι φωτογραφίες αποθηκεύονται και εμφανίζονται ξανά μετά από επανεκκίνηση"
+  big-photos: "Μεγάλες φωτογραφίες σε πολλούς χάρτες"
+  photo-quality: "Πιο λεπτομερείς ποιότητες φωτογραφίας (πιο ομαλές άκρες, περισσότερη λεπτομέρεια)"
+  camera-menu: "Το μενού κάμερας"
+  menu-key: "Το πλήκτρο F ανοίγει το μενού κάμερας"
+  styles: "Στυλ φιλμ όπως ασπρόμαυρο ή σέπια"
+  frames: "Πλαίσια γύρω από φωτογραφίες"
+  timer: "Χρονοδιακόπτης"
+  telephoto: "Τηλεφακός μέσω του μονοκυαλιού"
+  selfie: "Το σκύψιμο γυρίζει την κάμερα"
+  flash: "Φλας στο σκοτάδι"
+  show-location: "Συντεταγμένες και κατεύθυνση στη φωτογραφία"
+  textures: "Πραγματικά textures μπλοκ από το textures.zip"
+  skins: "Πραγματικά skins στις φιγούρες παικτών"
+  mob-models: "Ζώα και τέρατα ως πραγματικά μοντέλα με textures από το textures.zip, τα υπόλοιπα ως νέφος σωματιδίων"
+  vanilla-textures: "Λήψη των textures μπλοκ από τη Mojang μία φορά (απαιτεί rendering.vanilla-textures.accept-download)"
+  generated-textures: "Τα δικά του παραγόμενα textures μπλοκ του Snapshot όταν λείπει το textures.zip (χωρίς ρύθμιση)"
+  album: "Άλμπουμ φωτογραφιών με επανεκτυπώσεις"
+  search: "Αναζήτηση των δικών σου φωτογραφιών με λεζάντα"
+  captions: "Λεζάντες σε φωτογραφίες"
+  collections: "Ιδιωτικές συλλογές φωτογραφιών"
+  gallery: "Δημόσια γκαλερί φωτογραφιών με «μου αρέσει»"
+  prints: "Εκτυπώσεις φωτογραφιών άλλων παικτών από τη γκαλερί"
+  postcards: "Καρτ ποστάλ με χαιρετισμό"
+  contest: "Διαγωνισμοί φωτογραφίας με ψηφοφορία και έπαθλο"
+  admin-photos: "Φωτογραφίες διαχειριστή από οποιαδήποτε θέση και δώρα κάμερας"
+  tutorial: "Οδηγός στο κύριο μενού"
+  rankings: "Κατατάξεις φωτογραφιών και «μου αρέσει» για το Vystorm Boards (Core 0.67.0 ή νεότερο)"
+placeholder:
+  photos: "Φωτογραφίες στο άλμπουμ του παίκτη"
+  gallery_shown: "Φωτογραφίες που εκθέτει ο παίκτης στη γκαλερί"
+  gallery_max: "Φωτογραφίες που μπορεί να εκθέσει ένας παίκτης, 0 = χωρίς όριο"
+  gallery_likes: "«Μου αρέσει» στις εκτεθειμένες φωτογραφίες του παίκτη"
+  collections: "Συλλογές που ανήκουν στον παίκτη"
+  contest_running: "true ή false: τρέχει ένας διαγωνισμός"
+  contest_theme: "Θέμα του διαγωνισμού που τρέχει"
+  contest_ends_minutes: "Λεπτά μέχρι να λήξει ο διαγωνισμός"
+  contest_entries: "Συμμετοχές στον διαγωνισμό που τρέχει"
+  camera_cooldown: "Δευτερόλεπτα μέχρι την επόμενη φωτογραφία του παίκτη"
+feature-needs: "<red>Αυτό απαιτεί το «{name}» ({switch}), που είναι απενεργοποιημένο σε αυτόν τον διακομιστή."
+switch-names:
+  html-album: "Άλμπουμ HTML"
+  shutter-sound: "Ήχος κλείστρου"
+  public-results: "Αποτελέσματα διαγωνισμού στη συνομιλία για όλους"
+  camera: "Φωτογραφίες κάμερας"
+  craftable: "Συνταγή κάμερας"
+  film: "Κόστος φιλμ"
+  saved-photos: "Αποθηκευμένες φωτογραφίες"
+  big-photos: "Μεγάλες φωτογραφίες"
+  photo-quality: "Ποιότητα φωτογραφίας"
+  camera-menu: "Μενού κάμερας"
+  menu-key: "Μενού κάμερας στο πλήκτρο F"
+  styles: "Στυλ φιλμ"
+  frames: "Πλαίσια φωτογραφιών"
+  timer: "Χρονοδιακόπτης"
+  telephoto: "Τηλεφακός"
+  selfie: "Selfie"
+  flash: "Φλας"
+  show-location: "Τοποθεσία στη φωτογραφία"
+  textures: "Textures μπλοκ"
+  skins: "Skins παικτών"
+  mob-models: "Μοντέλα όντων"
+  vanilla-textures: "Textures μπλοκ από τη Mojang"
+  generated-textures: "Δικά του textures μπλοκ"
+  album: "Άλμπουμ"
+  search: "Αναζήτηση λεζαντών"
+  captions: "Λεζάντες"
+  collections: "Ιδιωτικές συλλογές"
+  gallery: "Γκαλερί φωτογραφιών"
+  prints: "Εκτυπώσεις γκαλερί"
+  postcards: "Καρτ ποστάλ"
+  contest: "Διαγωνισμός φωτογραφίας"
+  admin-photos: "Φωτογραφίες διαχειριστή"
+  tutorial: "Οδηγός"
+  rankings: "Κατατάξεις"
+config-error: "<red>Το config.yml δεν φορτώθηκε: σφάλμα YAML στο {problem}. Το αρχείο έμεινε αμετάβλητο και οι τελευταίες σωστές ρυθμίσεις παραμένουν ενεργές."
+status:
+  title: "<gold>Κατάσταση Vystorm Snapshot"
+  textures-off: "<gray>Textures μπλοκ: ανενεργά (block-textures.enabled: false). Οι φωτογραφίες χρησιμοποιούν χρώματα χάρτη."
+  textures-missing: "<yellow>Textures μπλοκ: λείπουν. Οι φωτογραφίες χρησιμοποιούν επίπεδα χρώματα χάρτη. Βάλε ένα textures.zip στο {path} (assets/minecraft/textures/block, models/block και blockstates από ένα jar client του Minecraft) και τρέξε /snapshot reload. Ή όρισε rendering.vanilla-textures.download: true και rendering.vanilla-textures.accept-download: true για να τα κατεβάσει το plugin από τη Mojang."
+  textures-loading: "<gray>Textures μπλοκ: φόρτωση από {path} ..."
+  textures-loaded: "<green>Textures μπλοκ: φορτώθηκαν {count} από {path}."
+  textures-failed: "<red>Textures μπλοκ: το {path} δεν μπόρεσε να χρησιμοποιηθεί ({problem}). Παραμένουν ενεργά {count} textures."
+  skins-off: "<gray>Skins παικτών: ανενεργά (rendering.player-skins: false)."
+  quality: "<gray>Ποιότητα φωτογραφίας: προεπιλογή {quality}, επιλογές {levels}· έως {budget} ms χρόνου διακομιστή ανά tick, {jobs} φωτογραφίες σε εμφάνιση."
+  render: "<gray>Τελευταία φωτογραφία: {format} {quality}, {rays} ακτίνες, {ms} ms χρόνου διακομιστή σε {ticks} ticks ({per-tick} ms ανά tick), έτοιμη μετά από {seconds} δ. Αποθήκευση χαρτών: {save} ms."
+  skins-on: "<green>Skins παικτών: ενεργά, {count} στην κρυφή μνήμη, χωρίς αποτυχίες."
+  skins-failure: "<yellow>Skins παικτών: ενεργά, {count} στην κρυφή μνήμη, {waiting} περιμένουν νέα προσπάθεια. Τελευταία αποτυχία πριν από {ago}: {problem}"
+  textures-hint: "<yellow>Υπόδειξη διαχειριστή: αυτή η φωτογραφία χρησιμοποιεί επίπεδα χρώματα χάρτη επειδή λείπουν τα textures μπλοκ. Βάλε ένα textures.zip στο {path} και τρέξε /snapshot reload. Το /snapshot status δείχνει την κατάσταση. Ή άφησε το plugin να τα κατεβάσει από τη Mojang: rendering.vanilla-textures.download: true και rendering.vanilla-textures.accept-download: true."
+  vanilla-off: "<gray>Λήψη από τη Mojang: ανενεργή (rendering.vanilla-textures.download: false)."
+  vanilla-consent: "<yellow>Λήψη από τη Mojang: αναμονή για τη συγκατάθεσή σου. Το rendering.vanilla-textures.download: true είναι ορισμένο· το rendering.vanilla-textures.accept-download: true αποδέχεται το EULA του Minecraft (https://www.minecraft.net/eula) και αφήνει το plugin να κατεβάσει το jar του client μία φορά."
+  vanilla-own-file: "<gray>Λήψη από τη Mojang: δεν χρειάζεται, το {path} είναι δικό σου αρχείο και δεν αντικαθίσταται ποτέ."
+  vanilla-checking: "<gray>Λήψη από τη Mojang: έλεγχος της λίστας εκδόσεων της Mojang ..."
+  vanilla-downloading: "<gray>Λήψη από τη Mojang: Minecraft {version}, {percent} % από {size}."
+  vanilla-done: "<green>Λήψη από τη Mojang: ολοκληρώθηκε, textures του Minecraft {version} από {date}."
+  vanilla-failed: "<red>Λήψη από τη Mojang: απέτυχε: {problem}. Καμία νέα προσπάθεια μέχρι την επόμενη εκκίνηση ή /snapshot reload."
+  vanilla-retrying: "<yellow>Λήψη από τη Mojang: απέτυχε: {problem}. Επόμενη προσπάθεια σε {time}."
+  textures-generated: "<green>Textures μπλοκ: τα δικά του παραγόμενα textures του Snapshot (δεν υπάρχει textures.zip στο {path}). Για τα αρχικά textures του Minecraft: μενού διαχειριστή ή /snapshot textures mojang."
+  textures-generated-rest: "<gray>Τα μπλοκ που δεν καλύπτει το textures.zip χρησιμοποιούν τα παραγόμενα textures του Snapshot."
+rankings:
+  photos:
+    label: "Φωτογραφίες που τραβήχτηκαν"
+    description: "Φωτογραφίες στο άλμπουμ του παίκτη"
+  likes:
+    label: "«Μου αρέσει» γκαλερί"
+    description: "«Μου αρέσει» στις φωτογραφίες που εκθέτει ο παίκτης στη γκαλερί"
+area-flag:
+  take-photos: "Φωτογραφία"
+  take-photos-desc: "Άρνηση αυτής της σημαίας εμποδίζει τους παίκτες που στέκονται σε αυτή την περιοχή να βγάζουν φωτογραφίες."
+
+qol:
+  remaining: "Καρτ ποστάλ που περιμένουν ακόμη: {count}."
+  tools: "Εργαλεία άλμπουμ"
+  all-worlds: "Όλοι οι κόσμοι"
+  hub: "Κέντρο"
+  community: "Κοινότητα"
+  clear: "Εκκαθάριση φίλτρων"
+  collect: "Παραλαβή καρτ ποστάλ ({count})"
+  lose-likes: "Απόσυρση αυτής της φωτογραφίας και απώλεια {count} «μου αρέσει»;"
+  end: "Τερματισμός διαγωνισμού;"
+  end-console: "{contest}. Για να τερματίσεις την ψηφοφορία, τρέξε /snapshot contest end confirm."
+  capture: "Λήψη φωτογραφίας"
+storage-error: "Η αποθήκευση απέτυχε. Επικοινώνησε με το προσωπικό του διακομιστή."
+camera-full: "Ο {player} χρειάζεται μια ελεύθερη θέση στο inventory."
+gallery-required: "Η συμμετοχή στον διαγωνισμό απαιτεί διαθέσιμη γκαλερί."
+photo-removed: "Το προσωπικό αφαίρεσε τη φωτογραφία #{map} από τη γκαλερί και τον διαγωνισμό."
+capture-options: "Μέγεθος: 1x1–8x8. Ποιότητα: normal, fine, finer, finest."
+postcard-collected: "Παραλήφθηκαν {count} καρτ ποστάλ."
+timer-cancelled: "Ο χρονοδιακόπτης ακυρώθηκε. Δεν χρησιμοποιήθηκε φιλμ."
+missing-tile: "Λείπει ο χάρτης #{map}."
+film-refund: "Επιστράφηκαν {count} φιλμ από διακοπείσα λήψη."
+prints-waiting: "Περιμένουν {count} εκτυπώσεις. Κάνε χώρο και άνοιξε το άλμπουμ σου για παραλαβή."
+temporary-photo: "Η αποθήκευση φωτογραφιών είναι ανενεργή. Αυτή η εικόνα διαρκεί μέχρι την επανεκκίνηση."
+tile-browser: "Shift + δεξί κλικ για επιλογή πλακιδίου"
+photo-queued: "Θέση στην ουρά {position}. Πάτα ξανά το κλείστρο για ακύρωση."
+shared-by: "Μοιράστηκε ο {player}"
+select-photos: "Επιλογή φωτογραφιών άλμπουμ"
+save-selection: "Προσθήκη επιλεγμένων φωτογραφιών ({count})"
+name-error: "Διάλεξε ένα μοναδικό όνομα 1–24 γραμμάτων, ψηφίων, κάτω παυλών ή παυλών."
+format-fallback: "Αυτή η μορφή δεν είναι διαθέσιμη. Η κάμερα χρησιμοποιεί τώρα {format}. Πάτα το κλείστρο για να συνεχίσεις."
+gallery-held: "Κράτηση από το προσωπικό: {reason}"
+gallery-released: "Η φωτογραφία αποδεσμεύτηκε για δημοσίευση."
+moderation-reason: "Γιατί κρατιέται αυτή η φωτογραφία;"
+postcard-blocked: "Αυτός ο παραλήπτης δεν δέχεται τις καρτ ποστάλ σου."
+postcard-limit-time: "Όριο {max} την ημέρα. Επόμενη κάρτα σε {minutes} λ."
+postcard-preview: "Σκύψιμο + δεξί κλικ για να δεις ολόκληρη την εικόνα"
+preview-photo: "Προεπισκόπηση φωτογραφίας"
+likes-summary: "Φωτογραφία #{map}: {count} νέα «μου αρέσει»"
+replace-entry: "Αντικατάσταση της συμμετοχής #{map}; Οι {votes} ψήφοι και ο χρόνος συμμετοχής θα χαθούν."
+partial-print: "Εκτύπωση των {count} διαθέσιμων πλακιδίων από τα {total};"
+storage-summary: "{maps} αποθηκευμένοι χάρτες, {bytes} byte εικόνων PNG."
+archive-preview: "Αρχειοθέτηση χαρτών {maps}; Γκαλερί {gallery}, διαγωνισμός {contest}, συλλογές {albums}."
+archived: "Αρχειοθετήθηκαν οι χάρτες {maps}."
+entry-withdrawn: "Η συμμετοχή #{map} στον διαγωνισμό αποσύρθηκε."
+film-waiting: "Περιμένουν {count} φιλμ που επιστράφηκαν. Κάνε χώρο και άνοιξε το άλμπουμ σου."
+textures:
+  menu-mojang: "Φόρτωση textures Mojang"
+  menu-own: "Δικά του textures"
+  menu-status: "Κατάσταση textures"
+  eula: "Τα αρχικά textures μπλοκ του Minecraft προέρχονται από τη Mojang. Φορτώνοντάς τα εσύ, ο ιδιοκτήτης του διακομιστή, αποδέχεσαι το EULA του Minecraft (https://www.minecraft.net/eula). Το plugin κατεβάζει το jar του client μία φορά (περίπου 40 MB), κρατά μόνο τα textures μπλοκ (περίπου 2 MB) σε αυτόν τον διακομιστή και δεν τα στέλνει πουθενά."
+  console-confirm: "<yellow>Τρέξε /snapshot textures mojang confirm για να αποδεχτείς και να ξεκινήσεις τη λήψη."
+  mojang-started: "<green>Αρχικά textures: ξεκίνησε η λήψη από τη Mojang. Μέχρι να τελειώσει, οι φωτογραφίες χρησιμοποιούν τα δικά του textures του Snapshot. Το /snapshot status δείχνει την πρόοδο."
+  own-file-kept: "<yellow>Το δικό σου {path} χρησιμοποιείται και δεν αντικαθίσταται ποτέ· αφαίρεσέ το ή μετονόμασέ το για να κατεβάσει το plugin τα textures της Mojang."
+  own-active: "<green>Οι φωτογραφίες χρησιμοποιούν ξανά τα παραγόμενα textures του Snapshot. Τα textures της Mojang που κατέβηκαν μπήκαν στην άκρη στον φάκελο cache· η νέα φόρτωσή τους δεν χρειάζεται νέα λήψη."
+  own-file-in-use: "<yellow>Οι φωτογραφίες συνεχίζουν να χρησιμοποιούν το δικό σου {path}. Αφαίρεσε ή μετονόμασε αυτό το αρχείο για να δεις τα παραγόμενα textures του Snapshot."
+  usage: "<gray>/snapshot textures mojang: αρχικά textures από τη Mojang (ρωτά πρώτα) · /snapshot textures own: δικά του textures του Snapshot"
+html-album:
+  classic: "Όλες οι λειτουργίες"
+  confirm-all: "Εκτύπωση και των {maps} χαρτών για {price};"
+  print-yes: "Εκτύπωση"
+  print-no: "Άκυρο"

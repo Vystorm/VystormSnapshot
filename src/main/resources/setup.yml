@@ -8,7 +8,15 @@
     "it": "Alcune scelte rapide per Vystorm Snapshot. Il resto resta predefinito.",
     "pt_br": "Algumas escolhas rápidas para Vystorm Snapshot. O resto fica no padrão.",
     "ru": "Несколько быстрых решений для Vystorm Snapshot. Остальное останется по умолчанию.",
-    "zh_cn": "Vystorm Snapshot 的几个快速选项，其余保持默认。"
+    "zh_cn": "Vystorm Snapshot 的几个快速选项，其余保持默认。",
+    "nl": "Een paar snelle keuzes voor Vystorm Snapshot. Al het andere blijft op de standaardwaarden.",
+    "pl": "Kilka szybkich wyborów dla Vystorm Snapshot. Wszystko inne zostaje przy domyślnych ustawieniach.",
+    "id": "Beberapa pilihan cepat untuk Vystorm Snapshot. Semua lainnya tetap memakai bawaan.",
+    "ja": "Vystorm Snapshot のいくつかの簡単な選択です。それ以外は初期設定のままです。",
+    "ko": "Vystorm Snapshot의 몇 가지 간단한 선택입니다. 나머지는 기본값 그대로입니다.",
+    "tr": "Vystorm Snapshot için birkaç hızlı seçim. Geri kalan her şey varsayılan ayarlarda kalır.",
+    "vi": "Vài lựa chọn nhanh cho Vystorm Snapshot. Mọi thứ khác giữ nguyên mặc định.",
+    "el": "Μερικές γρήγορες επιλογές για το Vystorm Snapshot. Όλα τα υπόλοιπα μένουν στις προεπιλογές."
   },
   "questions": [
     {
@@ -21,7 +29,15 @@
         "it": "I giocatori possono creare fotocamere?",
         "pt_br": "Jogadores podem criar câmeras?",
         "ru": "Можно ли создавать камеры?",
-        "zh_cn": "玩家可以合成相机吗？"
+        "zh_cn": "玩家可以合成相机吗？",
+        "nl": "Mogen spelers camera's craften?",
+        "pl": "Czy gracze mogą wytwarzać aparaty?",
+        "id": "Bolehkah pemain membuat kamera?",
+        "ja": "プレイヤーはカメラをクラフトできる？",
+        "ko": "플레이어가 카메라를 제작할 수 있게 할까요?",
+        "tr": "Oyuncular kamera üretebilsin mi?",
+        "vi": "Người chơi có được chế tạo máy ảnh không?",
+        "el": "Μπορούν οι παίκτες να φτιάχνουν κάμερες;"
       },
       "type": "choice",
       "recommended": "on",
@@ -36,7 +52,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Włączone",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜짐",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:camera.craftable": true
@@ -52,7 +76,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wyłączone",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "꺼짐",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:camera.craftable": false
@@ -70,7 +102,15 @@
         "it": "Attivare il flash?",
         "pt_br": "Ativar o flash?",
         "ru": "Включить вспышку?",
-        "zh_cn": "启用闪光灯？"
+        "zh_cn": "启用闪光灯？",
+        "nl": "De flits inschakelen?",
+        "pl": "Włączyć lampę błyskową?",
+        "id": "Aktifkan lampu kilat?",
+        "ja": "フラッシュを有効にする？",
+        "ko": "플래시를 켤까요?",
+        "tr": "Flaş etkinleştirilsin mi?",
+        "vi": "Bật đèn flash?",
+        "el": "Να ενεργοποιηθεί το φλας;"
       },
       "type": "choice",
       "recommended": "on",
@@ -85,7 +125,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Włączone",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜짐",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:flash.enabled": true
@@ -101,7 +149,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wyłączone",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "꺼짐",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:flash.enabled": false
@@ -119,7 +175,15 @@
         "it": "Attivare la galleria foto?",
         "pt_br": "Ativar a galeria de fotos?",
         "ru": "Включить фотогалерею?",
-        "zh_cn": "启用相册？"
+        "zh_cn": "启用相册？",
+        "nl": "De fotogalerij inschakelen?",
+        "pl": "Włączyć galerię zdjęć?",
+        "id": "Aktifkan galeri foto?",
+        "ja": "フォトギャラリーを有効にする？",
+        "ko": "사진 갤러리를 켤까요?",
+        "tr": "Fotoğraf galerisi etkinleştirilsin mi?",
+        "vi": "Bật thư viện ảnh?",
+        "el": "Να ενεργοποιηθεί η γκαλερί φωτογραφιών;"
       },
       "type": "choice",
       "recommended": "on",
@@ -134,7 +198,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Włączone",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜짐",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:gallery.enabled": true
@@ -150,7 +222,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wyłączone",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "꺼짐",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:gallery.enabled": false
@@ -168,7 +248,15 @@
         "it": "Consentire i selfie?",
         "pt_br": "Permitir selfies?",
         "ru": "Разрешить селфи?",
-        "zh_cn": "允许自拍？"
+        "zh_cn": "允许自拍？",
+        "nl": "Selfies toestaan?",
+        "pl": "Zezwolić na selfie?",
+        "id": "Izinkan swafoto?",
+        "ja": "自撮りを許可する？",
+        "ko": "셀카를 허용할까요?",
+        "tr": "Selfie'lere izin verilsin mi?",
+        "vi": "Cho phép chụp selfie?",
+        "el": "Να επιτρέπονται selfies;"
       },
       "type": "choice",
       "recommended": "on",
@@ -183,7 +271,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Włączone",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜짐",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:selfie": true
@@ -199,7 +295,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wyłączone",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "꺼짐",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:selfie": false
@@ -217,7 +321,15 @@
         "it": "Attivare i concorsi? Per partecipare serve la galleria.",
         "pt_br": "Ativar concursos? As inscrições precisam da galeria.",
         "ru": "Включить конкурсы? Для участия нужна галерея.",
-        "zh_cn": "启用比赛？参赛需要影展。"
+        "zh_cn": "启用比赛？参赛需要影展。",
+        "nl": "Wedstrijden inschakelen? Inzendingen vereisen de galerij.",
+        "pl": "Włączyć konkursy? Zgłoszenia wymagają galerii.",
+        "id": "Aktifkan kontes? Peserta memerlukan galeri.",
+        "ja": "コンテストを有効にする？ 応募にはギャラリーが必要です。",
+        "ko": "콘테스트를 켤까요? 참가작에는 갤러리가 필요합니다.",
+        "tr": "Yarışmalar etkinleştirilsin mi? Katılımlar galeri gerektirir.",
+        "vi": "Bật cuộc thi? Bài dự thi cần có phòng trưng bày.",
+        "el": "Να ενεργοποιηθούν οι διαγωνισμοί; Οι συμμετοχές απαιτούν τη γκαλερί."
       },
       "type": "choice",
       "recommended": "on",
@@ -232,7 +344,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Włączone",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜짐",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:contest.enabled": true
@@ -248,7 +368,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wyłączone",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "꺼짐",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:contest.enabled": false
@@ -266,7 +394,15 @@
         "it": "Consentire le cartoline (inviare foto ad altri)?",
         "pt_br": "Permitir cartões-postais (enviar fotos a outros)?",
         "ru": "Разрешить открытки (отправка фото другим игрокам)?",
-        "zh_cn": "允许明信片（把照片寄给其他玩家）？"
+        "zh_cn": "允许明信片（把照片寄给其他玩家）？",
+        "nl": "Ansichtkaarten toestaan (foto's naar andere spelers sturen)?",
+        "pl": "Zezwolić na pocztówki (wysyłanie zdjęć innym graczom)?",
+        "id": "Izinkan kartu pos (kirim foto ke pemain lain)?",
+        "ja": "ポストカードを許可する（他のプレイヤーに写真を送る）？",
+        "ko": "엽서를 허용할까요? (다른 플레이어에게 사진 보내기)",
+        "tr": "Kartpostallara izin verilsin mi (fotoğrafları diğer oyunculara gönder)?",
+        "vi": "Cho phép bưu thiếp (gửi ảnh cho người chơi khác)?",
+        "el": "Να επιτρέπονται καρτ ποστάλ (αποστολή φωτογραφιών σε άλλους παίκτες);"
       },
       "type": "choice",
       "recommended": "on",
@@ -281,7 +417,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Włączone",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜짐",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:postcards.enabled": true
@@ -297,7 +441,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wyłączone",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "꺼짐",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:postcards.enabled": false
@@ -315,7 +467,15 @@
         "it": "Come mostrare i blocchi nelle foto?",
         "pt_br": "Como mostrar blocos nas fotos?",
         "ru": "Как показывать блоки на фото?",
-        "zh_cn": "照片中的方块应如何显示？"
+        "zh_cn": "照片中的方块应如何显示？",
+        "nl": "Hoe moeten blokken er op foto's uitzien?",
+        "pl": "Jak mają wyglądać bloki na zdjęciach?",
+        "id": "Bagaimana tampilan blok di foto?",
+        "ja": "写真でのブロックの見た目は？",
+        "ko": "사진에서 블록이 어떻게 보이게 할까요?",
+        "tr": "Bloklar fotoğraflarda nasıl görünsün?",
+        "vi": "Khối trong ảnh nên trông như thế nào?",
+        "el": "Πώς να φαίνονται τα μπλοκ στις φωτογραφίες;"
       },
       "type": "choice",
       "recommended": "local",
@@ -330,7 +490,15 @@
             "it": "Colori uniformi",
             "pt_br": "Cores sólidas",
             "ru": "Сплошные цвета",
-            "zh_cn": "纯色"
+            "zh_cn": "纯色",
+            "nl": "Effen kleuren",
+            "pl": "Płaskie kolory",
+            "id": "Warna datar",
+            "ja": "フラットカラー",
+            "ko": "단색",
+            "tr": "Düz renkler",
+            "vi": "Màu phẳng",
+            "el": "Επίπεδα χρώματα"
           },
           "set": {
             "config.yml:block-textures.enabled": false,
@@ -348,7 +516,15 @@
             "it": "textures.zip locale",
             "pt_br": "textures.zip local",
             "ru": "Локальный textures.zip",
-            "zh_cn": "本地 textures.zip"
+            "zh_cn": "本地 textures.zip",
+            "nl": "Lokale textures.zip",
+            "pl": "Lokalny textures.zip",
+            "id": "textures.zip lokal",
+            "ja": "ローカルの textures.zip",
+            "ko": "로컬 textures.zip",
+            "tr": "Yerel textures.zip",
+            "vi": "textures.zip cục bộ",
+            "el": "Τοπικό textures.zip"
           },
           "set": {
             "config.yml:block-textures.enabled": true,
@@ -366,7 +542,15 @@
             "it": "Consenti il download del client Minecraft da Mojang per le texture · Accetto l’EULA di Minecraft",
             "pt_br": "Permitir baixar o cliente Minecraft da Mojang para obter texturas · Aceito o EULA do Minecraft",
             "ru": "Разрешить загрузку клиента Minecraft с серверов Mojang для текстур · Я принимаю лицензионное соглашение Minecraft",
-            "zh_cn": "允许从 Mojang 下载 Minecraft 客户端以提取纹理 · 我接受 Minecraft 最终用户许可协议"
+            "zh_cn": "允许从 Mojang 下载 Minecraft 客户端以提取纹理 · 我接受 Minecraft 最终用户许可协议",
+            "nl": "Het downloaden van de Minecraft-client van Mojang voor de texturen toestaan · Ik accepteer de Minecraft-EULA",
+            "pl": "Zezwolić na pobranie klienta Minecraft od Mojang dla jego tekstur · Akceptuję EULA Minecrafta",
+            "id": "Izinkan mengunduh klien Minecraft dari Mojang untuk teksturnya · Saya menerima EULA Minecraft",
+            "ja": "テクスチャのため Mojang から Minecraft クライアントのダウンロードを許可 · Minecraft EULA に同意します",
+            "ko": "텍스처를 위해 Mojang에서 Minecraft 클라이언트 다운로드 허용 · Minecraft EULA에 동의합니다",
+            "tr": "Dokular için Minecraft istemcisinin Mojang'dan indirilmesine izin ver · Minecraft EULA'yı kabul ediyorum",
+            "vi": "Cho phép tải máy khách Minecraft từ Mojang để lấy texture · Tôi chấp nhận EULA của Minecraft",
+            "el": "Να επιτρέπεται η λήψη του client του Minecraft από τη Mojang για τα textures · Αποδέχομαι το EULA του Minecraft"
           },
           "set": {
             "config.yml:block-textures.enabled": true,

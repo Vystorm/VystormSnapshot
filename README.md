@@ -6,7 +6,7 @@
 - Each photo uses one paper (configurable item or free; creative is always free).
 - Photos render a few rows per tick, so taking one never lags the server; parallel photos are limited.
 - Every photo is saved as a 128x128 PNG in `plugins/VystormSnapshot/photos/<map id>.png` and restored after restarts.
-- Big photos: `/snapshot format 2x1` (also 2x2, 3x2 â¦) turns one shot into several maps that form one picture on a wall.
+- Big photos: `/snapshot format 2x1` (also 2x2, 3x2 …) turns one shot into several maps that form one picture on a wall.
 - `/snapshot album`: all your photos as a menu with pages, click one to reprint it, shift-click a part of a big photo to reprint the whole picture.
 - Camera menu (sneak + right-click, or swap-hand key F): film styles like black & white, sepia, vintage and noir, photo frames and the format with one click. Sneak + right-click always opens settings, even with a right-click shutter.
 - Photo gallery: put your best photos on show, browse everyone's photos newest or most liked first, like them and take prints.
@@ -14,7 +14,7 @@
 - Self-timer (3 or 10 seconds, camera menu): the camera stays where you clicked, counts down and takes the photo with you in it.
 - Photos remember where they were taken (coordinates and compass direction in the lore).
 - `/snapshot capture <world> <x> <y> <z> <yaw> <pitch>`: admins and the console take photos from any position (spawn boards, news, events).
-- Texts in eight languages (`lang/en.yml`, `de`, `fr`, `es`, `it`, `pt_br`, `ru` and `zh_cn`) through the Vystorm Core language system (player language, `/vadmin language audit`); `config.yml` is editable in game with `/vadmin config`.
+- Texts in sixteen languages (`lang/en.yml`, `de`, `fr`, `es`, `nl`, `pl`, `id`, `ja`, `ko`, `tr`, `vi`, `el`, `it`, `pt_br`, `ru` and `zh_cn`) through the Vystorm Core language system (player language, `/vadmin language audit`); `config.yml` is editable in game with `/vadmin config`.
 - Needs [Vystorm Core](https://www.spigotmc.org/resources/139848/) 0.91.0 or newer (free). What the build checks: Java 21 bytecode (`--release 21`), compiled against the Paper API 1.21.11 and, in `compat1206` and `compat1206Test`, against Paper 1.20.6. Use the Java version your server needs.
 - Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2.
 
@@ -159,7 +159,7 @@ elements:
   - {type: top, source: "snapshot:photos", x: 16, y: 48, rows: 10}
 ```
 
-`rankings.enabled: false` removes both rankings at the next `/snapshot reload`. `/vadmin placeholders rankings snapshot` lists them. On a Core older than 0.67.0 the plugin runs as before and offers no rankings; it still needs Vystorm Core 0.66.0 or newer.
+`rankings.enabled: false` removes both rankings at the next `/snapshot reload`. `/vadmin placeholders rankings snapshot` lists them. The plugin needs Vystorm Core 0.91.0 or newer.
 
 ## Configuration
 

@@ -1,0 +1,14 @@
+title: 'Snapshot'
+permission: vystormsnapshot.use
+pages:
+  - title: '写真を撮る'
+    text: |
+      カメラのシャッター操作を確認してください。初期設定では右クリックで望遠鏡をのぞき、左クリックで撮影します。できた地図は額縁に飾れます。
+      右クリックシャッターでは、普通に狙って右クリックで撮影します。
+  - title: 'アルバムとギャラリー'
+    text: |
+      /snapshot でアルバムを開きます。写真をギャラリーに展示したり、非公開アルバムを友達と共有できます。
+  - title: 'カメラ設定'
+    text: |
+      /snapshot camera でフィルムスタイルと枠を設定。/snapshot format 2x1 でワイド写真。/snapshot caption でタイトルを追加。
+      /snapshot help で全コマンドを確認できます。

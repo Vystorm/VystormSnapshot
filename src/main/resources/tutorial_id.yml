@@ -1,0 +1,14 @@
+title: 'Snapshot'
+permission: vystormsnapshot.use
+pages:
+  - title: 'Ambil foto'
+    text: |
+      Baca gestur rana pada kameramu. Secara bawaan, klik kanan melihat lewat teropong dan klik kiri mengambil foto. Gantung peta hasilnya di bingkai benda.
+      Dengan rana klik kanan, bidik seperti biasa lalu klik kanan untuk memotret.
+  - title: 'Album dan galeri'
+    text: |
+      /snapshot membuka albummu. Pajang foto di galeri atau bagikan album pribadi ke teman.
+  - title: 'Pengaturan kamera'
+    text: |
+      /snapshot camera mengatur gaya film dan bingkai; /snapshot format 2x1 membuat foto lebar; /snapshot caption menambahkan judul.
+      Ketik /snapshot help untuk melihat semua perintah.

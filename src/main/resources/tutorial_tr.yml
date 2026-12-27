@@ -1,0 +1,14 @@
+title: 'Snapshot'
+permission: vystormsnapshot.use
+pages:
+  - title: 'Fotoğraf çek'
+    text: |
+      Kameranın deklanşör hareketine bak. Varsayılan olarak sağ tık dürbünden bakar, sol tık fotoğraf çeker. Ortaya çıkan haritayı bir eşya çerçevesine as.
+      Sağ tık deklanşöründe normal nişan al ve çekmek için sağ tıkla.
+  - title: 'Albüm ve galeri'
+    text: |
+      /snapshot albümünü açar. Fotoğrafları galeride sergile ya da özel albümleri arkadaşlarınla paylaş.
+  - title: 'Kamera ayarları'
+    text: |
+      /snapshot camera film stilini ve çerçeveyi ayarlar; /snapshot format 2x1 geniş fotoğraflar çeker; /snapshot caption başlık ekler.
+      Tüm komutları görmek için /snapshot help yaz.

@@ -1,0 +1,522 @@
+photo-caption: "<gray>Keterangan: "
+album-caption-hint: "<gray>Pegang cetakan: /snapshot caption TEXT"
+caption-missing: "<gray>Pegang salah satu foto Snapshot-mu di tangan utama."
+caption-not-owner: "<gray>Hanya fotografer yang bisa mengubah keterangan ini."
+caption-invalid: "<gray>Gunakan maksimal {max} karakter, tanpa kode kontrol atau format."
+caption-unavailable: "<gray>Album tidak bisa disimpan. Keteranganmu tidak berubah."
+caption-saved: "<gray>Keterangan disimpan untuk seluruh foto. Cetakan berikutnya menyertakannya."
+caption-cleared: "<gray>Keterangan dihapus dari seluruh foto."
+album-title-world: "Album: {world} ({count}) · {page}/{pages}"
+camera-name: "<gold>Kamera"
+camera-lore-left: "<gray>Klik kiri untuk memotret"
+camera-lore-right: "<gray>Klik kanan untuk memotret"
+photo-name: "<gold>Foto"
+photo-lore: "<gray>📷 {player} · {world} · {date}"
+developing: "<gray>📷 Mencuci film …"
+developing-lowered: "<gray>📷 Mencuci film … foto besar ini diambil dengan kualitas lebih rendah ({quality})."
+camera-lore-quality: "<gray>Kualitas: <white>{quality}"
+quality-normal: "<yellow>Kualitas normal"
+quality-fine: "<yellow>Kualitas bagus"
+quality-finer: "<yellow>Kualitas lebih bagus"
+quality-finest: "<yellow>Kualitas terbaik"
+done: "<green>📷 Fotomu sudah siap."
+cooldown: "<red>Kamera masih diputar ({seconds} d)."
+busy: "<red>Terlalu banyak foto sedang diproses, coba lagi sebentar lagi."
+no-film: "<red>Kamu butuh {film} untuk memotret."
+denied: "<red>Kamu tidak punya izin untuk ini."
+reloaded: "<green>Vystorm Snapshot dimuat ulang."
+unknown-player: "<red>Pemain tidak ditemukan."
+given: "<green>Kamera diberikan ke {player}."
+usage-capture: "<gray>/snapshot capture WORLD X Y Z YAW PITCH [WxH] [QUALITY]"
+unknown-world: "<red>Dunia tidak dikenal: {world} <gray>Tekan Tab untuk melihat nilai yang valid."
+captured: "<green>Foto siap: ID peta {ids}. Berkas: photos/ID.png. Cetakan pertama: /give @p filled_map[map_id={id}]"
+photo-name-part: "<gold>Foto <gray>({part})"
+photo-where: "<dark_gray>{where}"
+done-big: "<green>📷 Foto {format}-mu sudah siap: {maps} peta, gantung berdampingan."
+hold-camera: "<red>Pegang kameramu di tangan utama."
+usage-format: "<gray>/snapshot format FORMAT – tersedia: {formats}"
+format-set: "<green>Kamera diatur ke {format} · {maps}"
+album-title: "Album ({count})"
+album-reprint: "<yellow>Klik kiri untuk mencetak ulang"
+album-caption-key: "<yellow>Ctrl+Q: ubah keterangan"
+album-postcard-key: "<yellow>Q: kirim sebagai kartu pos"
+album-title-page: "Album ({count}) · halaman {page}/{pages}"
+album-reprint-all: "<yellow>Shift-klik untuk mencetak ulang seluruh gambar · {maps}"
+album-previous: "<yellow>« Halaman {page}"
+album-next: "<yellow>Halaman {page} »"
+camera-lore-settings: "<gray>Film: <white>{style}</white> · {format} · <white>{frame}"
+camera-lore-menu: "<dark_gray>Tombol tukar tangan (F): menu kamera"
+camera-lore-sneak-menu: "<dark_gray>Menyelinap + klik kanan: menu kamera"
+camera-lore-timer: "<gray>Timer swafoto: <white>{seconds} d"
+camera-menu-timer: "<yellow>Timer swafoto {seconds} d <gray>(masuk ke dalam gambar)"
+camera-menu-timer-off: "<yellow>Tanpa timer swafoto"
+timer-countdown: "<gold>📷 Timer swafoto: <yellow>{seconds}</yellow> … Tekan rana lagi untuk membatalkan."
+timer-running: "<gray>Timer swafoto sudah berjalan."
+camera-menu-title: "Kamera"
+camera-menu-format: "<yellow>Format {format} <gray>({maps} peta)"
+camera-menu-album: "<yellow>Album"
+camera-menu-gallery: "<yellow>Galeri"
+style-color: "<yellow>Warna"
+style-black-white: "<yellow>Hitam putih"
+style-sepia: "<yellow>Sepia"
+style-vintage: "<yellow>Vintage"
+style-noir: "<yellow>Noir"
+style-vivid: "<yellow>Cerah"
+frame-none: "<yellow>Tanpa bingkai"
+frame-white: "<yellow>Bingkai putih"
+frame-black: "<yellow>Bingkai hitam"
+album-publish: "<aqua>Klik kanan untuk menampilkannya di galeri"
+album-published: "<light_purple>Di galeri · ❤ {likes} <gray>(klik kanan untuk menurunkan)"
+gallery-title: "Galeri ({count}) · {page}/{pages}"
+gallery-title-player: "Foto oleh {player} ({count}) · {page}/{pages}"
+gallery-likes: "<red>❤ <gray>{likes}"
+gallery-likes-yours: "<red>❤ <gray>{likes} (kamu menyukainya)"
+gallery-like: "<yellow>Klik untuk menyukai"
+gallery-unlike: "<yellow>Klik untuk membatalkan sukamu"
+gallery-print: "<yellow>Shift-klik untuk mencetak · {maps}"
+gallery-remove: "<red>Shift-klik kanan untuk menurunkan"
+gallery-sort-new: "<yellow>Terbaru dulu"
+gallery-sort-top: "<yellow>Paling disukai dulu"
+gallery-sort-hint: "<gray>Klik untuk beralih"
+gallery-published: "<green>Fotomu kini dipajang di galeri."
+gallery-taken-down: "<gray>Foto diturunkan dari galeri."
+gallery-full: "<red>Kamu sudah memajang {max} foto, turunkan satu dulu."
+gallery-liked-by: "<red>❤ <gray>{player} menyukai fotomu."
+gallery-own: "<gray>Itu fotomu sendiri."
+gallery-broken: "<red>Galeri foto sedang ditutup untuk pemeliharaan."
+gallery-broken-admin: "<red>Galeri foto mati: gallery.yml tidak bisa dibaca dan disimpan sebagai photos/{file}. Perbaiki, ganti namanya kembali ke gallery.yml, lalu restart."
+menu-album: "Album foto"
+menu-album-desc: "Fotomu: cetak ulang atau taruh di galeri"
+menu-gallery: "Galeri foto"
+menu-gallery-desc: "Foto semua pemain, terbaru atau paling disukai dulu"
+menu-photos: "<yellow>Foto oleh {player}"
+menu-photos-lore: "<gray>{count} foto di galeri"
+
+# /snapshot lewat Vystorm Core: deskripsi, bantuan, dan pelengkapan Tab per pemain. "aliases" di commands.snapshot adalah
+# perintah akar tambahan (seluruh server, admin memilih bahasanya: konfigurasi Core commands.localized-aliases); "name"
+# dan "aliases" subperintah diterima di semua bahasa, bahasa Inggris selalu berfungsi.
+commands:
+  snapshot:
+    description: "Foto kamera: album, menu kamera, galeri, dan format foto"
+    aliases: []
+    sub:
+      albums:
+        name: albums
+        aliases: []
+        description: "Buat album pribadi dan bagikan ke pemain tertentu."
+        args:
+          action: ACTION
+      search:
+        name: search
+        aliases: []
+        description: "Cari keterangan di albummu sendiri"
+        args:
+          text: TEXT
+      album:
+        name: album
+        aliases: []
+        description: "Buka album fotomu, bisa disaring menurut dunia"
+        args:
+          world: WORLD
+      contest:
+        name: contest
+        aliases: []
+        description: "Kontes foto: beri suara dan kirim foto"
+        sub:
+          start:
+            name: start
+            aliases: []
+            description: "Mulai kontes foto"
+            args:
+              hours: HOURS
+              theme: THEME
+          end:
+            name: end
+            aliases: []
+            description: "Konfirmasi sebelum mengakhiri pemungutan suara lebih awal"
+            args:
+              confirm: "confirm"
+      camera:
+        name: camera
+        aliases: []
+        description: "Gaya film, format, dan bingkai kamera di tanganmu"
+      gallery:
+        sub:
+          release:
+            name: release
+            aliases: []
+            description: "Rilis foto yang dimoderasi"
+            args:
+              map: ID
+        name: gallery
+        aliases: []
+        description: "Foto yang dipajang semua orang, atau milik satu pemain"
+        args:
+          player: PLAYER
+      format:
+        name: format
+        aliases: []
+        description: "Format foto kamera di tanganmu (mis. 2x1)"
+        args:
+          format: WxH
+      postcard:
+        name: postcard
+        aliases: []
+        description: "Kirim salinan foto yang dipegang dengan ucapan"
+        args:
+          player: PLAYER
+          text: TEXT
+      postcards:
+        name: postcards
+        aliases: []
+        description: "Ambil kartu pos yang menunggumu"
+      caption:
+        name: caption
+        aliases: []
+        description: "Atur keterangan foto yang dipegang; kosongkan teks untuk menghapus"
+        args:
+          text: TEXT
+      give:
+        name: give
+        aliases: []
+        description: "Beri kamera ke dirimu atau pemain lain"
+        args:
+          player: PLAYER
+      capture-form:
+        name: capture-form
+        aliases: []
+        description: "Buka formulir pengambilan foto admin"
+      capture:
+        name: capture
+        aliases: []
+        description: "Ambil foto dari posisi mana saja, mis. untuk papan spawn"
+        args:
+          world: WORLD
+          x: X
+          "y": "Y"
+          z: Z
+          yaw: YAW
+          pitch: PITCH
+          format: WxH
+          quality: QUALITY
+      textures:
+        name: "textures"
+        aliases: []
+        description: "Tekstur blok: muat yang asli dari Mojang atau kembali ke milik Snapshot"
+      status:
+        name: "status"
+        aliases: []
+        description: "Tekstur blok dan skin pemain: yang dipakai foto saat ini"
+      reload:
+        name: reload
+        aliases: []
+        description: "Muat ulang berkas config dan bahasa"
+
+album-title-search: "<gold>Cari: {count} peta ({page}/{pages})"
+capture-unloaded: "<red>Chunk kamera belum dimuat. Kunjungi lokasinya sebelum memotret lewat konsol."
+
+# Rilis fitur gratis: koleksi
+collections:
+  title: "Album foto"
+  description: "Buat album pribadi dan bagikan ke pemain tertentu."
+  create: "Buat album"
+  name-prompt: "Nama album: 1–24 huruf, angka, _ atau -"
+  title-prompt: "Judul album (maksimal 64 karakter)"
+  player-prompt: "Pemain untuk berbagi album ini"
+  summary: "{name} · {count} foto"
+  previous: "Halaman sebelumnya"
+  next: "Halaman berikutnya"
+  back: "Kembali ke album"
+  add-held: "Tambahkan foto di tangan utamamu"
+  rename: "Ubah judul album"
+  sharing: "Kelola pembagian"
+  share: "Bagikan ke pemain"
+  revoke: "Klik untuk mencabut akses segera"
+  delete: "Hapus album"
+  delete-confirm: "Hapus album ini beserta izin berbaginya? Foto asli dan cetakan yang ada tetap tersimpan."
+  photo-owner: "Klik: cetak foto penuh. Shift-klik: hapus dari album ini."
+  photo-reader: "Klik untuk mencetak seluruh foto."
+  result-saved: "<green>Album disimpan."
+  result-missing: "<red>Album atau foto tidak ditemukan."
+  result-denied: "<red>Kamu tidak punya akses ke album atau foto ini."
+  result-invalid: "<red>Nama, judul, atau foto tidak valid atau duplikat. Gunakan foto yang kamu ambil sendiri."
+  result-limit: "<red>Batas tercapai: 20 album, 200 foto per album, 32 pemain berbagi."
+  result-unavailable: "<red>Penyimpanan album tidak tersedia. Tidak ada perubahan yang disimpan."
+  usage: "/snapshot albums [create NAMA | open NAMA | add NAMA | title NAMA TEKS | share NAMA PEMAIN | unshare NAMA PEMAIN | delete NAMA]"
+postcard:
+  disabled: "<gray>Kartu pos dimatikan di server ini."
+  no-photo: "<red>Pegang foto untuk mengirimnya sebagai kartu pos."
+  unknown: "<red>{player} belum pernah masuk ke server ini."
+  self: "<red>Kirim kartu pos ke pemain lain."
+  too-long: "<red>Ucapan maksimal {max} karakter."
+  limit: "<red>Kamu bisa mengirim {max} kartu pos per hari."
+  mailbox-full: "<red>Kotak surat {player} penuh."
+  sent: "<green>✉ Kartu pos dikirim ke {player}."
+  waiting: "<gold>✉ Ada {count} kartu pos menunggumu – kosongkan ruang dan gunakan /snapshot postcards."
+  inbox: "Kamu mendapat kartu pos dari {player}. Kartu diserahkan saat kamu masuk; /snapshot postcards mengambilnya."
+  none: "<gray>Tidak ada kartu pos yang menunggumu."
+  inventory-full: "<gold>✉ Masih ada {count} kartu pos menunggu – kosongkan ruang dan gunakan /snapshot postcards."
+  lore: "<gold>✉ Kartu pos dari {player}"
+  received: "<gold>✉ Sebuah kartu pos dari {player}!"
+  received-text: "<gold>✉ Sebuah kartu pos dari {player}: <gray>“{text}”"
+contest:
+  title: "Kontes: {theme} (sisa {time})"
+  entry-by: "<gray>oleh {player} · <gold>{votes} suara"
+  entry-vote: "<green>Klik: beri suara"
+  entry-unvote: "<yellow>Klik: tarik suaramu"
+  entry-own: "<gray>Kiriman milikmu"
+  enter-button: "<gold>Ikutkan foto"
+  enter-hint: "<gray>Pilih salah satu fotomu di galeri"
+  picker-title: "Pilih kirimanmu"
+  back: "<gray>Kembali"
+  enter-ok: "<green>Fotomu ikut dalam kontes."
+  enter-closed: "<red>Kontes sudah ditutup."
+  enter-taken: "<red>Foto itu sudah diikutkan."
+  vote-unvoted: "<yellow>Suara ditarik."
+  vote-own: "<gray>Kamu tidak bisa memilih fotomu sendiri."
+  vote-missing: "<red>Foto itu sudah tidak ada di kontes."
+  vote-closed: "<red>Kontes sudah ditutup."
+  none: "<gray>Saat ini tidak ada kontes foto."
+  none-last: "<gray>Saat ini tidak ada kontes. Pemenang terakhir ({theme}): <gold>{player}</gold> dengan {votes} suara."
+  no-photos: "<gray>Pajang foto di galeri dulu (klik kanan di albummu)."
+  disabled: "<gray>Kontes foto dimatikan di server ini."
+  start-usage: "<gray>/snapshot contest start JAM TEMA (0,25 sampai 336 jam, tema maksimal 48 karakter)"
+  already: "<red>Sebuah kontes sedang berjalan."
+  started: "<gold>📸 Kontes foto dimulai: \"{theme}\" – {time}. Ikut dan beri suara dengan /snapshot contest!"
+  winner: "<gold>📸 Kontes \"{theme}\" dimenangkan {player} dengan {votes} suara!"
+  ended-empty: "<gray>📸 Kontes \"{theme}\" berakhir tanpa peserta."
+  news-title: "Kontes foto: {theme}"
+  news-text: "{player} menang dengan {votes} suara. Selamat!"
+  won-inbox: "Kamu memenangkan kontes foto \"{theme}\" dengan {votes} suara!"
+
+# Panel Core
+panel:
+  browse: "Pilih entri untuk melihat detail dan aksi."
+  empty: "Tidak ada entri untuk ditampilkan."
+  search: "Cari keterangan"
+  page: "Halaman {page}/{pages}"
+  style: "Gaya film"
+  format: "Format"
+  frame: "Bingkai"
+  timer: "Timer swafoto"
+  print: "Cetak peta ini"
+  print-all: "Cetak seluruh foto"
+  caption: "Keterangan"
+  caption-hint: "Ditampilkan di setiap cetakan foto ini; kosong untuk menghapus"
+  postcard: "Kirim sebagai kartu pos"
+  postcard-text: "Ucapan kartu pos"
+  postcard-text-hint: "Opsional, maksimal 80 karakter"
+  postcard-pick-title: "Kirim kartu pos ke"
+  postcard-pick-subtitle: "Pemain mendapat salinan foto ini"
+  postcard-player-prompt: "Siapa yang akan menerima kartu pos? Ketik nama pemain."
+  postcard-text-prompt: "Ucapan untuk kartu pos (opsional, maksimal 80 karakter)."
+  caption-prompt: "Keterangan untuk foto ini (kosong untuk menghapus)."
+  prompt-failed: "<gray>Server ini tidak bisa menampilkan jendela teks di sini. Gunakan {command}."
+  publish: "Terbitkan ke galeri"
+  unpublish: "Turunkan dari galeri"
+  like: "Suka"
+  unlike: "Batal suka"
+  vote: "Pilih"
+  unvote: "Tarik suara"
+  photos: "Foto"
+  open: "Buka album"
+  revoke: "Cabut akses"
+  remove-photo: "Hapus dari album"
+  photographer: "Fotografer"
+  world: "Dunia"
+  date: "Tanggal"
+  location: "Lokasi"
+  maps: "Peta"
+  confirm: "Lanjutkan aksi ini?"
+  print-confirm: "Cetak foto ini? Biaya film biasa berlaku (gratis di Creative)."
+  camera-settings: "Pengaturan kamera"
+  style-desc: "Warna, hitam putih, atau tampilan lain untuk foto berikutnya."
+  format-name: "Ukuran foto dalam peta"
+  format-desc: "Berapa peta lebar dan tinggi foto berikutnya."
+  frame-name: "Bingkai di sekeliling foto"
+  frame-desc: "Bingkai yang digambar di sekeliling foto berikutnya."
+  timer-desc: "Detik antara klik dan foto."
+  quality-name: "Kualitas foto"
+  quality-desc: "Foto yang lebih halus menampilkan tepi dan hal kecil lebih jelas; butuh waktu lebih lama untuk dicuci."
+  quality: "Kualitas"
+  tiles: "Pilih ubin"
+  add-held: "Tambah foto yang dipegang"
+feature-off: "<red>Fitur ini dimatikan di server ini."
+switches:
+  html-album: "Album sebagai layar HTML dengan foto aslimu (Core 0.90.0); mati: menu"
+  shutter-sound: "Pemain di dekat mendengar rana kamera"
+  public-results: "Umumkan pemenang kontes ke pengguna kamera"
+  camera: "Seluruh plugin: kamera, menu, dan perintahnya"
+  craftable: "Kamera bisa dibuat"
+  film: "Setiap foto memakai film"
+  saved-photos: "Foto disimpan dan ditampilkan lagi setelah restart"
+  big-photos: "Foto besar di beberapa peta"
+  photo-quality: "Kualitas foto lebih halus (tepi lebih mulus, detail lebih banyak)"
+  camera-menu: "Menu kamera"
+  menu-key: "Tombol F membuka menu kamera"
+  styles: "Gaya film seperti hitam putih atau sepia"
+  frames: "Bingkai di sekeliling foto"
+  timer: "Timer swafoto"
+  telephoto: "Telefoto lewat teropong"
+  selfie: "Menyelinap memutar kamera"
+  flash: "Lampu kilat di tempat gelap"
+  show-location: "Koordinat dan arah di foto"
+  textures: "Tekstur blok asli dari textures.zip"
+  skins: "Skin asli pada figur pemain"
+  mob-models: "Hewan dan monster sebagai model asli dengan teksturnya dari textures.zip, sisanya sebagai awan partikel"
+  vanilla-textures: "Ambil tekstur blok dari Mojang sekali (butuh rendering.vanilla-textures.accept-download)"
+  generated-textures: "Tekstur blok buatan Snapshot sendiri saat textures.zip tidak ada (tanpa pengaturan)"
+  album: "Album foto dengan cetak ulang"
+  search: "Cari foto sendiri berdasarkan keterangan"
+  captions: "Keterangan pada foto"
+  collections: "Koleksi foto pribadi"
+  gallery: "Galeri foto publik dengan suka"
+  prints: "Cetakan foto pemain lain dari galeri"
+  postcards: "Kartu pos dengan ucapan"
+  contest: "Kontes foto dengan pemungutan suara dan hadiah"
+  admin-photos: "Foto admin dari posisi mana saja dan hadiah kamera"
+  tutorial: "Tutorial di menu utama"
+  rankings: "Peringkat foto dan suka untuk Vystorm Boards (Core 0.67.0 atau lebih baru)"
+placeholder:
+  photos: "Foto di album pemain"
+  gallery_shown: "Foto yang dipajang pemain di galeri"
+  gallery_max: "Foto yang boleh dipajang satu pemain, 0 = tanpa batas"
+  gallery_likes: "Suka pada foto pemain yang dipajang"
+  collections: "Koleksi milik pemain"
+  contest_running: "true atau false: sebuah kontes sedang berjalan"
+  contest_theme: "Tema kontes yang sedang berjalan"
+  contest_ends_minutes: "Menit sampai kontes berakhir"
+  contest_entries: "Kiriman di kontes yang sedang berjalan"
+  camera_cooldown: "Detik sampai foto berikutnya pemain"
+feature-needs: "<red>Ini membutuhkan “{name}” ({switch}), yang dimatikan di server ini."
+switch-names:
+  html-album: "Album HTML"
+  shutter-sound: "Suara rana"
+  public-results: "Hasil kontes di chat untuk semua orang"
+  camera: "Foto kamera"
+  craftable: "Resep kamera"
+  film: "Biaya film"
+  saved-photos: "Foto tersimpan"
+  big-photos: "Foto besar"
+  photo-quality: "Kualitas foto"
+  camera-menu: "Menu kamera"
+  menu-key: "Menu kamera di tombol F"
+  styles: "Gaya film"
+  frames: "Bingkai foto"
+  timer: "Timer swafoto"
+  telephoto: "Telefoto"
+  selfie: "Swafoto"
+  flash: "Lampu kilat"
+  show-location: "Lokasi di foto"
+  textures: "Tekstur blok"
+  skins: "Skin pemain"
+  mob-models: "Model mob"
+  vanilla-textures: "Tekstur blok dari Mojang"
+  generated-textures: "Tekstur blok sendiri"
+  album: "Album"
+  search: "Pencarian keterangan"
+  captions: "Keterangan"
+  collections: "Koleksi pribadi"
+  gallery: "Galeri foto"
+  prints: "Cetakan galeri"
+  postcards: "Kartu pos"
+  contest: "Kontes foto"
+  admin-photos: "Foto admin"
+  tutorial: "Tutorial"
+  rankings: "Peringkat"
+config-error: "<red>config.yml tidak dimuat: kesalahan YAML di {problem}. Berkas dibiarkan tidak berubah dan pengaturan terakhir yang baik tetap aktif."
+status:
+  title: "<gold>Status Vystorm Snapshot"
+  textures-off: "<gray>Tekstur blok: mati (block-textures.enabled: false). Foto memakai warna peta."
+  textures-missing: "<yellow>Tekstur blok: tidak ada. Foto memakai warna peta datar. Taruh textures.zip di {path} (assets/minecraft/textures/block, models/block, dan blockstates dari jar klien Minecraft) lalu jalankan /snapshot reload. Atau atur rendering.vanilla-textures.download: true dan rendering.vanilla-textures.accept-download: true agar plugin mengunduhnya dari Mojang."
+  textures-loading: "<gray>Tekstur blok: memuat dari {path} ..."
+  textures-loaded: "<green>Tekstur blok: {count} dimuat dari {path}."
+  textures-failed: "<red>Tekstur blok: {path} tidak bisa dipakai ({problem}). {count} tekstur tetap aktif."
+  skins-off: "<gray>Skin pemain: mati (rendering.player-skins: false)."
+  quality: "<gray>Kualitas foto: bawaan {quality}, pilihan {levels}; hingga {budget} ms waktu server per tick, {jobs} foto sedang dicuci."
+  render: "<gray>Foto terakhir: {format} {quality}, {rays} sinar, {ms} ms waktu server dalam {ticks} tick ({per-tick} ms per tick), siap setelah {seconds} d. Menyimpan peta: {save} ms."
+  skins-on: "<green>Skin pemain: aktif, {count} di cache, tanpa kegagalan."
+  skins-failure: "<yellow>Skin pemain: aktif, {count} di cache, {waiting} menunggu percobaan lagi. Kegagalan terakhir {ago} lalu: {problem}"
+  textures-hint: "<yellow>Petunjuk admin: foto ini memakai warna peta datar karena tekstur blok tidak ada. Taruh textures.zip di {path} lalu jalankan /snapshot reload. /snapshot status menampilkan keadaannya. Atau biarkan plugin mengunduhnya dari Mojang: rendering.vanilla-textures.download: true dan rendering.vanilla-textures.accept-download: true."
+  vanilla-off: "<gray>Unduhan dari Mojang: mati (rendering.vanilla-textures.download: false)."
+  vanilla-consent: "<yellow>Unduhan dari Mojang: menunggu persetujuanmu. rendering.vanilla-textures.download: true sudah diatur; rendering.vanilla-textures.accept-download: true menerima EULA Minecraft (https://www.minecraft.net/eula) dan mengizinkan plugin mengunduh jar klien sekali."
+  vanilla-own-file: "<gray>Unduhan dari Mojang: tidak perlu, {path} adalah berkasmu sendiri dan tidak pernah diganti."
+  vanilla-checking: "<gray>Unduhan dari Mojang: memeriksa daftar versi Mojang ..."
+  vanilla-downloading: "<gray>Unduhan dari Mojang: Minecraft {version}, {percent} % dari {size}."
+  vanilla-done: "<green>Unduhan dari Mojang: selesai, tekstur Minecraft {version} tanggal {date}."
+  vanilla-failed: "<red>Unduhan dari Mojang: gagal: {problem}. Tidak ada percobaan lagi sampai start berikutnya atau /snapshot reload."
+  vanilla-retrying: "<yellow>Unduhan dari Mojang: gagal: {problem}. Percobaan berikutnya dalam {time}."
+  textures-generated: "<green>Tekstur blok: tekstur buatan Snapshot sendiri (tidak ada textures.zip di {path}). Untuk tekstur asli Minecraft: menu admin atau /snapshot textures mojang."
+  textures-generated-rest: "<gray>Blok yang tidak dicakup textures.zip memakai tekstur buatan Snapshot."
+rankings:
+  photos:
+    label: "Foto diambil"
+    description: "Foto di album pemain"
+  likes:
+    label: "Suka galeri"
+    description: "Suka pada foto yang dipajang pemain di galeri"
+area-flag:
+  take-photos: "Fotografi"
+  take-photos-desc: "Tolak flag ini agar pemain yang berdiri di area ini tidak bisa memotret."
+
+qol:
+  remaining: "Kartu pos masih menunggu: {count}."
+  tools: "Alat album"
+  all-worlds: "Semua dunia"
+  hub: "Hub"
+  community: "Komunitas"
+  clear: "Hapus filter"
+  collect: "Ambil kartu pos ({count})"
+  lose-likes: "Turunkan foto ini dan kehilangan {count} suka?"
+  end: "Akhiri kontes?"
+  end-console: "{contest}. Untuk mengakhiri pemungutan suara, jalankan /snapshot contest end confirm."
+  capture: "Ambil foto"
+storage-error: "Penyimpanan gagal. Hubungi staf server."
+camera-full: "{player} butuh slot inventori kosong."
+gallery-required: "Mengikuti kontes membutuhkan galeri yang tersedia."
+photo-removed: "Staf menghapus foto #{map} dari galeri dan kontes."
+capture-options: "Ukuran: 1x1–8x8. Kualitas: normal, fine, finer, finest."
+postcard-collected: "{count} kartu pos diambil."
+timer-cancelled: "Timer dibatalkan. Tidak ada film terpakai."
+missing-tile: "Peta #{map} hilang."
+film-refund: "{count} film dikembalikan dari pemotretan yang terputus."
+prints-waiting: "{count} cetakan menunggu. Kosongkan ruang dan buka albummu untuk mengambil."
+temporary-photo: "Penyimpanan foto mati. Gambar ini bertahan sampai restart."
+tile-browser: "Shift + klik kanan untuk memilih ubin"
+photo-queued: "Posisi antrean {position}. Tekan rana lagi untuk membatalkan."
+shared-by: "Dibagikan oleh {player}"
+select-photos: "Pilih foto album"
+save-selection: "Tambahkan foto terpilih ({count})"
+name-error: "Pilih nama unik 1–24 huruf, angka, garis bawah, atau tanda hubung."
+format-fallback: "Format itu tidak tersedia. Kamera sekarang memakai {format}. Tekan rana untuk melanjutkan."
+gallery-held: "Ditahan staf: {reason}"
+gallery-released: "Foto dirilis untuk publikasi."
+moderation-reason: "Mengapa foto ini ditahan?"
+postcard-blocked: "Penerima ini tidak menerima kartu posmu."
+postcard-limit-time: "Batas {max} per hari. Kartu berikutnya dalam {minutes} mnt."
+postcard-preview: "Menyelinap + klik kanan untuk melihat seluruh gambar"
+preview-photo: "Pratinjau foto"
+likes-summary: "Foto #{map}: {count} suka baru"
+replace-entry: "Ganti kiriman #{map}? {votes} suara dan waktu kirimnya akan hilang."
+partial-print: "Cetak {count} ubin yang tersedia dari {total}?"
+storage-summary: "{maps} peta tersimpan, {bytes} byte gambar PNG."
+archive-preview: "Arsipkan peta {maps}? Galeri {gallery}, kontes {contest}, koleksi {albums}."
+archived: "Peta {maps} diarsipkan."
+entry-withdrawn: "Kiriman kontes #{map} ditarik."
+film-waiting: "{count} film yang dikembalikan menunggu. Kosongkan ruang dan buka albummu."
+textures:
+  menu-mojang: "Muat tekstur Mojang"
+  menu-own: "Tekstur sendiri"
+  menu-status: "Status tekstur"
+  eula: "Tekstur blok asli Minecraft berasal dari Mojang. Dengan memuatnya, kamu, pemilik server, menerima EULA Minecraft (https://www.minecraft.net/eula). Plugin mengunduh jar klien sekali (sekitar 40 MB), hanya menyimpan tekstur blok (sekitar 2 MB) di server ini, dan tidak mengirimkannya ke mana pun."
+  console-confirm: "<yellow>Jalankan /snapshot textures mojang confirm untuk menerima dan memulai unduhan."
+  mojang-started: "<green>Tekstur asli: unduhan dari Mojang dimulai. Sampai selesai, foto memakai tekstur Snapshot sendiri. /snapshot status menampilkan kemajuan."
+  own-file-kept: "<yellow>{path} milikmu sendiri sedang dipakai dan tidak pernah diganti; hapus atau ganti namanya agar plugin bisa mengunduh tekstur Mojang."
+  own-active: "<green>Foto kembali memakai tekstur buatan Snapshot sendiri. Tekstur Mojang yang diunduh disisihkan di folder cache; memuatnya lagi tidak perlu unduhan baru."
+  own-file-in-use: "<yellow>Foto tetap memakai {path} milikmu. Hapus atau ganti nama berkas itu untuk melihat tekstur buatan Snapshot."
+  usage: "<gray>/snapshot textures mojang: tekstur asli dari Mojang (bertanya dulu) · /snapshot textures own: tekstur Snapshot sendiri"
+html-album:
+  classic: "Semua fungsi"
+  confirm-all: "Cetak semua {maps} peta seharga {price}?"
+  print-yes: "Cetak"
+  print-no: "Batal"

@@ -1,0 +1,14 @@
+title: 'Snapshot'
+permission: vystormsnapshot.use
+pages:
+  - title: 'Chụp ảnh'
+    text: |
+      Xem thao tác cửa trập trên máy ảnh của bạn. Mặc định, nhấn phải để nhìn qua ống nhòm và nhấn trái để chụp. Treo tấm bản đồ kết quả vào khung vật phẩm.
+      Với cửa trập nhấn phải, cứ ngắm bình thường rồi nhấn phải để chụp.
+  - title: 'Album và phòng trưng bày'
+    text: |
+      /snapshot mở album của bạn. Trưng bày ảnh trong phòng trưng bày hoặc chia sẻ album riêng với bạn bè.
+  - title: 'Cài đặt máy ảnh'
+    text: |
+      /snapshot camera đặt kiểu phim và khung; /snapshot format 2x1 chụp ảnh rộng; /snapshot caption thêm tiêu đề.
+      Gõ /snapshot help để xem mọi lệnh.

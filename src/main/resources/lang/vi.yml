@@ -1,0 +1,522 @@
+photo-caption: "<gray>Chú thích: "
+album-caption-hint: "<gray>Cầm một bản in: /snapshot caption TEXT"
+caption-missing: "<gray>Cầm một ảnh Snapshot của bạn ở tay chính."
+caption-not-owner: "<gray>Chỉ người chụp mới đổi được chú thích này."
+caption-invalid: "<gray>Dùng tối đa {max} ký tự, không có mã điều khiển hay định dạng."
+caption-unavailable: "<gray>Không thể lưu album. Chú thích của bạn không thay đổi."
+caption-saved: "<gray>Đã lưu chú thích cho cả bức ảnh. Các bản in sau sẽ có nó."
+caption-cleared: "<gray>Đã xóa chú thích khỏi cả bức ảnh."
+album-title-world: "Album: {world} ({count}) · {page}/{pages}"
+camera-name: "<gold>Máy ảnh"
+camera-lore-left: "<gray>Nhấn trái để chụp ảnh"
+camera-lore-right: "<gray>Nhấn phải để chụp ảnh"
+photo-name: "<gold>Ảnh"
+photo-lore: "<gray>📷 {player} · {world} · {date}"
+developing: "<gray>📷 Đang tráng …"
+developing-lowered: "<gray>📷 Đang tráng … ảnh lớn này được chụp ở chất lượng thấp hơn ({quality})."
+camera-lore-quality: "<gray>Chất lượng: <white>{quality}"
+quality-normal: "<yellow>Chất lượng thường"
+quality-fine: "<yellow>Chất lượng tốt"
+quality-finer: "<yellow>Chất lượng tốt hơn"
+quality-finest: "<yellow>Chất lượng tốt nhất"
+done: "<green>📷 Ảnh của bạn đã sẵn sàng."
+cooldown: "<red>Máy ảnh vẫn đang lên dây ({seconds} s)."
+busy: "<red>Hiện có quá nhiều ảnh đang tráng, hãy thử lại sau giây lát."
+no-film: "<red>Bạn cần {film} để chụp ảnh."
+denied: "<red>Bạn không có quyền làm điều này."
+reloaded: "<green>Đã tải lại Vystorm Snapshot."
+unknown-player: "<red>Không tìm thấy người chơi."
+given: "<green>Đã đưa máy ảnh cho {player}."
+usage-capture: "<gray>/snapshot capture WORLD X Y Z YAW PITCH [WxH] [QUALITY]"
+unknown-world: "<red>Thế giới không xác định: {world} <gray>Nhấn Tab để xem giá trị hợp lệ."
+captured: "<green>Ảnh sẵn sàng: ID bản đồ {ids}. Tệp: photos/ID.png. Bản in đầu tiên: /give @p filled_map[map_id={id}]"
+photo-name-part: "<gold>Ảnh <gray>({part})"
+photo-where: "<dark_gray>{where}"
+done-big: "<green>📷 Ảnh {format} của bạn đã sẵn sàng: {maps} bản đồ, hãy treo cạnh nhau."
+hold-camera: "<red>Hãy cầm máy ảnh ở tay chính."
+usage-format: "<gray>/snapshot format FORMAT – có sẵn: {formats}"
+format-set: "<green>Đã đặt máy ảnh sang {format} · {maps}"
+album-title: "Album ({count})"
+album-reprint: "<yellow>Nhấn trái để in lại"
+album-caption-key: "<yellow>Ctrl+Q: sửa chú thích"
+album-postcard-key: "<yellow>Q: gửi làm bưu thiếp"
+album-title-page: "Album ({count}) · trang {page}/{pages}"
+album-reprint-all: "<yellow>Shift-nhấn để in lại cả bức hình · {maps}"
+album-previous: "<yellow>« Trang {page}"
+album-next: "<yellow>Trang {page} »"
+camera-lore-settings: "<gray>Phim: <white>{style}</white> · {format} · <white>{frame}"
+camera-lore-menu: "<dark_gray>Phím đổi tay (F): menu máy ảnh"
+camera-lore-sneak-menu: "<dark_gray>Cúi + nhấn phải: menu máy ảnh"
+camera-lore-timer: "<gray>Hẹn giờ: <white>{seconds} s"
+camera-menu-timer: "<yellow>Hẹn giờ {seconds} s <gray>(bước vào khung hình)"
+camera-menu-timer-off: "<yellow>Không hẹn giờ"
+timer-countdown: "<gold>📷 Hẹn giờ: <yellow>{seconds}</yellow> … Nhấn nút chụp lần nữa để hủy."
+timer-running: "<gray>Bộ hẹn giờ đang chạy."
+camera-menu-title: "Máy ảnh"
+camera-menu-format: "<yellow>Định dạng {format} <gray>({maps} bản đồ)"
+camera-menu-album: "<yellow>Album"
+camera-menu-gallery: "<yellow>Phòng trưng bày"
+style-color: "<yellow>Màu"
+style-black-white: "<yellow>Đen trắng"
+style-sepia: "<yellow>Nâu đỏ"
+style-vintage: "<yellow>Cổ điển"
+style-noir: "<yellow>Noir"
+style-vivid: "<yellow>Rực rỡ"
+frame-none: "<yellow>Không khung"
+frame-white: "<yellow>Khung trắng"
+frame-black: "<yellow>Khung đen"
+album-publish: "<aqua>Nhấn phải để trưng bày trong phòng trưng bày"
+album-published: "<light_purple>Trong phòng trưng bày · ❤ {likes} <gray>(nhấn phải để gỡ xuống)"
+gallery-title: "Phòng trưng bày ({count}) · {page}/{pages}"
+gallery-title-player: "Ảnh của {player} ({count}) · {page}/{pages}"
+gallery-likes: "<red>❤ <gray>{likes}"
+gallery-likes-yours: "<red>❤ <gray>{likes} (bạn đã thích)"
+gallery-like: "<yellow>Nhấn để thích"
+gallery-unlike: "<yellow>Nhấn để bỏ thích"
+gallery-print: "<yellow>Shift-nhấn để in · {maps}"
+gallery-remove: "<red>Shift-nhấn phải để gỡ xuống"
+gallery-sort-new: "<yellow>Mới nhất trước"
+gallery-sort-top: "<yellow>Nhiều lượt thích nhất trước"
+gallery-sort-hint: "<gray>Nhấn để chuyển"
+gallery-published: "<green>Ảnh của bạn giờ đã được trưng bày trong phòng trưng bày."
+gallery-taken-down: "<gray>Đã gỡ ảnh khỏi phòng trưng bày."
+gallery-full: "<red>Bạn đã trưng bày {max} ảnh, hãy gỡ một ảnh trước."
+gallery-liked-by: "<red>❤ <gray>{player} thích ảnh của bạn."
+gallery-own: "<gray>Đó là ảnh của chính bạn."
+gallery-broken: "<red>Phòng trưng bày ảnh đang đóng để bảo trì."
+gallery-broken-admin: "<red>Phòng trưng bày ảnh đã tắt: không đọc được gallery.yml và đã giữ lại thành photos/{file}. Hãy sửa nó, đổi tên lại thành gallery.yml rồi khởi động lại."
+menu-album: "Album ảnh"
+menu-album-desc: "Ảnh của bạn: in lại hoặc đưa vào phòng trưng bày"
+menu-gallery: "Phòng trưng bày ảnh"
+menu-gallery-desc: "Ảnh của mọi người chơi, mới nhất hoặc nhiều lượt thích nhất trước"
+menu-photos: "<yellow>Ảnh của {player}"
+menu-photos-lore: "<gray>{count} ảnh trong phòng trưng bày"
+
+# /snapshot qua Vystorm Core: mô tả, trợ giúp và gợi ý Tab theo từng người chơi. "aliases" trong commands.snapshot là
+# các lệnh gốc bổ sung (toàn máy chủ, quản trị viên chọn ngôn ngữ: cấu hình Core commands.localized-aliases); "name"
+# và "aliases" của lệnh con được chấp nhận ở mọi ngôn ngữ, tiếng Anh luôn dùng được.
+commands:
+  snapshot:
+    description: "Ảnh máy ảnh: album, menu máy ảnh, phòng trưng bày và định dạng ảnh"
+    aliases: []
+    sub:
+      albums:
+        name: albums
+        aliases: []
+        description: "Tạo album riêng tư và chia sẻ với người chơi được chọn."
+        args:
+          action: ACTION
+      search:
+        name: search
+        aliases: []
+        description: "Tìm chú thích trong album của bạn"
+        args:
+          text: TEXT
+      album:
+        name: album
+        aliases: []
+        description: "Mở album ảnh của bạn, có thể lọc theo thế giới"
+        args:
+          world: WORLD
+      contest:
+        name: contest
+        aliases: []
+        description: "Cuộc thi ảnh: bình chọn và gửi ảnh dự thi"
+        sub:
+          start:
+            name: start
+            aliases: []
+            description: "Bắt đầu cuộc thi ảnh"
+            args:
+              hours: HOURS
+              theme: THEME
+          end:
+            name: end
+            aliases: []
+            description: "Xác nhận trước khi kết thúc bình chọn sớm"
+            args:
+              confirm: "confirm"
+      camera:
+        name: camera
+        aliases: []
+        description: "Kiểu phim, định dạng và khung của máy ảnh trên tay bạn"
+      gallery:
+        sub:
+          release:
+            name: release
+            aliases: []
+            description: "Phát hành một ảnh đã kiểm duyệt"
+            args:
+              map: ID
+        name: gallery
+        aliases: []
+        description: "Ảnh mọi người đã trưng bày, hoặc ảnh của một người chơi"
+        args:
+          player: PLAYER
+      format:
+        name: format
+        aliases: []
+        description: "Định dạng ảnh của máy ảnh trên tay bạn (vd. 2x1)"
+        args:
+          format: WxH
+      postcard:
+        name: postcard
+        aliases: []
+        description: "Gửi bản sao của ảnh đang cầm kèm lời chào"
+        args:
+          player: PLAYER
+          text: TEXT
+      postcards:
+        name: postcards
+        aliases: []
+        description: "Nhận các bưu thiếp đang chờ bạn"
+      caption:
+        name: caption
+        aliases: []
+        description: "Đặt chú thích cho ảnh đang cầm; bỏ trống văn bản để xóa"
+        args:
+          text: TEXT
+      give:
+        name: give
+        aliases: []
+        description: "Đưa máy ảnh cho bạn hoặc một người chơi"
+        args:
+          player: PLAYER
+      capture-form:
+        name: capture-form
+        aliases: []
+        description: "Mở biểu mẫu chụp ảnh của quản trị viên"
+      capture:
+        name: capture
+        aliases: []
+        description: "Chụp ảnh từ vị trí bất kỳ, vd. cho bảng spawn"
+        args:
+          world: WORLD
+          x: X
+          "y": "Y"
+          z: Z
+          yaw: YAW
+          pitch: PITCH
+          format: WxH
+          quality: QUALITY
+      textures:
+        name: "textures"
+        aliases: []
+        description: "Texture khối: tải bản gốc từ Mojang hoặc quay lại bản riêng của Snapshot"
+      status:
+        name: "status"
+        aliases: []
+        description: "Texture khối và skin người chơi: những gì ảnh đang dùng"
+      reload:
+        name: reload
+        aliases: []
+        description: "Tải lại tệp cấu hình và ngôn ngữ"
+
+album-title-search: "<gold>Tìm: {count} bản đồ ({page}/{pages})"
+capture-unloaded: "<red>Chunk của máy ảnh chưa được tải. Hãy đến vị trí đó trước khi chụp ảnh bằng console."
+
+# Bản phát hành tính năng miễn phí: bộ sưu tập
+collections:
+  title: "Album ảnh"
+  description: "Tạo album riêng tư và chia sẻ với người chơi được chọn."
+  create: "Tạo album"
+  name-prompt: "Tên album: 1–24 chữ cái, chữ số, _ hoặc -"
+  title-prompt: "Tiêu đề album (tối đa 64 ký tự)"
+  player-prompt: "Người chơi để chia sẻ album này"
+  summary: "{name} · {count} ảnh"
+  previous: "Trang trước"
+  next: "Trang sau"
+  back: "Quay lại album"
+  add-held: "Thêm ảnh ở tay chính của bạn"
+  rename: "Sửa tiêu đề album"
+  sharing: "Quản lý chia sẻ"
+  share: "Chia sẻ với một người chơi"
+  revoke: "Nhấn để thu hồi quyền truy cập ngay"
+  delete: "Xóa album"
+  delete-confirm: "Xóa album này và quyền chia sẻ của nó? Ảnh gốc và các bản in hiện có vẫn được giữ."
+  photo-owner: "Nhấn: in cả bức ảnh. Shift-nhấn: gỡ khỏi album này."
+  photo-reader: "Nhấn để in cả bức ảnh."
+  result-saved: "<green>Đã lưu album."
+  result-missing: "<red>Không tìm thấy album hoặc ảnh."
+  result-denied: "<red>Bạn không có quyền truy cập album hoặc ảnh này."
+  result-invalid: "<red>Tên, tiêu đề hoặc ảnh không hợp lệ hoặc bị trùng. Hãy dùng ảnh do bạn chụp."
+  result-limit: "<red>Đã đạt giới hạn: 20 album, 200 ảnh mỗi album, 32 người chơi được chia sẻ."
+  result-unavailable: "<red>Kho lưu album không khả dụng. Không có thay đổi nào được lưu."
+  usage: "/snapshot albums [create TÊN | open TÊN | add TÊN | title TÊN VĂN_BẢN | share TÊN NGƯỜI_CHƠI | unshare TÊN NGƯỜI_CHƠI | delete TÊN]"
+postcard:
+  disabled: "<gray>Bưu thiếp đã bị tắt trên máy chủ này."
+  no-photo: "<red>Hãy cầm một bức ảnh để gửi làm bưu thiếp."
+  unknown: "<red>{player} chưa từng vào máy chủ này."
+  self: "<red>Hãy gửi bưu thiếp cho người chơi khác."
+  too-long: "<red>Lời chào tối đa {max} ký tự."
+  limit: "<red>Bạn có thể gửi {max} bưu thiếp mỗi ngày."
+  mailbox-full: "<red>Hộp thư của {player} đã đầy."
+  sent: "<green>✉ Đã gửi bưu thiếp cho {player}."
+  waiting: "<gold>✉ Bạn có {count} bưu thiếp đang chờ – hãy dọn chỗ và dùng /snapshot postcards."
+  inbox: "Bạn nhận được một bưu thiếp từ {player}. Nó được trao khi bạn vào game; /snapshot postcards sẽ nhận nó."
+  none: "<gray>Không có bưu thiếp nào đang chờ bạn."
+  inventory-full: "<gold>✉ Vẫn còn {count} bưu thiếp đang chờ – hãy dọn chỗ và dùng /snapshot postcards."
+  lore: "<gold>✉ Bưu thiếp từ {player}"
+  received: "<gold>✉ Một bưu thiếp từ {player}!"
+  received-text: "<gold>✉ Một bưu thiếp từ {player}: <gray>“{text}”"
+contest:
+  title: "Cuộc thi: {theme} (còn {time})"
+  entry-by: "<gray>bởi {player} · <gold>{votes} phiếu"
+  entry-vote: "<green>Nhấn: bình chọn"
+  entry-unvote: "<yellow>Nhấn: rút lại phiếu"
+  entry-own: "<gray>Bài dự thi của bạn"
+  enter-button: "<gold>Gửi một bức ảnh"
+  enter-hint: "<gray>Chọn một trong các ảnh trong phòng trưng bày của bạn"
+  picker-title: "Chọn bài dự thi của bạn"
+  back: "<gray>Quay lại"
+  enter-ok: "<green>Ảnh của bạn đã tham gia cuộc thi."
+  enter-closed: "<red>Cuộc thi đã đóng."
+  enter-taken: "<red>Ảnh đó đã được gửi dự thi."
+  vote-unvoted: "<yellow>Đã rút lại phiếu."
+  vote-own: "<gray>Bạn không thể bình chọn cho ảnh của chính mình."
+  vote-missing: "<red>Ảnh đó không còn trong cuộc thi."
+  vote-closed: "<red>Cuộc thi đã đóng."
+  none: "<gray>Hiện không có cuộc thi ảnh nào."
+  none-last: "<gray>Hiện không có cuộc thi. Người thắng gần nhất ({theme}): <gold>{player}</gold> với {votes} phiếu."
+  no-photos: "<gray>Hãy trưng bày một ảnh trong phòng trưng bày trước (nhấn phải vào nó trong album)."
+  disabled: "<gray>Cuộc thi ảnh đã bị tắt trên máy chủ này."
+  start-usage: "<gray>/snapshot contest start GIỜ CHỦ_ĐỀ (0,25 đến 336 giờ, chủ đề tối đa 48 ký tự)"
+  already: "<red>Đã có một cuộc thi đang diễn ra."
+  started: "<gold>📸 Cuộc thi ảnh đã bắt đầu: \"{theme}\" – {time}. Tham gia và bình chọn bằng /snapshot contest!"
+  winner: "<gold>📸 Cuộc thi \"{theme}\" do {player} thắng với {votes} phiếu!"
+  ended-empty: "<gray>📸 Cuộc thi \"{theme}\" kết thúc mà không có bài dự thi."
+  news-title: "Cuộc thi ảnh: {theme}"
+  news-text: "{player} thắng với {votes} phiếu. Chúc mừng!"
+  won-inbox: "Bạn đã thắng cuộc thi ảnh \"{theme}\" với {votes} phiếu!"
+
+# Bảng Core
+panel:
+  browse: "Chọn một mục để xem chi tiết và thao tác."
+  empty: "Không có mục nào để hiển thị."
+  search: "Tìm chú thích"
+  page: "Trang {page}/{pages}"
+  style: "Kiểu phim"
+  format: "Định dạng"
+  frame: "Khung"
+  timer: "Hẹn giờ"
+  print: "In bản đồ này"
+  print-all: "In cả bức ảnh"
+  caption: "Chú thích"
+  caption-hint: "Hiện trên mọi bản in của ảnh này; để trống sẽ xóa"
+  postcard: "Gửi làm bưu thiếp"
+  postcard-text: "Lời chào bưu thiếp"
+  postcard-text-hint: "Tùy chọn, tối đa 80 ký tự"
+  postcard-pick-title: "Gửi bưu thiếp cho"
+  postcard-pick-subtitle: "Người chơi nhận một bản sao của ảnh này"
+  postcard-player-prompt: "Ai sẽ nhận bưu thiếp? Gõ tên người chơi."
+  postcard-text-prompt: "Lời chào cho bưu thiếp (tùy chọn, tối đa 80 ký tự)."
+  caption-prompt: "Chú thích cho ảnh này (để trống sẽ xóa)."
+  prompt-failed: "<gray>Máy chủ này không thể hiện cửa sổ nhập văn bản ở đây. Hãy dùng {command}."
+  publish: "Đăng lên phòng trưng bày"
+  unpublish: "Gỡ khỏi phòng trưng bày"
+  like: "Thích"
+  unlike: "Bỏ thích"
+  vote: "Bình chọn"
+  unvote: "Rút phiếu"
+  photos: "Ảnh"
+  open: "Mở album"
+  revoke: "Thu hồi quyền truy cập"
+  remove-photo: "Xóa khỏi album"
+  photographer: "Người chụp"
+  world: "Thế giới"
+  date: "Ngày"
+  location: "Vị trí"
+  maps: "Bản đồ"
+  confirm: "Tiếp tục thao tác này?"
+  print-confirm: "In bức ảnh này? Áp dụng chi phí phim thông thường (miễn phí ở Creative)."
+  camera-settings: "Cài đặt máy ảnh"
+  style-desc: "Màu, đen trắng hoặc kiểu khác cho các ảnh tiếp theo."
+  format-name: "Kích thước ảnh theo bản đồ"
+  format-desc: "Ảnh tiếp theo rộng và cao bao nhiêu bản đồ."
+  frame-name: "Khung quanh ảnh"
+  frame-desc: "Viền vẽ quanh các ảnh tiếp theo."
+  timer-desc: "Số giây giữa lúc nhấn và lúc chụp."
+  quality-name: "Chất lượng ảnh"
+  quality-desc: "Ảnh mịn hơn cho cạnh và chi tiết nhỏ rõ hơn; cần nhiều thời gian tráng hơn."
+  quality: "Chất lượng"
+  tiles: "Chọn ô"
+  add-held: "Thêm ảnh đang cầm"
+feature-off: "<red>Tính năng này đã bị tắt trên máy chủ này."
+switches:
+  html-album: "Album dạng màn hình HTML với ảnh thật của bạn (Core 0.90.0); tắt: menu"
+  shutter-sound: "Người chơi gần đó nghe thấy tiếng cửa trập"
+  public-results: "Thông báo người thắng cuộc thi cho người dùng máy ảnh"
+  camera: "Toàn bộ plugin: máy ảnh, menu và lệnh của nó"
+  craftable: "Có thể chế tạo máy ảnh"
+  film: "Mỗi ảnh tốn một cuộn phim"
+  saved-photos: "Ảnh được lưu và hiển thị lại sau khi khởi động lại"
+  big-photos: "Ảnh lớn trải trên nhiều bản đồ"
+  photo-quality: "Chất lượng ảnh mịn hơn (cạnh mượt hơn, nhiều chi tiết hơn)"
+  camera-menu: "Menu máy ảnh"
+  menu-key: "Phím F mở menu máy ảnh"
+  styles: "Kiểu phim như đen trắng hoặc nâu đỏ"
+  frames: "Khung quanh ảnh"
+  timer: "Hẹn giờ"
+  telephoto: "Chụp xa qua ống nhòm"
+  selfie: "Cúi người sẽ xoay máy ảnh lại"
+  flash: "Đèn flash trong bóng tối"
+  show-location: "Tọa độ và hướng trên ảnh"
+  textures: "Texture khối thật từ textures.zip"
+  skins: "Skin thật trên hình người chơi"
+  mob-models: "Động vật và quái vật là mô hình thật với texture từ textures.zip, phần còn lại là đám mây hạt"
+  vanilla-textures: "Tải texture khối từ Mojang một lần (cần rendering.vanilla-textures.accept-download)"
+  generated-textures: "Texture khối do Snapshot tự tạo khi thiếu textures.zip (không cần thiết lập)"
+  album: "Album ảnh có in lại"
+  search: "Tìm ảnh của bạn theo chú thích"
+  captions: "Chú thích trên ảnh"
+  collections: "Bộ sưu tập ảnh riêng tư"
+  gallery: "Phòng trưng bày ảnh công khai có lượt thích"
+  prints: "Bản in ảnh của người chơi khác từ phòng trưng bày"
+  postcards: "Bưu thiếp kèm lời chào"
+  contest: "Cuộc thi ảnh có bình chọn và phần thưởng"
+  admin-photos: "Ảnh quản trị từ vị trí bất kỳ và quà tặng máy ảnh"
+  tutorial: "Hướng dẫn trong menu chính"
+  rankings: "Xếp hạng ảnh và lượt thích cho Vystorm Boards (Core 0.67.0 trở lên)"
+placeholder:
+  photos: "Ảnh trong album của người chơi"
+  gallery_shown: "Ảnh người chơi trưng bày trong phòng trưng bày"
+  gallery_max: "Số ảnh một người chơi được trưng bày, 0 = không giới hạn"
+  gallery_likes: "Lượt thích trên các ảnh người chơi đã trưng bày"
+  collections: "Các bộ sưu tập người chơi sở hữu"
+  contest_running: "true hoặc false: một cuộc thi đang diễn ra"
+  contest_theme: "Chủ đề của cuộc thi đang diễn ra"
+  contest_ends_minutes: "Số phút đến khi cuộc thi kết thúc"
+  contest_entries: "Số bài dự thi trong cuộc thi đang diễn ra"
+  camera_cooldown: "Số giây đến ảnh tiếp theo của người chơi"
+feature-needs: "<red>Việc này cần “{name}” ({switch}), đang bị tắt trên máy chủ này."
+switch-names:
+  html-album: "Album HTML"
+  shutter-sound: "Âm thanh cửa trập"
+  public-results: "Kết quả cuộc thi trong chat cho mọi người"
+  camera: "Ảnh máy ảnh"
+  craftable: "Công thức máy ảnh"
+  film: "Chi phí phim"
+  saved-photos: "Ảnh đã lưu"
+  big-photos: "Ảnh lớn"
+  photo-quality: "Chất lượng ảnh"
+  camera-menu: "Menu máy ảnh"
+  menu-key: "Menu máy ảnh ở phím F"
+  styles: "Kiểu phim"
+  frames: "Khung ảnh"
+  timer: "Hẹn giờ"
+  telephoto: "Chụp xa"
+  selfie: "Selfie"
+  flash: "Flash"
+  show-location: "Vị trí trên ảnh"
+  textures: "Texture khối"
+  skins: "Skin người chơi"
+  mob-models: "Mô hình sinh vật"
+  vanilla-textures: "Texture khối từ Mojang"
+  generated-textures: "Texture khối riêng"
+  album: "Album"
+  search: "Tìm chú thích"
+  captions: "Chú thích"
+  collections: "Bộ sưu tập riêng tư"
+  gallery: "Phòng trưng bày ảnh"
+  prints: "Bản in từ phòng trưng bày"
+  postcards: "Bưu thiếp"
+  contest: "Cuộc thi ảnh"
+  admin-photos: "Ảnh quản trị"
+  tutorial: "Hướng dẫn"
+  rankings: "Xếp hạng"
+config-error: "<red>config.yml chưa được tải: lỗi YAML tại {problem}. Tệp được giữ nguyên và cài đặt tốt gần nhất vẫn đang hoạt động."
+status:
+  title: "<gold>Trạng thái Vystorm Snapshot"
+  textures-off: "<gray>Texture khối: tắt (block-textures.enabled: false). Ảnh dùng màu bản đồ."
+  textures-missing: "<yellow>Texture khối: thiếu. Ảnh dùng màu bản đồ phẳng. Hãy đặt textures.zip tại {path} (assets/minecraft/textures/block, models/block và blockstates từ jar máy khách Minecraft) rồi chạy /snapshot reload. Hoặc đặt rendering.vanilla-textures.download: true và rendering.vanilla-textures.accept-download: true để plugin tải chúng từ Mojang."
+  textures-loading: "<gray>Texture khối: đang tải từ {path} ..."
+  textures-loaded: "<green>Texture khối: đã tải {count} từ {path}."
+  textures-failed: "<red>Texture khối: không dùng được {path} ({problem}). {count} texture vẫn hoạt động."
+  skins-off: "<gray>Skin người chơi: tắt (rendering.player-skins: false)."
+  quality: "<gray>Chất lượng ảnh: mặc định {quality}, lựa chọn {levels}; tối đa {budget} ms thời gian máy chủ mỗi tick, {jobs} ảnh đang tráng."
+  render: "<gray>Ảnh gần nhất: {format} {quality}, {rays} tia, {ms} ms thời gian máy chủ trong {ticks} tick ({per-tick} ms mỗi tick), xong sau {seconds} s. Lưu bản đồ: {save} ms."
+  skins-on: "<green>Skin người chơi: bật, {count} trong bộ nhớ đệm, không có lỗi."
+  skins-failure: "<yellow>Skin người chơi: bật, {count} trong bộ nhớ đệm, {waiting} đang chờ thử lại. Lỗi gần nhất {ago} trước: {problem}"
+  textures-hint: "<yellow>Gợi ý cho quản trị viên: ảnh này dùng màu bản đồ phẳng vì thiếu texture khối. Hãy đặt textures.zip tại {path} rồi chạy /snapshot reload. /snapshot status hiển thị trạng thái. Hoặc để plugin tải từ Mojang: rendering.vanilla-textures.download: true và rendering.vanilla-textures.accept-download: true."
+  vanilla-off: "<gray>Tải từ Mojang: tắt (rendering.vanilla-textures.download: false)."
+  vanilla-consent: "<yellow>Tải từ Mojang: đang chờ bạn đồng ý. Đã đặt rendering.vanilla-textures.download: true; rendering.vanilla-textures.accept-download: true chấp nhận EULA Minecraft (https://www.minecraft.net/eula) và cho plugin tải jar máy khách một lần."
+  vanilla-own-file: "<gray>Tải từ Mojang: không cần, {path} là tệp của bạn và không bao giờ bị thay thế."
+  vanilla-checking: "<gray>Tải từ Mojang: đang kiểm tra danh sách phiên bản của Mojang ..."
+  vanilla-downloading: "<gray>Tải từ Mojang: Minecraft {version}, {percent} % của {size}."
+  vanilla-done: "<green>Tải từ Mojang: xong, texture của Minecraft {version} ngày {date}."
+  vanilla-failed: "<red>Tải từ Mojang: thất bại: {problem}. Không thử lại cho đến lần khởi động tiếp theo hoặc /snapshot reload."
+  vanilla-retrying: "<yellow>Tải từ Mojang: thất bại: {problem}. Thử lại sau {time}."
+  textures-generated: "<green>Texture khối: texture do Snapshot tự tạo (không có textures.zip tại {path}). Để dùng texture gốc của Minecraft: menu quản trị hoặc /snapshot textures mojang."
+  textures-generated-rest: "<gray>Các khối mà textures.zip không có sẽ dùng texture do Snapshot tạo."
+rankings:
+  photos:
+    label: "Ảnh đã chụp"
+    description: "Ảnh trong album của người chơi"
+  likes:
+    label: "Lượt thích phòng trưng bày"
+    description: "Lượt thích trên các ảnh người chơi trưng bày trong phòng trưng bày"
+area-flag:
+  take-photos: "Nhiếp ảnh"
+  take-photos-desc: "Từ chối cờ này để người chơi đứng trong khu vực này không chụp ảnh được."
+
+qol:
+  remaining: "Bưu thiếp còn đang chờ: {count}."
+  tools: "Công cụ album"
+  all-worlds: "Tất cả thế giới"
+  hub: "Trung tâm"
+  community: "Cộng đồng"
+  clear: "Xóa bộ lọc"
+  collect: "Nhận bưu thiếp ({count})"
+  lose-likes: "Gỡ ảnh này xuống và mất {count} lượt thích?"
+  end: "Kết thúc cuộc thi?"
+  end-console: "{contest}. Để kết thúc bình chọn, hãy chạy /snapshot contest end confirm."
+  capture: "Chụp ảnh"
+storage-error: "Lưu thất bại. Vui lòng liên hệ quản trị viên máy chủ."
+camera-full: "{player} cần một ô túi đồ trống."
+gallery-required: "Tham gia cuộc thi cần có phòng trưng bày khả dụng."
+photo-removed: "Quản trị viên đã xóa ảnh #{map} khỏi phòng trưng bày và cuộc thi."
+capture-options: "Kích thước: 1x1–8x8. Chất lượng: normal, fine, finer, finest."
+postcard-collected: "Đã nhận {count} bưu thiếp."
+timer-cancelled: "Đã hủy hẹn giờ. Không dùng phim."
+missing-tile: "Thiếu bản đồ #{map}."
+film-refund: "Đã hoàn lại {count} cuộn phim từ lần chụp bị gián đoạn."
+prints-waiting: "{count} bản in đang chờ. Hãy dọn chỗ và mở album để nhận."
+temporary-photo: "Lưu ảnh đang tắt. Hình này tồn tại đến khi khởi động lại."
+tile-browser: "Shift + nhấn phải để chọn ô"
+photo-queued: "Vị trí hàng đợi {position}. Nhấn nút chụp lần nữa để hủy."
+shared-by: "Được chia sẻ bởi {player}"
+select-photos: "Chọn ảnh trong album"
+save-selection: "Thêm các ảnh đã chọn ({count})"
+name-error: "Chọn tên duy nhất gồm 1–24 chữ cái, chữ số, dấu gạch dưới hoặc gạch ngang."
+format-fallback: "Định dạng đó không khả dụng. Máy ảnh giờ dùng {format}. Nhấn nút chụp để tiếp tục."
+gallery-held: "Quản trị viên giữ lại: {reason}"
+gallery-released: "Ảnh đã được cho phép đăng."
+moderation-reason: "Vì sao ảnh này bị giữ lại?"
+postcard-blocked: "Người nhận này không nhận bưu thiếp của bạn."
+postcard-limit-time: "Giới hạn {max} mỗi ngày. Thẻ tiếp theo sau {minutes} phút."
+postcard-preview: "Cúi + nhấn phải để xem cả bức hình"
+preview-photo: "Xem trước ảnh"
+likes-summary: "Ảnh #{map}: {count} lượt thích mới"
+replace-entry: "Thay bài dự thi #{map}? {votes} phiếu và thời gian dự thi sẽ mất."
+partial-print: "In {count} ô khả dụng trong tổng số {total}?"
+storage-summary: "{maps} bản đồ đã lưu, {bytes} byte ảnh PNG."
+archive-preview: "Lưu trữ bản đồ {maps}? Phòng trưng bày {gallery}, cuộc thi {contest}, bộ sưu tập {albums}."
+archived: "Đã lưu trữ bản đồ {maps}."
+entry-withdrawn: "Đã rút bài dự thi #{map}."
+film-waiting: "{count} cuộn phim hoàn lại đang chờ. Hãy dọn chỗ và mở album."
+textures:
+  menu-mojang: "Tải texture Mojang"
+  menu-own: "Texture riêng"
+  menu-status: "Trạng thái texture"
+  eula: "Texture khối gốc của Minecraft đến từ Mojang. Khi tải chúng, bạn, chủ máy chủ, chấp nhận EULA của Minecraft (https://www.minecraft.net/eula). Plugin tải jar máy khách một lần (khoảng 40 MB), chỉ giữ texture khối (khoảng 2 MB) trên máy chủ này và không gửi đi đâu cả."
+  console-confirm: "<yellow>Chạy /snapshot textures mojang confirm để chấp nhận và bắt đầu tải."
+  mojang-started: "<green>Texture gốc: đã bắt đầu tải từ Mojang. Cho đến khi xong, ảnh dùng texture riêng của Snapshot. /snapshot status hiển thị tiến độ."
+  own-file-kept: "<yellow>{path} của bạn đang được dùng và không bao giờ bị thay thế; hãy xóa hoặc đổi tên để plugin tải texture của Mojang."
+  own-active: "<green>Ảnh lại dùng texture do Snapshot tự tạo. Texture Mojang đã tải được cất vào thư mục bộ nhớ đệm; tải lại không cần tải mới."
+  own-file-in-use: "<yellow>Ảnh vẫn dùng {path} của bạn. Hãy xóa hoặc đổi tên tệp đó để thấy texture do Snapshot tạo."
+  usage: "<gray>/snapshot textures mojang: texture gốc từ Mojang (hỏi trước) · /snapshot textures own: texture riêng của Snapshot"
+html-album:
+  classic: "Tất cả chức năng"
+  confirm-all: "In cả {maps} bản đồ với giá {price}?"
+  print-yes: "In"
+  print-no: "Hủy"

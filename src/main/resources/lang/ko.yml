@@ -1,0 +1,522 @@
+photo-caption: "<gray>설명: "
+album-caption-hint: "<gray>인화본을 들고: /snapshot caption TEXT"
+caption-missing: "<gray>Snapshot 사진을 주로 쓰는 손에 드세요."
+caption-not-owner: "<gray>촬영자만 이 설명을 바꿀 수 있습니다."
+caption-invalid: "<gray>제어 문자나 서식 코드 없이 최대 {max}자까지 사용하세요."
+caption-unavailable: "<gray>앨범을 저장할 수 없습니다. 설명은 바뀌지 않았습니다."
+caption-saved: "<gray>사진 전체의 설명을 저장했습니다. 이후 인화본에 포함됩니다."
+caption-cleared: "<gray>사진 전체에서 설명을 제거했습니다."
+album-title-world: "앨범: {world} ({count}) · {page}/{pages}"
+camera-name: "<gold>카메라"
+camera-lore-left: "<gray>좌클릭으로 사진 촬영"
+camera-lore-right: "<gray>우클릭으로 사진 촬영"
+photo-name: "<gold>사진"
+photo-lore: "<gray>📷 {player} · {world} · {date}"
+developing: "<gray>📷 현상 중 …"
+developing-lowered: "<gray>📷 현상 중 … 이 큰 사진은 낮은 화질로 촬영됩니다 ({quality})."
+camera-lore-quality: "<gray>화질: <white>{quality}"
+quality-normal: "<yellow>보통 화질"
+quality-fine: "<yellow>고화질"
+quality-finer: "<yellow>더 높은 화질"
+quality-finest: "<yellow>최고 화질"
+done: "<green>📷 사진이 완성되었습니다."
+cooldown: "<red>카메라가 아직 감기는 중입니다 ({seconds}초)."
+busy: "<red>지금 현상 중인 사진이 너무 많습니다. 잠시 후 다시 시도하세요."
+no-film: "<red>사진을 찍으려면 {film}이(가) 필요합니다."
+denied: "<red>이 작업을 할 권한이 없습니다."
+reloaded: "<green>Vystorm Snapshot을 다시 불러왔습니다."
+unknown-player: "<red>플레이어를 찾을 수 없습니다."
+given: "<green>{player}에게 카메라를 주었습니다."
+usage-capture: "<gray>/snapshot capture WORLD X Y Z YAW PITCH [WxH] [QUALITY]"
+unknown-world: "<red>알 수 없는 월드: {world} <gray>Tab 키로 올바른 값을 볼 수 있습니다."
+captured: "<green>사진 준비됨: 지도 ID {ids}. 파일: photos/ID.png. 첫 인화: /give @p filled_map[map_id={id}]"
+photo-name-part: "<gold>사진 <gray>({part})"
+photo-where: "<dark_gray>{where}"
+done-big: "<green>📷 {format} 사진이 완성되었습니다: 지도 {maps}장, 나란히 거세요."
+hold-camera: "<red>카메라를 주로 쓰는 손에 드세요."
+usage-format: "<gray>/snapshot format FORMAT – 사용 가능: {formats}"
+format-set: "<green>카메라를 {format}(으)로 설정 · {maps}"
+album-title: "앨범 ({count})"
+album-reprint: "<yellow>좌클릭으로 다시 인화"
+album-caption-key: "<yellow>Ctrl+Q: 설명 편집"
+album-postcard-key: "<yellow>Q: 엽서로 보내기"
+album-title-page: "앨범 ({count}) · {page}/{pages}쪽"
+album-reprint-all: "<yellow>Shift+클릭으로 전체 그림 다시 인화 · {maps}"
+album-previous: "<yellow>« {page}쪽"
+album-next: "<yellow>{page}쪽 »"
+camera-lore-settings: "<gray>필름: <white>{style}</white> · {format} · <white>{frame}"
+camera-lore-menu: "<dark_gray>손 바꾸기 키 (F): 카메라 메뉴"
+camera-lore-sneak-menu: "<dark_gray>웅크리기 + 우클릭: 카메라 메뉴"
+camera-lore-timer: "<gray>셀프 타이머: <white>{seconds}초"
+camera-menu-timer: "<yellow>셀프 타이머 {seconds}초 <gray>(사진 속으로 들어가세요)"
+camera-menu-timer-off: "<yellow>셀프 타이머 없음"
+timer-countdown: "<gold>📷 셀프 타이머: <yellow>{seconds}</yellow> … 셔터를 다시 누르면 취소됩니다."
+timer-running: "<gray>셀프 타이머가 이미 작동 중입니다."
+camera-menu-title: "카메라"
+camera-menu-format: "<yellow>형식 {format} <gray>(지도 {maps}장)"
+camera-menu-album: "<yellow>앨범"
+camera-menu-gallery: "<yellow>갤러리"
+style-color: "<yellow>컬러"
+style-black-white: "<yellow>흑백"
+style-sepia: "<yellow>세피아"
+style-vintage: "<yellow>빈티지"
+style-noir: "<yellow>느와르"
+style-vivid: "<yellow>선명"
+frame-none: "<yellow>프레임 없음"
+frame-white: "<yellow>흰색 프레임"
+frame-black: "<yellow>검은색 프레임"
+album-publish: "<aqua>우클릭으로 갤러리에 전시"
+album-published: "<light_purple>갤러리 전시 중 · ❤ {likes} <gray>(우클릭으로 내리기)"
+gallery-title: "갤러리 ({count}) · {page}/{pages}"
+gallery-title-player: "{player}의 사진 ({count}) · {page}/{pages}"
+gallery-likes: "<red>❤ <gray>{likes}"
+gallery-likes-yours: "<red>❤ <gray>{likes} (좋아요 누름)"
+gallery-like: "<yellow>클릭해서 좋아요"
+gallery-unlike: "<yellow>클릭해서 좋아요 취소"
+gallery-print: "<yellow>Shift+클릭으로 인화 · {maps}"
+gallery-remove: "<red>Shift+우클릭으로 내리기"
+gallery-sort-new: "<yellow>최신순"
+gallery-sort-top: "<yellow>좋아요 많은 순"
+gallery-sort-hint: "<gray>클릭해서 전환"
+gallery-published: "<green>사진이 갤러리에 전시되었습니다."
+gallery-taken-down: "<gray>사진을 갤러리에서 내렸습니다."
+gallery-full: "<red>이미 {max}장을 전시 중입니다. 먼저 하나를 내리세요."
+gallery-liked-by: "<red>❤ <gray>{player}이(가) 당신의 사진을 좋아합니다."
+gallery-own: "<gray>당신의 사진입니다."
+gallery-broken: "<red>사진 갤러리가 지금 점검으로 닫혀 있습니다."
+gallery-broken-admin: "<red>사진 갤러리가 꺼져 있습니다: gallery.yml을 읽을 수 없어 photos/{file}(으)로 보관했습니다. 고친 뒤 gallery.yml로 이름을 되돌리고 재시작하세요."
+menu-album: "사진 앨범"
+menu-album-desc: "내 사진: 다시 인화하거나 갤러리에 전시"
+menu-gallery: "사진 갤러리"
+menu-gallery-desc: "모든 플레이어의 사진, 최신순 또는 좋아요순"
+menu-photos: "<yellow>{player}의 사진"
+menu-photos-lore: "<gray>갤러리에 사진 {count}장"
+
+# /snapshot은 Vystorm Core를 통해 제공: 설명, 도움말, 탭 완성은 플레이어별. commands.snapshot 아래의 "aliases"는
+# 추가 루트 명령어 (서버 전체, 관리자가 언어 선택: Core 설정 commands.localized-aliases). 하위 명령어의 "name"
+# 과 "aliases"는 모든 언어에서 인식되며 영어는 항상 동작합니다.
+commands:
+  snapshot:
+    description: "카메라 사진: 앨범, 카메라 메뉴, 갤러리, 사진 형식"
+    aliases: []
+    sub:
+      albums:
+        name: albums
+        aliases: []
+        description: "비공개 앨범을 만들고 선택한 플레이어와 공유합니다."
+        args:
+          action: ACTION
+      search:
+        name: search
+        aliases: []
+        description: "내 앨범에서 설명 검색"
+        args:
+          text: TEXT
+      album:
+        name: album
+        aliases: []
+        description: "사진 앨범 열기 (월드별 필터 가능)"
+        args:
+          world: WORLD
+      contest:
+        name: contest
+        aliases: []
+        description: "사진 콘테스트: 투표하고 사진 출품"
+        sub:
+          start:
+            name: start
+            aliases: []
+            description: "사진 콘테스트 시작"
+            args:
+              hours: HOURS
+              theme: THEME
+          end:
+            name: end
+            aliases: []
+            description: "투표를 일찍 끝내기 전에 확인"
+            args:
+              confirm: "confirm"
+      camera:
+        name: camera
+        aliases: []
+        description: "손에 든 카메라의 필름 스타일, 형식, 프레임"
+      gallery:
+        sub:
+          release:
+            name: release
+            aliases: []
+            description: "검토된 사진 공개"
+            args:
+              map: ID
+        name: gallery
+        aliases: []
+        description: "모두가 전시한 사진 또는 한 플레이어의 사진"
+        args:
+          player: PLAYER
+      format:
+        name: format
+        aliases: []
+        description: "손에 든 카메라의 사진 형식 (예: 2x1)"
+        args:
+          format: WxH
+      postcard:
+        name: postcard
+        aliases: []
+        description: "들고 있는 사진의 복사본을 인사와 함께 보내기"
+        args:
+          player: PLAYER
+          text: TEXT
+      postcards:
+        name: postcards
+        aliases: []
+        description: "나를 기다리는 엽서 받기"
+      caption:
+        name: caption
+        aliases: []
+        description: "들고 있는 사진의 설명 설정. 텍스트를 생략하면 삭제"
+        args:
+          text: TEXT
+      give:
+        name: give
+        aliases: []
+        description: "나 또는 플레이어에게 카메라 주기"
+        args:
+          player: PLAYER
+      capture-form:
+        name: capture-form
+        aliases: []
+        description: "관리자용 촬영 양식 열기"
+      capture:
+        name: capture
+        aliases: []
+        description: "원하는 위치에서 사진 찍기 (예: 스폰 게시판용)"
+        args:
+          world: WORLD
+          x: X
+          "y": "Y"
+          z: Z
+          yaw: YAW
+          pitch: PITCH
+          format: WxH
+          quality: QUALITY
+      textures:
+        name: "textures"
+        aliases: []
+        description: "블록 텍스처: Mojang 원본을 불러오거나 Snapshot 자체 텍스처로 되돌리기"
+      status:
+        name: "status"
+        aliases: []
+        description: "블록 텍스처와 플레이어 스킨: 사진이 지금 사용하는 것"
+      reload:
+        name: reload
+        aliases: []
+        description: "설정 및 언어 파일 다시 불러오기"
+
+album-title-search: "<gold>검색: 지도 {count}장 ({page}/{pages})"
+capture-unloaded: "<red>카메라 청크가 로드되지 않았습니다. 콘솔 촬영 전에 그 위치를 방문하세요."
+
+# 무료 기능 릴리스: 컬렉션
+collections:
+  title: "사진 앨범"
+  description: "비공개 앨범을 만들고 선택한 플레이어와 공유합니다."
+  create: "앨범 만들기"
+  name-prompt: "앨범 이름: 문자, 숫자, _ 또는 - 1~24자"
+  title-prompt: "앨범 제목 (최대 64자)"
+  player-prompt: "이 앨범을 공유할 플레이어"
+  summary: "{name} · 사진 {count}장"
+  previous: "이전 페이지"
+  next: "다음 페이지"
+  back: "앨범으로 돌아가기"
+  add-held: "주로 쓰는 손의 사진 추가"
+  rename: "앨범 제목 편집"
+  sharing: "공유 관리"
+  share: "플레이어와 공유"
+  revoke: "클릭해서 접근 권한 즉시 회수"
+  delete: "앨범 삭제"
+  delete-confirm: "이 앨범과 공유 권한을 삭제할까요? 원본 사진과 기존 인화본은 유지됩니다."
+  photo-owner: "클릭: 사진 전체 인화. Shift+클릭: 이 앨범에서 제거."
+  photo-reader: "클릭해서 사진 전체를 인화합니다."
+  result-saved: "<green>앨범을 저장했습니다."
+  result-missing: "<red>앨범 또는 사진을 찾을 수 없습니다."
+  result-denied: "<red>이 앨범이나 사진에 접근할 수 없습니다."
+  result-invalid: "<red>이름, 제목 또는 사진이 올바르지 않거나 중복됩니다. 직접 찍은 사진을 사용하세요."
+  result-limit: "<red>한도에 도달했습니다: 앨범 20개, 앨범당 사진 200장, 공유 플레이어 32명."
+  result-unavailable: "<red>앨범 저장소를 사용할 수 없습니다. 변경 사항이 저장되지 않았습니다."
+  usage: "/snapshot albums [create 이름 | open 이름 | add 이름 | title 이름 텍스트 | share 이름 플레이어 | unshare 이름 플레이어 | delete 이름]"
+postcard:
+  disabled: "<gray>이 서버에서는 엽서가 꺼져 있습니다."
+  no-photo: "<red>엽서로 보낼 사진을 들고 계세요."
+  unknown: "<red>{player}은(는) 이 서버에 접속한 적이 없습니다."
+  self: "<red>다른 플레이어에게 엽서를 보내세요."
+  too-long: "<red>인사말은 최대 {max}자까지 가능합니다."
+  limit: "<red>엽서는 하루에 {max}장까지 보낼 수 있습니다."
+  mailbox-full: "<red>{player}의 우편함이 가득 찼습니다."
+  sent: "<green>✉ {player}에게 엽서를 보냈습니다."
+  waiting: "<gold>✉ 엽서 {count}장이 기다리고 있습니다 – 공간을 비우고 /snapshot postcards를 사용하세요."
+  inbox: "{player}에게서 엽서를 받았습니다. 접속할 때 전달되며 /snapshot postcards로 수령할 수 있습니다."
+  none: "<gray>기다리는 엽서가 없습니다."
+  inventory-full: "<gold>✉ 엽서 {count}장이 아직 기다리고 있습니다 – 공간을 비우고 /snapshot postcards를 사용하세요."
+  lore: "<gold>✉ {player}의 엽서"
+  received: "<gold>✉ {player}의 엽서가 도착했습니다!"
+  received-text: "<gold>✉ {player}의 엽서: <gray>“{text}”"
+contest:
+  title: "콘테스트: {theme} ({time} 남음)"
+  entry-by: "<gray>작성자 {player} · <gold>{votes}표"
+  entry-vote: "<green>클릭: 투표"
+  entry-unvote: "<yellow>클릭: 투표 취소"
+  entry-own: "<gray>내 출품작"
+  enter-button: "<gold>사진 출품"
+  enter-hint: "<gray>갤러리의 내 사진 중 하나를 고르세요"
+  picker-title: "출품작 선택"
+  back: "<gray>뒤로"
+  enter-ok: "<green>사진이 콘테스트에 출품되었습니다."
+  enter-closed: "<red>콘테스트가 종료되었습니다."
+  enter-taken: "<red>그 사진은 이미 출품되었습니다."
+  vote-unvoted: "<yellow>투표를 취소했습니다."
+  vote-own: "<gray>자신의 사진에는 투표할 수 없습니다."
+  vote-missing: "<red>그 사진은 더 이상 콘테스트에 없습니다."
+  vote-closed: "<red>콘테스트가 종료되었습니다."
+  none: "<gray>지금은 진행 중인 사진 콘테스트가 없습니다."
+  none-last: "<gray>지금은 콘테스트가 없습니다. 지난 우승자 ({theme}): <gold>{player}</gold> ({votes}표)."
+  no-photos: "<gray>먼저 갤러리에 사진을 전시하세요 (앨범에서 우클릭)."
+  disabled: "<gray>이 서버에서는 사진 콘테스트가 꺼져 있습니다."
+  start-usage: "<gray>/snapshot contest start 시간 주제 (0.25~336시간, 주제는 48자까지)"
+  already: "<red>이미 콘테스트가 진행 중입니다."
+  started: "<gold>📸 사진 콘테스트 시작: “{theme}” – {time}. /snapshot contest로 출품하고 투표하세요!"
+  winner: "<gold>📸 콘테스트 “{theme}”은(는) {player}이(가) {votes}표로 우승했습니다!"
+  ended-empty: "<gray>📸 콘테스트 “{theme}”은(는) 출품작 없이 끝났습니다."
+  news-title: "사진 콘테스트: {theme}"
+  news-text: "{player}이(가) {votes}표로 우승했습니다. 축하합니다!"
+  won-inbox: "사진 콘테스트 “{theme}”에서 {votes}표로 우승했습니다!"
+
+# Core 패널
+panel:
+  browse: "항목을 선택하면 상세 정보와 동작이 표시됩니다."
+  empty: "표시할 항목이 없습니다."
+  search: "설명 검색"
+  page: "{page}/{pages}쪽"
+  style: "필름 스타일"
+  format: "형식"
+  frame: "프레임"
+  timer: "셀프 타이머"
+  print: "이 지도 인화"
+  print-all: "사진 전체 인화"
+  caption: "설명"
+  caption-hint: "이 사진의 모든 인화본에 표시됩니다. 비우면 제거"
+  postcard: "엽서로 보내기"
+  postcard-text: "엽서 인사말"
+  postcard-text-hint: "선택 사항, 최대 80자"
+  postcard-pick-title: "엽서 받을 사람"
+  postcard-pick-subtitle: "플레이어가 이 사진의 사본을 받습니다"
+  postcard-player-prompt: "누가 엽서를 받을까요? 플레이어 이름을 입력하세요."
+  postcard-text-prompt: "엽서 인사말 (선택 사항, 최대 80자)."
+  caption-prompt: "이 사진의 설명 (비우면 제거)."
+  prompt-failed: "<gray>이 서버에서는 여기서 텍스트 창을 보여 줄 수 없습니다. {command}을(를) 사용하세요."
+  publish: "갤러리에 게시"
+  unpublish: "갤러리에서 내리기"
+  like: "좋아요"
+  unlike: "좋아요 취소"
+  vote: "투표"
+  unvote: "투표 철회"
+  photos: "사진"
+  open: "앨범 열기"
+  revoke: "접근 권한 회수"
+  remove-photo: "앨범에서 제거"
+  photographer: "촬영자"
+  world: "월드"
+  date: "날짜"
+  location: "위치"
+  maps: "지도"
+  confirm: "이 동작을 계속할까요?"
+  print-confirm: "이 사진을 인화할까요? 일반 필름 비용이 듭니다 (크리에이티브에서는 무료)."
+  camera-settings: "카메라 설정"
+  style-desc: "다음 사진의 컬러, 흑백 등 분위기."
+  format-name: "사진 크기(지도 수)"
+  format-desc: "다음 사진의 가로, 세로 지도 수."
+  frame-name: "사진 프레임"
+  frame-desc: "다음 사진 둘레에 그려지는 테두리."
+  timer-desc: "클릭부터 촬영까지의 초."
+  quality-name: "사진 화질"
+  quality-desc: "화질이 높을수록 가장자리와 작은 부분이 선명하지만 현상에 더 오래 걸립니다."
+  quality: "화질"
+  tiles: "타일 선택"
+  add-held: "들고 있는 사진 추가"
+feature-off: "<red>이 기능은 이 서버에서 꺼져 있습니다."
+switches:
+  html-album: "실제 사진을 보여 주는 HTML 화면 앨범 (Core 0.90.0). 꺼짐: 메뉴"
+  shutter-sound: "근처 플레이어에게 카메라 셔터 소리가 들림"
+  public-results: "카메라 사용자에게 콘테스트 우승자 발표"
+  camera: "플러그인 전체: 카메라, 메뉴, 명령어"
+  craftable: "카메라를 제작할 수 있음"
+  film: "사진마다 필름 소모"
+  saved-photos: "사진을 저장하고 재시작 후에도 다시 표시"
+  big-photos: "여러 지도에 걸친 큰 사진"
+  photo-quality: "더 높은 사진 화질 (부드러운 가장자리, 더 많은 디테일)"
+  camera-menu: "카메라 메뉴"
+  menu-key: "F 키로 카메라 메뉴 열기"
+  styles: "흑백, 세피아 같은 필름 스타일"
+  frames: "사진 프레임"
+  timer: "셀프 타이머"
+  telephoto: "망원경으로 망원 촬영"
+  selfie: "웅크리면 카메라가 뒤집힘"
+  flash: "어두운 곳의 플래시"
+  show-location: "사진에 좌표와 방향 표시"
+  textures: "textures.zip의 실제 블록 텍스처"
+  skins: "플레이어 모형에 실제 스킨"
+  mob-models: "동물과 몬스터를 textures.zip 텍스처가 입혀진 실제 모델로, 나머지는 입자 구름으로 표시"
+  vanilla-textures: "블록 텍스처를 Mojang에서 한 번 가져오기 (rendering.vanilla-textures.accept-download 필요)"
+  generated-textures: "textures.zip이 없을 때 Snapshot이 직접 생성한 블록 텍스처 사용 (설정 불필요)"
+  album: "다시 인화할 수 있는 사진 앨범"
+  search: "설명으로 내 사진 검색"
+  captions: "사진 설명"
+  collections: "비공개 사진 컬렉션"
+  gallery: "좋아요가 있는 공개 사진 갤러리"
+  prints: "갤러리에 있는 다른 플레이어 사진 인화"
+  postcards: "인사말이 담긴 엽서"
+  contest: "투표와 보상이 있는 사진 콘테스트"
+  admin-photos: "어느 위치에서든 찍는 관리자 사진과 카메라 선물"
+  tutorial: "메인 메뉴의 튜토리얼"
+  rankings: "Vystorm Boards용 사진과 좋아요 순위 (Core 0.67.0 이상)"
+placeholder:
+  photos: "플레이어 앨범의 사진"
+  gallery_shown: "플레이어가 갤러리에 전시한 사진"
+  gallery_max: "한 플레이어가 전시할 수 있는 사진 수, 0 = 제한 없음"
+  gallery_likes: "플레이어가 전시한 사진의 좋아요 수"
+  collections: "플레이어가 소유한 컬렉션"
+  contest_running: "true 또는 false: 콘테스트 진행 중"
+  contest_theme: "진행 중인 콘테스트의 주제"
+  contest_ends_minutes: "콘테스트 종료까지 남은 분"
+  contest_entries: "진행 중인 콘테스트의 출품작 수"
+  camera_cooldown: "플레이어의 다음 사진까지 남은 초"
+feature-needs: "<red>이 기능에는 이 서버에서 꺼져 있는 “{name}”({switch})이(가) 필요합니다."
+switch-names:
+  html-album: "HTML 앨범"
+  shutter-sound: "셔터 소리"
+  public-results: "콘테스트 결과를 모두에게 채팅으로 표시"
+  camera: "카메라 사진"
+  craftable: "카메라 제작법"
+  film: "필름 비용"
+  saved-photos: "저장된 사진"
+  big-photos: "큰 사진"
+  photo-quality: "사진 화질"
+  camera-menu: "카메라 메뉴"
+  menu-key: "F 키 카메라 메뉴"
+  styles: "필름 스타일"
+  frames: "사진 프레임"
+  timer: "셀프 타이머"
+  telephoto: "망원"
+  selfie: "셀카"
+  flash: "플래시"
+  show-location: "사진에 위치 표시"
+  textures: "블록 텍스처"
+  skins: "플레이어 스킨"
+  mob-models: "몹 모델"
+  vanilla-textures: "Mojang 블록 텍스처"
+  generated-textures: "자체 블록 텍스처"
+  album: "앨범"
+  search: "설명 검색"
+  captions: "설명"
+  collections: "비공개 컬렉션"
+  gallery: "사진 갤러리"
+  prints: "갤러리 인화"
+  postcards: "엽서"
+  contest: "사진 콘테스트"
+  admin-photos: "관리자 사진"
+  tutorial: "튜토리얼"
+  rankings: "순위"
+config-error: "<red>config.yml을 불러오지 못했습니다: {problem}에서 YAML 오류. 파일은 그대로 두었고 마지막 정상 설정이 계속 적용됩니다."
+status:
+  title: "<gold>Vystorm Snapshot 상태"
+  textures-off: "<gray>블록 텍스처: 꺼짐 (block-textures.enabled: false). 사진은 지도 색을 사용합니다."
+  textures-missing: "<yellow>블록 텍스처: 없음. 사진은 단색 지도 색을 사용합니다. {path}에 textures.zip(Minecraft 클라이언트 jar의 assets/minecraft/textures/block, models/block, blockstates)을 넣고 /snapshot reload를 실행하세요. 또는 rendering.vanilla-textures.download: true와 rendering.vanilla-textures.accept-download: true로 Mojang에서 내려받게 할 수 있습니다."
+  textures-loading: "<gray>블록 텍스처: {path}에서 불러오는 중 ..."
+  textures-loaded: "<green>블록 텍스처: {path}에서 {count}개 불러왔습니다."
+  textures-failed: "<red>블록 텍스처: {path}을(를) 사용할 수 없습니다 ({problem}). 텍스처 {count}개는 계속 사용됩니다."
+  skins-off: "<gray>플레이어 스킨: 꺼짐 (rendering.player-skins: false)."
+  quality: "<gray>사진 화질: 기본 {quality}, 선택지 {levels}. 틱당 최대 {budget}ms 서버 시간, 현상 중인 사진 {jobs}장."
+  render: "<gray>마지막 사진: {format} {quality}, 광선 {rays}개, {ticks}틱 동안 서버 시간 {ms}ms (틱당 {per-tick}ms), {seconds}초 후 완성. 지도 저장: {save}ms."
+  skins-on: "<green>플레이어 스킨: 켜짐, 캐시 {count}개, 실패 없음."
+  skins-failure: "<yellow>플레이어 스킨: 켜짐, 캐시 {count}개, 재시도 대기 {waiting}개. 마지막 실패 {ago} 전: {problem}"
+  textures-hint: "<yellow>관리자 안내: 블록 텍스처가 없어서 이 사진은 단색 지도 색을 사용합니다. {path}에 textures.zip을 넣고 /snapshot reload를 실행하세요. 상태는 /snapshot status로 확인합니다. 또는 Mojang에서 내려받게 하세요: rendering.vanilla-textures.download: true, rendering.vanilla-textures.accept-download: true."
+  vanilla-off: "<gray>Mojang 다운로드: 꺼짐 (rendering.vanilla-textures.download: false)."
+  vanilla-consent: "<yellow>Mojang 다운로드: 동의를 기다리는 중입니다. rendering.vanilla-textures.download: true는 설정됨. rendering.vanilla-textures.accept-download: true는 Minecraft EULA(https://www.minecraft.net/eula)에 동의하며 클라이언트 jar를 한 번 내려받게 합니다."
+  vanilla-own-file: "<gray>Mojang 다운로드: 필요 없음. {path}은(는) 직접 만든 파일이라 교체하지 않습니다."
+  vanilla-checking: "<gray>Mojang 다운로드: Mojang 버전 목록 확인 중 ..."
+  vanilla-downloading: "<gray>Mojang 다운로드: Minecraft {version}, {size} 중 {percent} %."
+  vanilla-done: "<green>Mojang 다운로드: 완료, {date}자 Minecraft {version}의 텍스처."
+  vanilla-failed: "<red>Mojang 다운로드: 실패: {problem}. 다음 시작 또는 /snapshot reload 전까지 재시도하지 않습니다."
+  vanilla-retrying: "<yellow>Mojang 다운로드: 실패: {problem}. {time} 후 다시 시도합니다."
+  textures-generated: "<green>블록 텍스처: Snapshot 자체 생성 텍스처 ({path}에 textures.zip 없음). Minecraft 원본 텍스처는 관리자 메뉴나 /snapshot textures mojang으로."
+  textures-generated-rest: "<gray>textures.zip에 없는 블록은 Snapshot이 생성한 텍스처를 사용합니다."
+rankings:
+  photos:
+    label: "촬영한 사진"
+    description: "플레이어 앨범의 사진"
+  likes:
+    label: "갤러리 좋아요"
+    description: "플레이어가 갤러리에 전시한 사진의 좋아요"
+area-flag:
+  take-photos: "촬영"
+  take-photos-desc: "이 플래그를 거부하면 이 구역에 서 있는 플레이어가 사진을 찍을 수 없습니다."
+
+qol:
+  remaining: "기다리는 엽서: {count}장."
+  tools: "앨범 도구"
+  all-worlds: "모든 월드"
+  hub: "허브"
+  community: "커뮤니티"
+  clear: "필터 해제"
+  collect: "엽서 수령 ({count})"
+  lose-likes: "이 사진을 내리고 좋아요 {count}개를 잃을까요?"
+  end: "콘테스트를 종료할까요?"
+  end-console: "{contest}. 투표를 끝내려면 /snapshot contest end confirm을 실행하세요."
+  capture: "사진 촬영"
+storage-error: "저장에 실패했습니다. 서버 관리자에게 문의하세요."
+camera-full: "{player}은(는) 인벤토리에 빈 칸이 필요합니다."
+gallery-required: "콘테스트 출품에는 이용 가능한 갤러리가 필요합니다."
+photo-removed: "관리자가 사진 #{map}을(를) 갤러리와 콘테스트에서 삭제했습니다."
+capture-options: "크기: 1x1–8x8. 화질: normal, fine, finer, finest."
+postcard-collected: "엽서 {count}장을 수령했습니다."
+timer-cancelled: "타이머가 취소되었습니다. 필름은 사용되지 않았습니다."
+missing-tile: "지도 #{map}이(가) 없습니다."
+film-refund: "중단된 촬영에서 필름 {count}개를 돌려받았습니다."
+prints-waiting: "인화본 {count}장이 기다리고 있습니다. 공간을 비우고 앨범을 열어 수령하세요."
+temporary-photo: "사진 저장이 꺼져 있습니다. 이 이미지는 재시작 전까지 유지됩니다."
+tile-browser: "Shift+우클릭으로 타일 선택"
+photo-queued: "대기 순서 {position}. 셔터를 다시 누르면 취소됩니다."
+shared-by: "{player}이(가) 공유함"
+select-photos: "앨범 사진 선택"
+save-selection: "선택한 사진 추가 ({count})"
+name-error: "문자, 숫자, 밑줄, 하이픈 1~24자의 고유한 이름을 고르세요."
+format-fallback: "그 형식은 사용할 수 없습니다. 카메라가 이제 {format}을(를) 사용합니다. 셔터를 눌러 계속하세요."
+gallery-held: "관리자 보류: {reason}"
+gallery-released: "사진이 게시 가능하도록 풀렸습니다."
+moderation-reason: "이 사진을 보류하는 이유는?"
+postcard-blocked: "이 받는 사람은 당신의 엽서를 받지 않습니다."
+postcard-limit-time: "하루 {max}장 제한. 다음 카드까지 {minutes}분."
+postcard-preview: "웅크리고 우클릭하면 전체 그림을 볼 수 있습니다"
+preview-photo: "사진 미리보기"
+likes-summary: "사진 #{map}: 새 좋아요 {count}개"
+replace-entry: "출품작 #{map}을(를) 교체할까요? 득표 {votes}표와 출품 시간이 사라집니다."
+partial-print: "전체 {total}개 중 사용 가능한 타일 {count}개를 인화할까요?"
+storage-summary: "저장된 지도 {maps}장, PNG 이미지 {bytes}바이트."
+archive-preview: "지도 {maps}을(를) 보관할까요? 갤러리 {gallery}, 콘테스트 {contest}, 컬렉션 {albums}."
+archived: "지도 {maps}을(를) 보관했습니다."
+entry-withdrawn: "콘테스트 출품 #{map}을(를) 철회했습니다."
+film-waiting: "환불된 필름 {count}개가 기다리고 있습니다. 공간을 비우고 앨범을 여세요."
+textures:
+  menu-mojang: "Mojang 텍스처 불러오기"
+  menu-own: "자체 텍스처"
+  menu-status: "텍스처 상태"
+  eula: "Minecraft 원본 블록 텍스처는 Mojang의 것입니다. 불러오면 서버 소유자인 당신이 Minecraft EULA(https://www.minecraft.net/eula)에 동의하는 것입니다. 플러그인은 클라이언트 jar를 한 번 내려받고(약 40MB), 블록 텍스처(약 2MB)만 이 서버에 보관하며 어디에도 보내지 않습니다."
+  console-confirm: "<yellow>/snapshot textures mojang confirm으로 동의하고 다운로드를 시작하세요."
+  mojang-started: "<green>원본 텍스처: Mojang 다운로드를 시작했습니다. 끝날 때까지 사진은 Snapshot 자체 텍스처를 사용합니다. 진행 상황은 /snapshot status로 확인하세요."
+  own-file-kept: "<yellow>직접 만든 {path}이(가) 사용 중이라 교체하지 않습니다. Mojang 텍스처를 받으려면 삭제하거나 이름을 바꾸세요."
+  own-active: "<green>사진이 다시 Snapshot 자체 생성 텍스처를 사용합니다. 내려받은 Mojang 텍스처는 캐시 폴더에 보관되었으며 다시 불러와도 새 다운로드는 필요 없습니다."
+  own-file-in-use: "<yellow>사진은 계속 직접 만든 {path}을(를) 사용합니다. Snapshot 생성 텍스처를 보려면 그 파일을 삭제하거나 이름을 바꾸세요."
+  usage: "<gray>/snapshot textures mojang: Mojang 원본 텍스처 (먼저 확인) · /snapshot textures own: Snapshot 자체 텍스처"
+html-album:
+  classic: "모든 기능"
+  confirm-all: "지도 {maps}장을 모두 {price}에 인화할까요?"
+  print-yes: "인화"
+  print-no: "취소"

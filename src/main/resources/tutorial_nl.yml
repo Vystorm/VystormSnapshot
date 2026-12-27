@@ -1,0 +1,14 @@
+title: 'Snapshot'
+permission: vystormsnapshot.use
+pages:
+  - title: 'Maak een foto'
+    text: |
+      Lees het sluitergebaar van je camera. Standaard kijk je met rechtsklik door de verrekijker en neem je met linksklik een foto. Hang de resulterende kaart in een voorwerpframe.
+      Bij een sluiter met rechtsklik richt je gewoon en klik je rechts om te fotograferen.
+  - title: 'Album en galerij'
+    text: |
+      /snapshot opent je album. Zet foto's in de galerij of deel privéalbums met vrienden.
+  - title: 'Camera-instellingen'
+    text: |
+      /snapshot camera stelt filmstijl en frame in; /snapshot format 2x1 maakt brede foto's; /snapshot caption voegt een titel toe.
+      Typ /snapshot help om alle commando's te zien.

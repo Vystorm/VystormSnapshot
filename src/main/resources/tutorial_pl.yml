@@ -1,0 +1,14 @@
+title: 'Snapshot'
+permission: vystormsnapshot.use
+pages:
+  - title: 'Zrób zdjęcie'
+    text: |
+      Sprawdź gest migawki swojego aparatu. Domyślnie PPM patrzy przez lunetę, a LPM robi zdjęcie. Powieś powstałą mapę w ramce na przedmioty.
+      Przy migawce na PPM po prostu celuj i kliknij PPM, aby zrobić zdjęcie.
+  - title: 'Album i galeria'
+    text: |
+      /snapshot otwiera twój album. Wystaw zdjęcia w galerii albo udostępnij prywatne albumy znajomym.
+  - title: 'Ustawienia aparatu'
+    text: |
+      /snapshot camera ustawia styl filmu i ramkę; /snapshot format 2x1 robi szerokie zdjęcia; /snapshot caption dodaje tytuł.
+      Wpisz /snapshot help, aby zobaczyć wszystkie komendy.

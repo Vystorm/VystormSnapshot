@@ -1,0 +1,522 @@
+photo-caption: "<gray>Başlık: "
+album-caption-hint: "<gray>Bir baskıyı tut: /snapshot caption TEXT"
+caption-missing: "<gray>Snapshot fotoğraflarından birini ana elinde tut."
+caption-not-owner: "<gray>Bu başlığı yalnızca fotoğrafçı değiştirebilir."
+caption-invalid: "<gray>Kontrol veya biçim kodu olmadan en fazla {max} karakter kullan."
+caption-unavailable: "<gray>Albüm kaydedilemedi. Başlığın değişmedi."
+caption-saved: "<gray>Başlık tüm fotoğraf için kaydedildi. Sonraki baskılar bunu içerir."
+caption-cleared: "<gray>Başlık tüm fotoğraftan kaldırıldı."
+album-title-world: "Albüm: {world} ({count}) · {page}/{pages}"
+camera-name: "<gold>Kamera"
+camera-lore-left: "<gray>Fotoğraf çekmek için sol tıkla"
+camera-lore-right: "<gray>Fotoğraf çekmek için sağ tıkla"
+photo-name: "<gold>Fotoğraf"
+photo-lore: "<gray>📷 {player} · {world} · {date}"
+developing: "<gray>📷 Banyo ediliyor …"
+developing-lowered: "<gray>📷 Banyo ediliyor … bu büyük fotoğraf daha düşük kalitede çekiliyor ({quality})."
+camera-lore-quality: "<gray>Kalite: <white>{quality}"
+quality-normal: "<yellow>Normal kalite"
+quality-fine: "<yellow>İyi kalite"
+quality-finer: "<yellow>Daha iyi kalite"
+quality-finest: "<yellow>En iyi kalite"
+done: "<green>📷 Fotoğrafın hazır."
+cooldown: "<red>Kamera hâlâ sarılıyor ({seconds} sn)."
+busy: "<red>Şu anda çok fazla fotoğraf banyo ediliyor, birazdan tekrar dene."
+no-film: "<red>Fotoğraf çekmek için {film} gerekiyor."
+denied: "<red>Bunun için iznin yok."
+reloaded: "<green>Vystorm Snapshot yeniden yüklendi."
+unknown-player: "<red>Oyuncu bulunamadı."
+given: "<green>Kamera {player} oyuncusuna verildi."
+usage-capture: "<gray>/snapshot capture WORLD X Y Z YAW PITCH [WxH] [QUALITY]"
+unknown-world: "<red>Bilinmeyen dünya: {world} <gray>Geçerli değerler için Tab'a bas."
+captured: "<green>Fotoğraf hazır: harita kimlikleri {ids}. Dosyalar: photos/ID.png. İlk baskı: /give @p filled_map[map_id={id}]"
+photo-name-part: "<gold>Fotoğraf <gray>({part})"
+photo-where: "<dark_gray>{where}"
+done-big: "<green>📷 {format} fotoğrafın hazır: {maps} harita, yan yana as."
+hold-camera: "<red>Kameranı ana elinde tut."
+usage-format: "<gray>/snapshot format FORMAT – mevcut: {formats}"
+format-set: "<green>Kamera {format} olarak ayarlandı · {maps}"
+album-title: "Albüm ({count})"
+album-reprint: "<yellow>Yeniden basmak için sol tıkla"
+album-caption-key: "<yellow>Ctrl+Q: başlığı düzenle"
+album-postcard-key: "<yellow>Q: kartpostal olarak gönder"
+album-title-page: "Albüm ({count}) · sayfa {page}/{pages}"
+album-reprint-all: "<yellow>Tüm resmi yeniden basmak için Shift + tık · {maps}"
+album-previous: "<yellow>« Sayfa {page}"
+album-next: "<yellow>Sayfa {page} »"
+camera-lore-settings: "<gray>Film: <white>{style}</white> · {format} · <white>{frame}"
+camera-lore-menu: "<dark_gray>El değiştirme tuşu (F): kamera menüsü"
+camera-lore-sneak-menu: "<dark_gray>Eğilme + sağ tık: kamera menüsü"
+camera-lore-timer: "<gray>Zamanlayıcı: <white>{seconds} sn"
+camera-menu-timer: "<yellow>Zamanlayıcı {seconds} sn <gray>(kadraja gir)"
+camera-menu-timer-off: "<yellow>Zamanlayıcı yok"
+timer-countdown: "<gold>📷 Zamanlayıcı: <yellow>{seconds}</yellow> … İptal etmek için deklanşöre tekrar bas."
+timer-running: "<gray>Zamanlayıcı zaten çalışıyor."
+camera-menu-title: "Kamera"
+camera-menu-format: "<yellow>Biçim {format} <gray>({maps} harita)"
+camera-menu-album: "<yellow>Albüm"
+camera-menu-gallery: "<yellow>Galeri"
+style-color: "<yellow>Renkli"
+style-black-white: "<yellow>Siyah beyaz"
+style-sepia: "<yellow>Sepya"
+style-vintage: "<yellow>Nostaljik"
+style-noir: "<yellow>Noir"
+style-vivid: "<yellow>Canlı"
+frame-none: "<yellow>Çerçevesiz"
+frame-white: "<yellow>Beyaz çerçeve"
+frame-black: "<yellow>Siyah çerçeve"
+album-publish: "<aqua>Galeride göstermek için sağ tıkla"
+album-published: "<light_purple>Galeride · ❤ {likes} <gray>(kaldırmak için sağ tıkla)"
+gallery-title: "Galeri ({count}) · {page}/{pages}"
+gallery-title-player: "{player} oyuncusunun fotoğrafları ({count}) · {page}/{pages}"
+gallery-likes: "<red>❤ <gray>{likes}"
+gallery-likes-yours: "<red>❤ <gray>{likes} (beğendin)"
+gallery-like: "<yellow>Beğenmek için tıkla"
+gallery-unlike: "<yellow>Beğenini geri almak için tıkla"
+gallery-print: "<yellow>Baskı için Shift + tık · {maps}"
+gallery-remove: "<red>Kaldırmak için Shift + sağ tık"
+gallery-sort-new: "<yellow>Önce en yeni"
+gallery-sort-top: "<yellow>Önce en çok beğenilen"
+gallery-sort-hint: "<gray>Değiştirmek için tıkla"
+gallery-published: "<green>Fotoğrafın artık galeride sergileniyor."
+gallery-taken-down: "<gray>Fotoğraf galeriden kaldırıldı."
+gallery-full: "<red>Zaten {max} fotoğraf sergiliyorsun, önce birini kaldır."
+gallery-liked-by: "<red>❤ <gray>{player} fotoğrafını beğendi."
+gallery-own: "<gray>Bu senin kendi fotoğrafın."
+gallery-broken: "<red>Fotoğraf galerisi şu anda bakım için kapalı."
+gallery-broken-admin: "<red>Fotoğraf galerisi kapalı: gallery.yml okunamadı ve photos/{file} olarak saklandı. Düzelt, adını tekrar gallery.yml yap ve yeniden başlat."
+menu-album: "Fotoğraf albümü"
+menu-album-desc: "Fotoğrafların: yeniden bas ya da galeriye koy"
+menu-gallery: "Fotoğraf galerisi"
+menu-gallery-desc: "Tüm oyuncuların fotoğrafları, önce en yeni veya en çok beğenilen"
+menu-photos: "<yellow>{player} oyuncusunun fotoğrafları"
+menu-photos-lore: "<gray>Galeride {count} fotoğraf"
+
+# /snapshot, Vystorm Core üzerinden: açıklama, yardım ve Tab tamamlama oyuncu başına. commands.snapshot altındaki "aliases"
+# ek kök komutlardır (sunucu genelinde, yönetici hangi dillerin kullanılacağını seçer: Core yapılandırması commands.localized-aliases); alt komutların "name"
+# ve "aliases" değerleri her dilde kabul edilir, İngilizce her zaman çalışır.
+commands:
+  snapshot:
+    description: "Kamera fotoğrafları: albüm, kamera menüsü, galeri ve fotoğraf biçimi"
+    aliases: []
+    sub:
+      albums:
+        name: albums
+        aliases: []
+        description: "Özel albümler oluştur ve seçili oyuncularla paylaş."
+        args:
+          action: ACTION
+      search:
+        name: search
+        aliases: []
+        description: "Kendi albümünde başlıkları ara"
+        args:
+          text: TEXT
+      album:
+        name: album
+        aliases: []
+        description: "Fotoğraf albümünü aç, istersen dünyaya göre filtrele"
+        args:
+          world: WORLD
+      contest:
+        name: contest
+        aliases: []
+        description: "Fotoğraf yarışması: oy ver ve fotoğraf gönder"
+        sub:
+          start:
+            name: start
+            aliases: []
+            description: "Fotoğraf yarışması başlat"
+            args:
+              hours: HOURS
+              theme: THEME
+          end:
+            name: end
+            aliases: []
+            description: "Oylamayı erken bitirmeden önce onayla"
+            args:
+              confirm: "confirm"
+      camera:
+        name: camera
+        aliases: []
+        description: "Elindeki kameranın film stili, biçimi ve çerçevesi"
+      gallery:
+        sub:
+          release:
+            name: release
+            aliases: []
+            description: "Denetlenen bir fotoğrafı serbest bırak"
+            args:
+              map: ID
+        name: gallery
+        aliases: []
+        description: "Herkesin sergilediği fotoğraflar ya da tek bir oyuncunun fotoğrafları"
+        args:
+          player: PLAYER
+      format:
+        name: format
+        aliases: []
+        description: "Elindeki kameranın fotoğraf biçimi (ör. 2x1)"
+        args:
+          format: WxH
+      postcard:
+        name: postcard
+        aliases: []
+        description: "Tuttuğun fotoğrafın bir kopyasını selamla birlikte gönder"
+        args:
+          player: PLAYER
+          text: TEXT
+      postcards:
+        name: postcards
+        aliases: []
+        description: "Seni bekleyen kartpostalları al"
+      caption:
+        name: caption
+        aliases: []
+        description: "Tuttuğun fotoğraf için başlık belirle; silmek için metni boş bırak"
+        args:
+          text: TEXT
+      give:
+        name: give
+        aliases: []
+        description: "Kendine veya bir oyuncuya kamera ver"
+        args:
+          player: PLAYER
+      capture-form:
+        name: capture-form
+        aliases: []
+        description: "Yönetici fotoğraf çekim formunu aç"
+      capture:
+        name: capture
+        aliases: []
+        description: "Herhangi bir konumdan fotoğraf çek, ör. spawn panoları için"
+        args:
+          world: WORLD
+          x: X
+          "y": "Y"
+          z: Z
+          yaw: YAW
+          pitch: PITCH
+          format: WxH
+          quality: QUALITY
+      textures:
+        name: "textures"
+        aliases: []
+        description: "Blok dokuları: orijinalleri Mojang'dan yükle veya Snapshot'ın kendi dokularına dön"
+      status:
+        name: "status"
+        aliases: []
+        description: "Blok dokuları ve oyuncu görünümleri: fotoğrafların şu an kullandığı"
+      reload:
+        name: reload
+        aliases: []
+        description: "Yapılandırma ve dil dosyalarını yeniden yükle"
+
+album-title-search: "<gold>Ara: {count} harita ({page}/{pages})"
+capture-unloaded: "<red>Kamera chunk'ı yüklenmemiş. Konsol fotoğrafı çekmeden önce konumu ziyaret et."
+
+# Ücretsiz özellik sürümü: koleksiyonlar
+collections:
+  title: "Fotoğraf albümleri"
+  description: "Özel albümler oluştur ve seçili oyuncularla paylaş."
+  create: "Albüm oluştur"
+  name-prompt: "Albüm adı: 1–24 harf, rakam, _ veya -"
+  title-prompt: "Albüm başlığı (en fazla 64 karakter)"
+  player-prompt: "Bu albümün paylaşılacağı oyuncu"
+  summary: "{name} · {count} fotoğraf"
+  previous: "Önceki sayfa"
+  next: "Sonraki sayfa"
+  back: "Albümlere dön"
+  add-held: "Ana elindeki fotoğrafı ekle"
+  rename: "Albüm başlığını düzenle"
+  sharing: "Paylaşımı yönet"
+  share: "Bir oyuncuyla paylaş"
+  revoke: "Erişimi hemen geri almak için tıkla"
+  delete: "Albümü sil"
+  delete-confirm: "Bu albüm ve paylaşım izinleri silinsin mi? Orijinal fotoğraflar ve mevcut baskılar korunur."
+  photo-owner: "Tık: tam fotoğrafı bas. Shift + tık: bu albümden kaldır."
+  photo-reader: "Tüm fotoğrafı basmak için tıkla."
+  result-saved: "<green>Albüm kaydedildi."
+  result-missing: "<red>Albüm veya fotoğraf bulunamadı."
+  result-denied: "<red>Bu albüme veya fotoğrafa erişimin yok."
+  result-invalid: "<red>Geçersiz veya yinelenen ad, başlık ya da fotoğraf. Kendi çektiğin bir fotoğrafı kullan."
+  result-limit: "<red>Sınıra ulaşıldı: 20 albüm, albüm başına 200 fotoğraf, 32 paylaşılan oyuncu."
+  result-unavailable: "<red>Albüm depolaması kullanılamıyor. Hiçbir değişiklik kaydedilmedi."
+  usage: "/snapshot albums [create AD | open AD | add AD | title AD METİN | share AD OYUNCU | unshare AD OYUNCU | delete AD]"
+postcard:
+  disabled: "<gray>Kartpostallar bu sunucuda kapalı."
+  no-photo: "<red>Kartpostal olarak göndermek için bir fotoğraf tut."
+  unknown: "<red>{player} bu sunucuya hiç girmedi."
+  self: "<red>Kartpostalları diğer oyunculara gönder."
+  too-long: "<red>Selamlama en fazla {max} karakter olabilir."
+  limit: "<red>Günde {max} kartpostal gönderebilirsin."
+  mailbox-full: "<red>{player} oyuncusunun posta kutusu dolu."
+  sent: "<green>✉ Kartpostal {player} oyuncusuna gönderildi."
+  waiting: "<gold>✉ Seni bekleyen {count} kartpostal var – yer aç ve /snapshot postcards kullan."
+  inbox: "{player} oyuncusundan bir kartpostal aldın. Girişte teslim edilir; /snapshot postcards onu toplar."
+  none: "<gray>Seni bekleyen kartpostal yok."
+  inventory-full: "<gold>✉ Hâlâ {count} kartpostal bekliyor – yer aç ve /snapshot postcards kullan."
+  lore: "<gold>✉ {player} oyuncusundan kartpostal"
+  received: "<gold>✉ {player} oyuncusundan bir kartpostal!"
+  received-text: "<gold>✉ {player} oyuncusundan bir kartpostal: <gray>“{text}”"
+contest:
+  title: "Yarışma: {theme} ({time} kaldı)"
+  entry-by: "<gray>{player} tarafından · <gold>{votes} oy"
+  entry-vote: "<green>Tık: oy ver"
+  entry-unvote: "<yellow>Tık: oyunu geri al"
+  entry-own: "<gray>Senin katılımın"
+  enter-button: "<gold>Fotoğraf gönder"
+  enter-hint: "<gray>Galerideki fotoğraflarından birini seç"
+  picker-title: "Katılımını seç"
+  back: "<gray>Geri"
+  enter-ok: "<green>Fotoğrafın yarışmada."
+  enter-closed: "<red>Yarışma kapandı."
+  enter-taken: "<red>Bu fotoğraf zaten gönderilmiş."
+  vote-unvoted: "<yellow>Oy geri alındı."
+  vote-own: "<gray>Kendi fotoğrafına oy veremezsin."
+  vote-missing: "<red>Bu fotoğraf artık yarışmada değil."
+  vote-closed: "<red>Yarışma kapandı."
+  none: "<gray>Şu anda fotoğraf yarışması yok."
+  none-last: "<gray>Şu anda yarışma yok. Son kazanan ({theme}): <gold>{player}</gold>, {votes} oyla."
+  no-photos: "<gray>Önce galeride bir fotoğraf sergile (albümünde sağ tıkla)."
+  disabled: "<gray>Fotoğraf yarışmaları bu sunucuda kapalı."
+  start-usage: "<gray>/snapshot contest start SAAT TEMA (0,25 ile 336 saat, tema en fazla 48 karakter)"
+  already: "<red>Bir yarışma zaten sürüyor."
+  started: "<gold>📸 Fotoğraf yarışması başladı: \"{theme}\" – {time}. /snapshot contest ile katıl ve oy ver!"
+  winner: "<gold>📸 \"{theme}\" yarışmasını {player}, {votes} oyla kazandı!"
+  ended-empty: "<gray>📸 \"{theme}\" yarışması katılım olmadan bitti."
+  news-title: "Fotoğraf yarışması: {theme}"
+  news-text: "{player}, {votes} oyla kazandı. Tebrikler!"
+  won-inbox: "\"{theme}\" fotoğraf yarışmasını {votes} oyla kazandın!"
+
+# Core panelleri
+panel:
+  browse: "Ayrıntıları ve eylemleri görmek için bir öğe seç."
+  empty: "Gösterilecek öğe yok."
+  search: "Başlıklarda ara"
+  page: "Sayfa {page}/{pages}"
+  style: "Film stili"
+  format: "Biçim"
+  frame: "Çerçeve"
+  timer: "Zamanlayıcı"
+  print: "Bu haritayı bas"
+  print-all: "Tüm fotoğrafı bas"
+  caption: "Başlık"
+  caption-hint: "Bu fotoğrafın her baskısında görünür; boş bırakırsan kaldırılır"
+  postcard: "Kartpostal olarak gönder"
+  postcard-text: "Kartpostal selamlaması"
+  postcard-text-hint: "İsteğe bağlı, en fazla 80 karakter"
+  postcard-pick-title: "Kartpostal gönderilecek kişi"
+  postcard-pick-subtitle: "Oyuncu bu fotoğrafın bir kopyasını alır"
+  postcard-player-prompt: "Kartpostalı kim alsın? Oyuncunun adını yaz."
+  postcard-text-prompt: "Kartpostal için bir selamlama (isteğe bağlı, en fazla 80 karakter)."
+  caption-prompt: "Bu fotoğraf için başlık (boş bırakırsan kaldırılır)."
+  prompt-failed: "<gray>Bu sunucu burada bir metin penceresi gösteremiyor. {command} kullan."
+  publish: "Galeride yayınla"
+  unpublish: "Galeriden kaldır"
+  like: "Beğen"
+  unlike: "Beğeniyi kaldır"
+  vote: "Oy ver"
+  unvote: "Oyu geri çek"
+  photos: "Fotoğraflar"
+  open: "Albümü aç"
+  revoke: "Erişimi geri al"
+  remove-photo: "Albümden kaldır"
+  photographer: "Çeken"
+  world: "Dünya"
+  date: "Tarih"
+  location: "Konum"
+  maps: "Haritalar"
+  confirm: "Bu eylemle devam edilsin mi?"
+  print-confirm: "Bu fotoğraf basılsın mı? Olağan film maliyeti geçerli (Yaratıcı modda ücretsiz)."
+  camera-settings: "Kamera ayarları"
+  style-desc: "Sonraki fotoğraflar için renkli, siyah beyaz ya da başka bir görünüm."
+  format-name: "Haritalarla fotoğraf boyutu"
+  format-desc: "Sonraki fotoğrafın kaç harita genişlikte ve yükseklikte olacağı."
+  frame-name: "Fotoğrafın çevresindeki çerçeve"
+  frame-desc: "Sonraki fotoğrafların çevresine çizilen kenarlık."
+  timer-desc: "Tıklama ile fotoğraf arasındaki saniye."
+  quality-name: "Fotoğraf kalitesi"
+  quality-desc: "Daha ince fotoğraflar kenarları ve küçük ayrıntıları daha net gösterir; banyosu daha uzun sürer."
+  quality: "Kalite"
+  tiles: "Karo seç"
+  add-held: "Tutulan fotoğrafı ekle"
+feature-off: "<red>Bu özellik bu sunucuda kapalı."
+switches:
+  html-album: "Gerçek fotoğraflarınla HTML ekranı olarak albüm (Core 0.90.0); kapalı: menü"
+  shutter-sound: "Yakındaki oyuncular kamera deklanşörünü duyar"
+  public-results: "Yarışma kazananlarını kamera kullanıcılarına duyur"
+  camera: "Eklentinin tamamı: kamera, menüleri ve komutları"
+  craftable: "Kamera üretilebilir"
+  film: "Her fotoğraf film harcar"
+  saved-photos: "Fotoğraflar kaydedilir ve yeniden başlatmadan sonra tekrar gösterilir"
+  big-photos: "Birkaç harita boyunca büyük fotoğraflar"
+  photo-quality: "Daha ince fotoğraf kaliteleri (daha yumuşak kenarlar, daha fazla ayrıntı)"
+  camera-menu: "Kamera menüsü"
+  menu-key: "F tuşu kamera menüsünü açar"
+  styles: "Siyah beyaz veya sepya gibi film stilleri"
+  frames: "Fotoğrafların çevresinde çerçeveler"
+  timer: "Zamanlayıcı"
+  telephoto: "Dürbünle telefoto"
+  selfie: "Eğilmek kamerayı çevirir"
+  flash: "Karanlıkta flaş"
+  show-location: "Fotoğrafta koordinatlar ve yön"
+  textures: "textures.zip'ten gerçek blok dokuları"
+  skins: "Oyuncu figürlerinde gerçek görünümler"
+  mob-models: "Hayvanlar ve canavarlar textures.zip dokularıyla gerçek modeller olarak, geri kalanı parçacık bulutu olarak"
+  vanilla-textures: "Blok dokularını Mojang'dan bir kez çek (rendering.vanilla-textures.accept-download gerekir)"
+  generated-textures: "textures.zip yokken Snapshot'ın kendi ürettiği blok dokuları (kurulum gerekmez)"
+  album: "Yeniden baskılı fotoğraf albümü"
+  search: "Kendi fotoğraflarını başlığa göre ara"
+  captions: "Fotoğraflarda başlıklar"
+  collections: "Özel fotoğraf koleksiyonları"
+  gallery: "Beğenili herkese açık fotoğraf galerisi"
+  prints: "Galerideki diğer oyuncuların fotoğraflarının baskıları"
+  postcards: "Selamlamalı kartpostallar"
+  contest: "Oylamalı ve ödüllü fotoğraf yarışmaları"
+  admin-photos: "Herhangi bir konumdan yönetici fotoğrafları ve kamera hediyeleri"
+  tutorial: "Ana menüde eğitim"
+  rankings: "Vystorm Boards için fotoğraf ve beğeni sıralamaları (Core 0.67.0 veya daha yeni)"
+placeholder:
+  photos: "Oyuncunun albümündeki fotoğraflar"
+  gallery_shown: "Oyuncunun galeride sergilediği fotoğraflar"
+  gallery_max: "Bir oyuncunun sergileyebileceği fotoğraflar, 0 = sınır yok"
+  gallery_likes: "Oyuncunun sergilenen fotoğraflarındaki beğeniler"
+  collections: "Oyuncunun sahip olduğu koleksiyonlar"
+  contest_running: "true veya false: bir yarışma sürüyor"
+  contest_theme: "Süren yarışmanın teması"
+  contest_ends_minutes: "Yarışmanın bitmesine kalan dakika"
+  contest_entries: "Süren yarışmadaki katılımlar"
+  camera_cooldown: "Oyuncunun sonraki fotoğrafına kalan saniye"
+feature-needs: "<red>Bunun için bu sunucuda kapalı olan “{name}” ({switch}) gerekiyor."
+switch-names:
+  html-album: "HTML albümü"
+  shutter-sound: "Deklanşör sesi"
+  public-results: "Yarışma sonuçları herkes için sohbette"
+  camera: "Kamera fotoğrafları"
+  craftable: "Kamera tarifi"
+  film: "Film maliyeti"
+  saved-photos: "Kaydedilen fotoğraflar"
+  big-photos: "Büyük fotoğraflar"
+  photo-quality: "Fotoğraf kalitesi"
+  camera-menu: "Kamera menüsü"
+  menu-key: "F tuşunda kamera menüsü"
+  styles: "Film stilleri"
+  frames: "Fotoğraf çerçeveleri"
+  timer: "Zamanlayıcı"
+  telephoto: "Telefoto"
+  selfie: "Selfie"
+  flash: "Flaş"
+  show-location: "Fotoğrafta konum"
+  textures: "Blok dokuları"
+  skins: "Oyuncu görünümleri"
+  mob-models: "Yaratık modelleri"
+  vanilla-textures: "Mojang blok dokuları"
+  generated-textures: "Kendi blok dokuları"
+  album: "Albüm"
+  search: "Başlık araması"
+  captions: "Başlıklar"
+  collections: "Özel koleksiyonlar"
+  gallery: "Fotoğraf galerisi"
+  prints: "Galeri baskıları"
+  postcards: "Kartpostallar"
+  contest: "Fotoğraf yarışması"
+  admin-photos: "Yönetici fotoğrafları"
+  tutorial: "Eğitim"
+  rankings: "Sıralamalar"
+config-error: "<red>config.yml yüklenmedi: {problem} konumunda YAML hatası. Dosya değiştirilmeden bırakıldı ve son iyi ayarlar etkin kalıyor."
+status:
+  title: "<gold>Vystorm Snapshot durumu"
+  textures-off: "<gray>Blok dokuları: kapalı (block-textures.enabled: false). Fotoğraflar harita renklerini kullanır."
+  textures-missing: "<yellow>Blok dokuları: eksik. Fotoğraflar düz harita renklerini kullanır. {path} konumuna bir textures.zip koy (Minecraft istemci jar'ından assets/minecraft/textures/block, models/block ve blockstates) ve /snapshot reload çalıştır. Ya da eklentinin Mojang'dan indirmesi için rendering.vanilla-textures.download: true ve rendering.vanilla-textures.accept-download: true ayarla."
+  textures-loading: "<gray>Blok dokuları: {path} konumundan yükleniyor ..."
+  textures-loaded: "<green>Blok dokuları: {path} konumundan {count} yüklendi."
+  textures-failed: "<red>Blok dokuları: {path} kullanılamadı ({problem}). {count} doku etkin kalıyor."
+  skins-off: "<gray>Oyuncu görünümleri: kapalı (rendering.player-skins: false)."
+  quality: "<gray>Fotoğraf kalitesi: varsayılan {quality}, seçenekler {levels}; tik başına en fazla {budget} ms sunucu süresi, banyo edilen {jobs} fotoğraf."
+  render: "<gray>Son fotoğraf: {format} {quality}, {rays} ışın, {ticks} tikte {ms} ms sunucu süresi (tik başına {per-tick} ms), {seconds} sn sonra hazır. Haritaları kaydetme: {save} ms."
+  skins-on: "<green>Oyuncu görünümleri: açık, {count} önbellekte, hata yok."
+  skins-failure: "<yellow>Oyuncu görünümleri: açık, {count} önbellekte, {waiting} yeniden deneme bekliyor. Son hata {ago} önce: {problem}"
+  textures-hint: "<yellow>Yönetici ipucu: blok dokuları eksik olduğundan bu fotoğraf düz harita renklerini kullanıyor. {path} konumuna bir textures.zip koy ve /snapshot reload çalıştır. /snapshot status durumu gösterir. Ya da eklentinin Mojang'dan indirmesine izin ver: rendering.vanilla-textures.download: true ve rendering.vanilla-textures.accept-download: true."
+  vanilla-off: "<gray>Mojang'dan indirme: kapalı (rendering.vanilla-textures.download: false)."
+  vanilla-consent: "<yellow>Mojang'dan indirme: onayını bekliyor. rendering.vanilla-textures.download: true ayarlı; rendering.vanilla-textures.accept-download: true Minecraft EULA'yı (https://www.minecraft.net/eula) kabul eder ve eklentinin istemci jar'ını bir kez indirmesine izin verir."
+  vanilla-own-file: "<gray>Mojang'dan indirme: gerekmiyor, {path} senin kendi dosyan ve asla değiştirilmez."
+  vanilla-checking: "<gray>Mojang'dan indirme: Mojang'ın sürüm listesi kontrol ediliyor ..."
+  vanilla-downloading: "<gray>Mojang'dan indirme: Minecraft {version}, {size} içinde %{percent}."
+  vanilla-done: "<green>Mojang'dan indirme: tamamlandı, {date} tarihli Minecraft {version} dokuları."
+  vanilla-failed: "<red>Mojang'dan indirme: başarısız: {problem}. Sonraki başlatmaya veya /snapshot reload'a kadar yeniden denenmeyecek."
+  vanilla-retrying: "<yellow>Mojang'dan indirme: başarısız: {problem}. Sonraki deneme {time} sonra."
+  textures-generated: "<green>Blok dokuları: Snapshot'ın kendi ürettiği dokular ({path} konumunda textures.zip yok). Minecraft'ın orijinal dokuları için: yönetici menüsü veya /snapshot textures mojang."
+  textures-generated-rest: "<gray>textures.zip'in kapsamadığı bloklar Snapshot'ın ürettiği dokuları kullanır."
+rankings:
+  photos:
+    label: "Çekilen fotoğraflar"
+    description: "Oyuncunun albümündeki fotoğraflar"
+  likes:
+    label: "Galeri beğenileri"
+    description: "Oyuncunun galeride sergilediği fotoğraflardaki beğeniler"
+area-flag:
+  take-photos: "Fotoğrafçılık"
+  take-photos-desc: "Bu bölgede duran oyuncuların fotoğraf çekmesini engellemek için bu bayrağı reddet."
+
+qol:
+  remaining: "Hâlâ bekleyen kartpostallar: {count}."
+  tools: "Albüm araçları"
+  all-worlds: "Tüm dünyalar"
+  hub: "Merkez"
+  community: "Topluluk"
+  clear: "Filtreleri temizle"
+  collect: "Kartpostalları topla ({count})"
+  lose-likes: "Bu fotoğraf kaldırılsın ve {count} beğeni kaybedilsin mi?"
+  end: "Yarışma bitirilsin mi?"
+  end-console: "{contest}. Oylamayı bitirmek için /snapshot contest end confirm çalıştır."
+  capture: "Fotoğraf çek"
+storage-error: "Kaydetme başarısız. Lütfen sunucu yetkilileriyle iletişime geç."
+camera-full: "{player} oyuncusunun boş bir envanter yuvasına ihtiyacı var."
+gallery-required: "Yarışmaya katılmak için kullanılabilir bir galeri gerekir."
+photo-removed: "Yetkililer #{map} fotoğrafını galeriden ve yarışmadan kaldırdı."
+capture-options: "Boyut: 1x1–8x8. Kalite: normal, fine, finer, finest."
+postcard-collected: "{count} kartpostal toplandı."
+timer-cancelled: "Zamanlayıcı iptal edildi. Film kullanılmadı."
+missing-tile: "#{map} haritası eksik."
+film-refund: "Yarıda kalan bir çekimden {count} film iade edildi."
+prints-waiting: "{count} baskı bekliyor. Yer aç ve toplamak için albümünü aç."
+temporary-photo: "Fotoğraf kaydı kapalı. Bu görüntü yeniden başlatmaya kadar kalır."
+tile-browser: "Karo seçmek için Shift + sağ tık"
+photo-queued: "Sıra konumu {position}. İptal etmek için deklanşöre tekrar bas."
+shared-by: "{player} tarafından paylaşıldı"
+select-photos: "Albüm fotoğraflarını seç"
+save-selection: "Seçilen fotoğrafları ekle ({count})"
+name-error: "1–24 harf, rakam, alt çizgi veya tireden oluşan benzersiz bir ad seç."
+format-fallback: "Bu biçim kullanılamıyor. Kamera artık {format} kullanıyor. Devam etmek için deklanşöre bas."
+gallery-held: "Yetkili beklemesi: {reason}"
+gallery-released: "Fotoğraf yayın için serbest bırakıldı."
+moderation-reason: "Bu fotoğraf neden bekletiliyor?"
+postcard-blocked: "Bu alıcı kartpostallarını kabul etmiyor."
+postcard-limit-time: "Günde en fazla {max}. Sonraki kart {minutes} dk sonra."
+postcard-preview: "Resmin tamamını görmek için eğilme + sağ tık"
+preview-photo: "Fotoğraf önizlemesi"
+likes-summary: "Fotoğraf #{map}: {count} yeni beğeni"
+replace-entry: "#{map} katılımı değiştirilsin mi? {votes} oyu ve katılım zamanı kaybolacak."
+partial-print: "{total} karodan kullanılabilir {count} tanesi basılsın mı?"
+storage-summary: "{maps} kayıtlı harita, {bytes} bayt PNG görüntü."
+archive-preview: "{maps} haritaları arşivlensin mi? Galeri {gallery}, yarışma {contest}, koleksiyonlar {albums}."
+archived: "{maps} haritaları arşivlendi."
+entry-withdrawn: "#{map} yarışma katılımı geri çekildi."
+film-waiting: "{count} iade edilen film bekliyor. Yer aç ve albümünü aç."
+textures:
+  menu-mojang: "Mojang dokularını yükle"
+  menu-own: "Kendi dokuları"
+  menu-status: "Doku durumu"
+  eula: "Minecraft'ın orijinal blok dokuları Mojang'a aittir. Bunları yükleyerek, sunucu sahibi olarak sen, Minecraft EULA'yı (https://www.minecraft.net/eula) kabul etmiş olursun. Eklenti istemci jar'ını bir kez indirir (yaklaşık 40 MB), bu sunucuda yalnızca blok dokularını (yaklaşık 2 MB) tutar ve hiçbir yere göndermez."
+  console-confirm: "<yellow>Kabul etmek ve indirmeyi başlatmak için /snapshot textures mojang confirm çalıştır."
+  mojang-started: "<green>Orijinal dokular: Mojang'dan indirme başladı. Bitene kadar fotoğraflar Snapshot'ın kendi dokularını kullanır. /snapshot status ilerlemeyi gösterir."
+  own-file-kept: "<yellow>Kendi {path} dosyan kullanımda ve asla değiştirilmez; eklentinin Mojang dokularını indirmesi için sil veya yeniden adlandır."
+  own-active: "<green>Fotoğraflar yine Snapshot'ın kendi ürettiği dokuları kullanıyor. İndirilen Mojang dokuları önbellek klasörüne kaldırıldı; tekrar yüklemek yeni indirme gerektirmez."
+  own-file-in-use: "<yellow>Fotoğraflar kendi {path} dosyanı kullanmaya devam ediyor. Snapshot'ın ürettiği dokuları görmek için o dosyayı sil veya yeniden adlandır."
+  usage: "<gray>/snapshot textures mojang: Mojang'ın orijinal dokuları (önce sorar) · /snapshot textures own: Snapshot'ın kendi dokuları"
+html-album:
+  classic: "Tüm işlevler"
+  confirm-all: "{maps} haritanın tamamı {price} karşılığında basılsın mı?"
+  print-yes: "Bas"
+  print-no: "İptal"

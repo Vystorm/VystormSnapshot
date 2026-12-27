@@ -1,0 +1,522 @@
+photo-caption: "<gray>Onderschrift: "
+album-caption-hint: "<gray>Houd een afdruk vast: /snapshot caption TEXT"
+caption-missing: "<gray>Houd een van je Snapshot-foto's in je hoofdhand."
+caption-not-owner: "<gray>Alleen de fotograaf kan dit onderschrift wijzigen."
+caption-invalid: "<gray>Gebruik maximaal {max} tekens, zonder besturings- of opmaakcodes."
+caption-unavailable: "<gray>Het album kon niet worden opgeslagen. Je onderschrift is niet gewijzigd."
+caption-saved: "<gray>Onderschrift opgeslagen voor de hele foto. Toekomstige afdrukken bevatten het."
+caption-cleared: "<gray>Onderschrift van de hele foto verwijderd."
+album-title-world: "Album: {world} ({count}) · {page}/{pages}"
+camera-name: "<gold>Camera"
+camera-lore-left: "<gray>Linksklik om een foto te maken"
+camera-lore-right: "<gray>Rechtsklik om een foto te maken"
+photo-name: "<gold>Foto"
+photo-lore: "<gray>📷 {player} · {world} · {date}"
+developing: "<gray>📷 Ontwikkelen …"
+developing-lowered: "<gray>📷 Ontwikkelen … deze grote foto wordt in lagere kwaliteit genomen ({quality})."
+camera-lore-quality: "<gray>Kwaliteit: <white>{quality}"
+quality-normal: "<yellow>Normale kwaliteit"
+quality-fine: "<yellow>Goede kwaliteit"
+quality-finer: "<yellow>Betere kwaliteit"
+quality-finest: "<yellow>Beste kwaliteit"
+done: "<green>📷 Je foto is klaar."
+cooldown: "<red>De camera wordt nog opgewonden ({seconds} s)."
+busy: "<red>Er worden nu te veel foto's ontwikkeld, probeer het zo opnieuw."
+no-film: "<red>Je hebt {film} nodig om een foto te maken."
+denied: "<red>Je hebt hier geen toestemming voor."
+reloaded: "<green>Vystorm Snapshot herladen."
+unknown-player: "<red>Speler niet gevonden."
+given: "<green>Camera gegeven aan {player}."
+usage-capture: "<gray>/snapshot capture WORLD X Y Z YAW PITCH [WxH] [QUALITY]"
+unknown-world: "<red>Onbekende wereld: {world} <gray>Druk op Tab voor geldige waarden."
+captured: "<green>Foto klaar: kaart-ID's {ids}. Bestanden: photos/ID.png. Eerste afdruk: /give @p filled_map[map_id={id}]"
+photo-name-part: "<gold>Foto <gray>({part})"
+photo-where: "<dark_gray>{where}"
+done-big: "<green>📷 Je foto van {format} is klaar: {maps} kaarten, hang ze naast elkaar."
+hold-camera: "<red>Houd je camera in je hoofdhand."
+usage-format: "<gray>/snapshot format FORMAT – beschikbaar: {formats}"
+format-set: "<green>Camera ingesteld op {format} · {maps}"
+album-title: "Album ({count})"
+album-reprint: "<yellow>Linksklik om opnieuw af te drukken"
+album-caption-key: "<yellow>Ctrl+Q: onderschrift bewerken"
+album-postcard-key: "<yellow>Q: als ansichtkaart versturen"
+album-title-page: "Album ({count}) · pagina {page}/{pages}"
+album-reprint-all: "<yellow>Shift-klik om de hele afbeelding opnieuw af te drukken · {maps}"
+album-previous: "<yellow>« Pagina {page}"
+album-next: "<yellow>Pagina {page} »"
+camera-lore-settings: "<gray>Film: <white>{style}</white> · {format} · <white>{frame}"
+camera-lore-menu: "<dark_gray>Wisselhandtoets (F): cameramenu"
+camera-lore-sneak-menu: "<dark_gray>Sluipen + rechtsklik: cameramenu"
+camera-lore-timer: "<gray>Zelfontspanner: <white>{seconds} s"
+camera-menu-timer: "<yellow>Zelfontspanner {seconds} s <gray>(stap in beeld)"
+camera-menu-timer-off: "<yellow>Geen zelfontspanner"
+timer-countdown: "<gold>📷 Zelfontspanner: <yellow>{seconds}</yellow> … Druk nogmaals op de sluiter om te annuleren."
+timer-running: "<gray>De zelfontspanner loopt al."
+camera-menu-title: "Camera"
+camera-menu-format: "<yellow>Formaat {format} <gray>({maps} kaarten)"
+camera-menu-album: "<yellow>Album"
+camera-menu-gallery: "<yellow>Galerij"
+style-color: "<yellow>Kleur"
+style-black-white: "<yellow>Zwart-wit"
+style-sepia: "<yellow>Sepia"
+style-vintage: "<yellow>Vintage"
+style-noir: "<yellow>Noir"
+style-vivid: "<yellow>Levendig"
+frame-none: "<yellow>Geen frame"
+frame-white: "<yellow>Wit frame"
+frame-black: "<yellow>Zwart frame"
+album-publish: "<aqua>Rechtsklik om het in de galerij te tonen"
+album-published: "<light_purple>In de galerij · ❤ {likes} <gray>(rechtsklik om het weg te halen)"
+gallery-title: "Galerij ({count}) · {page}/{pages}"
+gallery-title-player: "Foto's van {player} ({count}) · {page}/{pages}"
+gallery-likes: "<red>❤ <gray>{likes}"
+gallery-likes-yours: "<red>❤ <gray>{likes} (jij vindt dit leuk)"
+gallery-like: "<yellow>Klik om te liken"
+gallery-unlike: "<yellow>Klik om je like in te trekken"
+gallery-print: "<yellow>Shift-klik voor een afdruk · {maps}"
+gallery-remove: "<red>Shift-rechtsklik om het weg te halen"
+gallery-sort-new: "<yellow>Nieuwste eerst"
+gallery-sort-top: "<yellow>Meest geliket eerst"
+gallery-sort-hint: "<gray>Klik om te wisselen"
+gallery-published: "<green>Je foto staat nu in de galerij."
+gallery-taken-down: "<gray>Foto uit de galerij gehaald."
+gallery-full: "<red>Je toont al {max} foto's, haal er eerst een weg."
+gallery-liked-by: "<red>❤ <gray>{player} vindt je foto leuk."
+gallery-own: "<gray>Dat is je eigen foto."
+gallery-broken: "<red>De fotogalerij is nu gesloten voor onderhoud."
+gallery-broken-admin: "<red>De fotogalerij is uit: gallery.yml kon niet worden gelezen en is bewaard als photos/{file}. Herstel het, hernoem het terug naar gallery.yml en herstart."
+menu-album: "Fotoalbum"
+menu-album-desc: "Je foto's: druk ze opnieuw af of zet ze in de galerij"
+menu-gallery: "Fotogalerij"
+menu-gallery-desc: "De foto's van alle spelers, nieuwste of meest geliket eerst"
+menu-photos: "<yellow>Foto's van {player}"
+menu-photos-lore: "<gray>{count} foto's in de galerij"
+
+# /snapshot via Vystorm Core: beschrijving, hulp en tabaanvulling per speler. "aliases" onder commands.snapshot zijn
+# extra hoofdcommando's (serverbreed, de beheerder kiest welke talen: Core-config commands.localized-aliases); "name"
+# en "aliases" van een subcommando worden in elke taal geaccepteerd, Engels werkt altijd.
+commands:
+  snapshot:
+    description: "Camerafoto's: album, cameramenu, galerij en fotoformaat"
+    aliases: []
+    sub:
+      albums:
+        name: albums
+        aliases: []
+        description: "Maak privéalbums en deel ze met geselecteerde spelers."
+        args:
+          action: ACTION
+      search:
+        name: search
+        aliases: []
+        description: "Zoek onderschriften in je eigen album"
+        args:
+          text: TEXT
+      album:
+        name: album
+        aliases: []
+        description: "Open je fotoalbum, eventueel gefilterd op wereld"
+        args:
+          world: WORLD
+      contest:
+        name: contest
+        aliases: []
+        description: "Fotowedstrijd: stem en dien een foto in"
+        sub:
+          start:
+            name: start
+            aliases: []
+            description: "Start een fotowedstrijd"
+            args:
+              hours: HOURS
+              theme: THEME
+          end:
+            name: end
+            aliases: []
+            description: "Bevestig voordat je het stemmen vroegtijdig beëindigt"
+            args:
+              confirm: "confirm"
+      camera:
+        name: camera
+        aliases: []
+        description: "Filmstijl, formaat en frame van de camera in je hand"
+      gallery:
+        sub:
+          release:
+            name: release
+            aliases: []
+            description: "Geef een gemodereerde foto vrij"
+            args:
+              map: ID
+        name: gallery
+        aliases: []
+        description: "Foto's die iedereen heeft getoond, of die van één speler"
+        args:
+          player: PLAYER
+      format:
+        name: format
+        aliases: []
+        description: "Fotoformaat van de camera in je hand (bijv. 2x1)"
+        args:
+          format: WxH
+      postcard:
+        name: postcard
+        aliases: []
+        description: "Stuur een kopie van de vastgehouden foto met een groet"
+        args:
+          player: PLAYER
+          text: TEXT
+      postcards:
+        name: postcards
+        aliases: []
+        description: "Haal ansichtkaarten op die op je wachten"
+      caption:
+        name: caption
+        aliases: []
+        description: "Stel een onderschrift in voor je vastgehouden foto; laat de tekst weg om het te wissen"
+        args:
+          text: TEXT
+      give:
+        name: give
+        aliases: []
+        description: "Geef een camera aan jezelf of een speler"
+        args:
+          player: PLAYER
+      capture-form:
+        name: capture-form
+        aliases: []
+        description: "Open het beheerformulier voor foto-opnamen"
+      capture:
+        name: capture
+        aliases: []
+        description: "Maak een foto vanaf elke positie, bijv. voor spawnborden"
+        args:
+          world: WORLD
+          x: X
+          "y": "Y"
+          z: Z
+          yaw: YAW
+          pitch: PITCH
+          format: WxH
+          quality: QUALITY
+      textures:
+        name: "textures"
+        aliases: []
+        description: "Bloktexturen: laad de originelen van Mojang of ga terug naar die van Snapshot"
+      status:
+        name: "status"
+        aliases: []
+        description: "Bloktexturen en spelerskins: wat foto's nu gebruiken"
+      reload:
+        name: reload
+        aliases: []
+        description: "Config- en taalbestanden herladen"
+
+album-title-search: "<gold>Zoeken: {count} kaarten ({page}/{pages})"
+capture-unloaded: "<red>De camerachunk is niet geladen. Bezoek de plek voordat je een consolefoto maakt."
+
+# Gratis functie-uitgave: collecties
+collections:
+  title: "Fotoalbums"
+  description: "Maak privéalbums en deel ze met geselecteerde spelers."
+  create: "Album maken"
+  name-prompt: "Albumnaam: 1–24 letters, cijfers, _ of -"
+  title-prompt: "Albumtitel (maximaal 64 tekens)"
+  player-prompt: "Speler om dit album mee te delen"
+  summary: "{name} · {count} foto's"
+  previous: "Vorige pagina"
+  next: "Volgende pagina"
+  back: "Terug naar albums"
+  add-held: "Voeg de foto in je hoofdhand toe"
+  rename: "Albumtitel bewerken"
+  sharing: "Delen beheren"
+  share: "Delen met een speler"
+  revoke: "Klik om de toegang direct in te trekken"
+  delete: "Album verwijderen"
+  delete-confirm: "Dit album en de deelrechten verwijderen? Originele foto's en bestaande afdrukken blijven bewaard."
+  photo-owner: "Klik: de volledige foto afdrukken. Shift-klik: uit dit album verwijderen."
+  photo-reader: "Klik om de hele foto af te drukken."
+  result-saved: "<green>Album opgeslagen."
+  result-missing: "<red>Album of foto niet gevonden."
+  result-denied: "<red>Je hebt geen toegang tot dit album of deze foto."
+  result-invalid: "<red>Ongeldige of dubbele naam, titel of foto. Gebruik een foto die je zelf hebt gemaakt."
+  result-limit: "<red>Limiet bereikt: 20 albums, 200 foto's per album, 32 gedeelde spelers."
+  result-unavailable: "<red>Albumopslag is niet beschikbaar. Er is niets opgeslagen."
+  usage: "/snapshot albums [create NAAM | open NAAM | add NAAM | title NAAM TEKST | share NAAM SPELER | unshare NAAM SPELER | delete NAAM]"
+postcard:
+  disabled: "<gray>Ansichtkaarten zijn op deze server uitgeschakeld."
+  no-photo: "<red>Houd een foto vast om hem als ansichtkaart te versturen."
+  unknown: "<red>{player} is nog nooit op deze server geweest."
+  self: "<red>Stuur ansichtkaarten naar andere spelers."
+  too-long: "<red>De groet mag maximaal {max} tekens lang zijn."
+  limit: "<red>Je kunt {max} ansichtkaarten per dag versturen."
+  mailbox-full: "<red>De brievenbus van {player} is vol."
+  sent: "<green>✉ Ansichtkaart verstuurd naar {player}."
+  waiting: "<gold>✉ Er wacht(en) {count} ansichtkaart(en) op je – maak ruimte en gebruik /snapshot postcards."
+  inbox: "Je hebt een ansichtkaart van {player} gekregen. Hij wordt overhandigd als je inlogt; /snapshot postcards haalt hem op."
+  none: "<gray>Er wachten geen ansichtkaarten op je."
+  inventory-full: "<gold>✉ Er wacht(en) nog {count} ansichtkaart(en) – maak ruimte en gebruik /snapshot postcards."
+  lore: "<gold>✉ Ansichtkaart van {player}"
+  received: "<gold>✉ Een ansichtkaart van {player}!"
+  received-text: "<gold>✉ Een ansichtkaart van {player}: <gray>“{text}”"
+contest:
+  title: "Wedstrijd: {theme} (nog {time})"
+  entry-by: "<gray>door {player} · <gold>{votes} stem(men)"
+  entry-vote: "<green>Klik: stemmen"
+  entry-unvote: "<yellow>Klik: je stem terugnemen"
+  entry-own: "<gray>Jouw inzending"
+  enter-button: "<gold>Een foto insturen"
+  enter-hint: "<gray>Kies een van je galerijfoto's"
+  picker-title: "Kies je inzending"
+  back: "<gray>Terug"
+  enter-ok: "<green>Je foto doet mee aan de wedstrijd."
+  enter-closed: "<red>De wedstrijd is gesloten."
+  enter-taken: "<red>Die foto is al ingestuurd."
+  vote-unvoted: "<yellow>Stem teruggenomen."
+  vote-own: "<gray>Je kunt niet op je eigen foto stemmen."
+  vote-missing: "<red>Die foto doet niet meer mee aan de wedstrijd."
+  vote-closed: "<red>De wedstrijd is gesloten."
+  none: "<gray>Er is nu geen fotowedstrijd."
+  none-last: "<gray>Nu geen wedstrijd. Laatste winnaar ({theme}): <gold>{player}</gold> met {votes} stem(men)."
+  no-photos: "<gray>Zet eerst een foto in de galerij (rechtsklik erop in je album)."
+  disabled: "<gray>Fotowedstrijden zijn op deze server uitgeschakeld."
+  start-usage: "<gray>/snapshot contest start UREN THEMA (0,25 tot 336 uur, thema tot 48 tekens)"
+  already: "<red>Er loopt al een wedstrijd."
+  started: "<gold>📸 Fotowedstrijd gestart: \"{theme}\" – {time}. Doe mee en stem met /snapshot contest!"
+  winner: "<gold>📸 Wedstrijd \"{theme}\" gewonnen door {player} met {votes} stem(men)!"
+  ended-empty: "<gray>📸 Wedstrijd \"{theme}\" eindigde zonder inzendingen."
+  news-title: "Fotowedstrijd: {theme}"
+  news-text: "{player} won met {votes} stem(men). Gefeliciteerd!"
+  won-inbox: "Je won de fotowedstrijd \"{theme}\" met {votes} stem(men)!"
+
+# Core-panelen
+panel:
+  browse: "Kies een item voor details en acties."
+  empty: "Geen items om te tonen."
+  search: "Onderschriften zoeken"
+  page: "Pagina {page}/{pages}"
+  style: "Filmstijl"
+  format: "Formaat"
+  frame: "Frame"
+  timer: "Zelfontspanner"
+  print: "Deze kaart afdrukken"
+  print-all: "Hele foto afdrukken"
+  caption: "Onderschrift"
+  caption-hint: "Staat op elke afdruk van deze foto; leeg verwijdert het"
+  postcard: "Als ansichtkaart versturen"
+  postcard-text: "Groet op de ansichtkaart"
+  postcard-text-hint: "Optioneel, maximaal 80 tekens"
+  postcard-pick-title: "Stuur een ansichtkaart naar"
+  postcard-pick-subtitle: "De speler krijgt een kopie van deze foto"
+  postcard-player-prompt: "Wie moet de ansichtkaart krijgen? Typ de naam van de speler."
+  postcard-text-prompt: "Een groet voor de ansichtkaart (optioneel, maximaal 80 tekens)."
+  caption-prompt: "Onderschrift voor deze foto (leeg verwijdert het)."
+  prompt-failed: "<gray>Deze server kan hier geen tekstvenster tonen. Gebruik {command}."
+  publish: "In galerij plaatsen"
+  unpublish: "Uit galerij halen"
+  like: "Liken"
+  unlike: "Like intrekken"
+  vote: "Stemmen"
+  unvote: "Stem intrekken"
+  photos: "Foto's"
+  open: "Album openen"
+  revoke: "Toegang intrekken"
+  remove-photo: "Uit album verwijderen"
+  photographer: "Fotograaf"
+  world: "Wereld"
+  date: "Datum"
+  location: "Locatie"
+  maps: "Kaarten"
+  confirm: "Doorgaan met deze actie?"
+  print-confirm: "Deze foto afdrukken? De gebruikelijke filmkosten gelden (gratis in Creative)."
+  camera-settings: "Camera-instellingen"
+  style-desc: "Kleur, zwart-wit of een andere look voor de volgende foto's."
+  format-name: "Fotogrootte in kaarten"
+  format-desc: "Hoeveel kaarten breed en hoog de volgende foto is."
+  frame-name: "Frame rond de foto"
+  frame-desc: "De rand rond de volgende foto's."
+  timer-desc: "Seconden tussen de klik en de foto."
+  quality-name: "Fotokwaliteit"
+  quality-desc: "Fijnere foto's tonen randen en kleine dingen scherper; ze doen er langer over om te ontwikkelen."
+  quality: "Kwaliteit"
+  tiles: "Kies tegel"
+  add-held: "Vastgehouden foto toevoegen"
+feature-off: "<red>Deze functie is op deze server uitgeschakeld."
+switches:
+  html-album: "Album als HTML-scherm met je echte foto's (Core 0.90.0); uit: het menu"
+  shutter-sound: "Spelers in de buurt horen de camerasluiter"
+  public-results: "Wedstrijdwinnaars aankondigen aan cameragebruikers"
+  camera: "De hele plugin: de camera, zijn menu's en commando's"
+  craftable: "De camera kan worden gecraft"
+  film: "Elke foto verbruikt film"
+  saved-photos: "Foto's worden opgeslagen en na een herstart opnieuw getoond"
+  big-photos: "Grote foto's over meerdere kaarten"
+  photo-quality: "Fijnere fotokwaliteiten (zachtere randen, meer detail)"
+  camera-menu: "Het cameramenu"
+  menu-key: "De F-toets opent het cameramenu"
+  styles: "Filmstijlen zoals zwart-wit of sepia"
+  frames: "Frames rond foto's"
+  timer: "Zelfontspanner"
+  telephoto: "Telefoto door de verrekijker"
+  selfie: "Sluipen draait de camera om"
+  flash: "Flits in het donker"
+  show-location: "Coördinaten en richting op de foto"
+  textures: "Echte bloktexturen uit textures.zip"
+  skins: "Echte skins op spelersfiguren"
+  mob-models: "Dieren en monsters als echte modellen met hun texturen uit textures.zip, de rest als deeltjeswolk"
+  vanilla-textures: "De bloktexturen eenmalig bij Mojang ophalen (vereist rendering.vanilla-textures.accept-download)"
+  generated-textures: "De eigen gegenereerde bloktexturen van Snapshot als textures.zip ontbreekt (geen installatie nodig)"
+  album: "Fotoalbum met herafdrukken"
+  search: "Eigen foto's zoeken op onderschrift"
+  captions: "Onderschriften bij foto's"
+  collections: "Privéfotocollecties"
+  gallery: "Openbare fotogalerij met likes"
+  prints: "Afdrukken van foto's van andere spelers uit de galerij"
+  postcards: "Ansichtkaarten met een groet"
+  contest: "Fotowedstrijden met stemmen en een beloning"
+  admin-photos: "Beheerdersfoto's vanaf elke positie en cameracadeaus"
+  tutorial: "Tutorial in het hoofdmenu"
+  rankings: "Ranglijsten van foto's en likes voor Vystorm Boards (Core 0.67.0 of nieuwer)"
+placeholder:
+  photos: "Foto's in het album van de speler"
+  gallery_shown: "Foto's die de speler in de galerij toont"
+  gallery_max: "Foto's die één speler mag tonen, 0 = geen limiet"
+  gallery_likes: "Likes op de getoonde foto's van de speler"
+  collections: "Collecties van de speler"
+  contest_running: "true of false: er loopt een wedstrijd"
+  contest_theme: "Thema van de lopende wedstrijd"
+  contest_ends_minutes: "Minuten tot de wedstrijd eindigt"
+  contest_entries: "Inzendingen in de lopende wedstrijd"
+  camera_cooldown: "Seconden tot de volgende foto van de speler"
+feature-needs: "<red>Hiervoor is “{name}” ({switch}) nodig, dat op deze server is uitgeschakeld."
+switch-names:
+  html-album: "HTML-album"
+  shutter-sound: "Sluitergeluid"
+  public-results: "Wedstrijdresultaten in de chat voor iedereen"
+  camera: "Camerafoto's"
+  craftable: "Camerarecept"
+  film: "Filmkosten"
+  saved-photos: "Opgeslagen foto's"
+  big-photos: "Grote foto's"
+  photo-quality: "Fotokwaliteit"
+  camera-menu: "Cameramenu"
+  menu-key: "Cameramenu op de F-toets"
+  styles: "Filmstijlen"
+  frames: "Fotoframes"
+  timer: "Zelfontspanner"
+  telephoto: "Telefoto"
+  selfie: "Selfie"
+  flash: "Flits"
+  show-location: "Locatie op de foto"
+  textures: "Bloktexturen"
+  skins: "Spelersskins"
+  mob-models: "Mobmodellen"
+  vanilla-textures: "Bloktexturen van Mojang"
+  generated-textures: "Eigen bloktexturen"
+  album: "Album"
+  search: "Zoeken op onderschrift"
+  captions: "Onderschriften"
+  collections: "Privécollecties"
+  gallery: "Fotogalerij"
+  prints: "Galerijafdrukken"
+  postcards: "Ansichtkaarten"
+  contest: "Fotowedstrijd"
+  admin-photos: "Beheerdersfoto's"
+  tutorial: "Tutorial"
+  rankings: "Ranglijsten"
+config-error: "<red>config.yml is niet geladen: YAML-fout bij {problem}. Het bestand is ongewijzigd gelaten en de laatste goede instellingen blijven actief."
+status:
+  title: "<gold>Vystorm Snapshot-status"
+  textures-off: "<gray>Bloktexturen: uit (block-textures.enabled: false). Foto's gebruiken kaartkleuren."
+  textures-missing: "<yellow>Bloktexturen: ontbreken. Foto's gebruiken effen kaartkleuren. Plaats een textures.zip op {path} (assets/minecraft/textures/block, models/block en blockstates uit een Minecraft-clientjar) en voer /snapshot reload uit. Of zet rendering.vanilla-textures.download: true en rendering.vanilla-textures.accept-download: true om de plugin ze van Mojang te laten downloaden."
+  textures-loading: "<gray>Bloktexturen: laden vanuit {path} ..."
+  textures-loaded: "<green>Bloktexturen: {count} geladen vanuit {path}."
+  textures-failed: "<red>Bloktexturen: {path} kon niet worden gebruikt ({problem}). {count} texturen blijven actief."
+  skins-off: "<gray>Spelersskins: uit (rendering.player-skins: false)."
+  quality: "<gray>Fotokwaliteit: standaard {quality}, keuzes {levels}; tot {budget} ms servertijd per tick, {jobs} foto('s) in ontwikkeling."
+  render: "<gray>Laatste foto: {format} {quality}, {rays} stralen, {ms} ms servertijd over {ticks} ticks ({per-tick} ms per tick), klaar na {seconds} s. Kaarten opslaan: {save} ms."
+  skins-on: "<green>Spelersskins: aan, {count} in cache, geen fouten."
+  skins-failure: "<yellow>Spelersskins: aan, {count} in cache, {waiting} wachten op een nieuwe poging. Laatste fout {ago} geleden: {problem}"
+  textures-hint: "<yellow>Beheerderstip: deze foto gebruikt effen kaartkleuren omdat de bloktexturen ontbreken. Plaats een textures.zip op {path} en voer /snapshot reload uit. /snapshot status toont de status. Of laat de plugin ze van Mojang downloaden: rendering.vanilla-textures.download: true en rendering.vanilla-textures.accept-download: true."
+  vanilla-off: "<gray>Download van Mojang: uit (rendering.vanilla-textures.download: false)."
+  vanilla-consent: "<yellow>Download van Mojang: wacht op je toestemming. rendering.vanilla-textures.download: true is ingesteld; rendering.vanilla-textures.accept-download: true accepteert de Minecraft-EULA (https://www.minecraft.net/eula) en laat de plugin de clientjar eenmalig downloaden."
+  vanilla-own-file: "<gray>Download van Mojang: niet nodig, {path} is je eigen bestand en wordt nooit vervangen."
+  vanilla-checking: "<gray>Download van Mojang: de versielijst van Mojang controleren ..."
+  vanilla-downloading: "<gray>Download van Mojang: Minecraft {version}, {percent} % van {size}."
+  vanilla-done: "<green>Download van Mojang: klaar, texturen van Minecraft {version} van {date}."
+  vanilla-failed: "<red>Download van Mojang: mislukt: {problem}. Geen nieuwe poging tot de volgende start of /snapshot reload."
+  vanilla-retrying: "<yellow>Download van Mojang: mislukt: {problem}. Volgende poging over {time}."
+  textures-generated: "<green>Bloktexturen: de eigen gegenereerde texturen van Snapshot (geen textures.zip op {path}). Voor de originele texturen van Minecraft: beheerdersmenu of /snapshot textures mojang."
+  textures-generated-rest: "<gray>Blokken die textures.zip niet dekt, gebruiken de gegenereerde texturen van Snapshot."
+rankings:
+  photos:
+    label: "Gemaakte foto's"
+    description: "Foto's in het album van de speler"
+  likes:
+    label: "Galerijlikes"
+    description: "Likes op de foto's die de speler in de galerij toont"
+area-flag:
+  take-photos: "Fotografie"
+  take-photos-desc: "Weiger deze vlag om te voorkomen dat spelers in dit gebied foto's maken."
+
+qol:
+  remaining: "Ansichtkaarten die nog wachten: {count}."
+  tools: "Albumhulpmiddelen"
+  all-worlds: "Alle werelden"
+  hub: "Hub"
+  community: "Community"
+  clear: "Filters wissen"
+  collect: "Ansichtkaarten ophalen ({count})"
+  lose-likes: "Deze foto weghalen en {count} likes verliezen?"
+  end: "Wedstrijd beëindigen?"
+  end-console: "{contest}. Voer /snapshot contest end confirm uit om het stemmen te beëindigen."
+  capture: "Foto maken"
+storage-error: "Opslaan mislukt. Neem contact op met de serverstaf."
+camera-full: "{player} heeft een vrij inventarisvak nodig."
+gallery-required: "Voor deelname aan de wedstrijd is een beschikbare galerij nodig."
+photo-removed: "De staf heeft foto #{map} uit de galerij en wedstrijd verwijderd."
+capture-options: "Grootte: 1x1–8x8. Kwaliteit: normal, fine, finer, finest."
+postcard-collected: "{count} ansichtkaarten opgehaald."
+timer-cancelled: "Timer geannuleerd. Geen film gebruikt."
+missing-tile: "Kaart #{map} ontbreekt."
+film-refund: "{count} film teruggegeven van een onderbroken opname."
+prints-waiting: "{count} afdrukken wachten. Maak ruimte en open je album om ze op te halen."
+temporary-photo: "Foto's opslaan staat uit. Dit beeld blijft tot de herstart."
+tile-browser: "Shift + rechtsklik om een tegel te kiezen"
+photo-queued: "Plaats in de wachtrij: {position}. Druk nogmaals op de sluiter om te annuleren."
+shared-by: "Gedeeld door {player}"
+select-photos: "Albumfoto's selecteren"
+save-selection: "Geselecteerde foto's toevoegen ({count})"
+name-error: "Kies een unieke naam van 1–24 letters, cijfers, underscores of koppeltekens."
+format-fallback: "Dat formaat is niet beschikbaar. De camera gebruikt nu {format}. Druk op de sluiter om door te gaan."
+gallery-held: "Staf houdt vast: {reason}"
+gallery-released: "Foto vrijgegeven voor publicatie."
+moderation-reason: "Waarom wordt deze foto vastgehouden?"
+postcard-blocked: "Deze ontvanger accepteert je ansichtkaarten niet."
+postcard-limit-time: "Limiet {max} per dag. Volgende kaart over {minutes} min."
+postcard-preview: "Sluipen + rechtsklik om de hele afbeelding te bekijken"
+preview-photo: "Voorbeeldfoto"
+likes-summary: "Foto #{map}: {count} nieuwe likes"
+replace-entry: "Inzending #{map} vervangen? De {votes} stemmen en de inzendtijd gaan verloren."
+partial-print: "De {count} beschikbare tegels van {total} afdrukken?"
+storage-summary: "{maps} opgeslagen kaarten, {bytes} bytes aan PNG-afbeeldingen."
+archive-preview: "Kaarten {maps} archiveren? Galerij {gallery}, wedstrijd {contest}, collecties {albums}."
+archived: "Kaarten {maps} gearchiveerd."
+entry-withdrawn: "Inzending #{map} ingetrokken."
+film-waiting: "{count} teruggegeven film wacht. Maak ruimte en open je album."
+textures:
+  menu-mojang: "Mojang-texturen laden"
+  menu-own: "Eigen texturen"
+  menu-status: "Texturenstatus"
+  eula: "De originele bloktexturen van Minecraft komen van Mojang. Door ze te laden accepteer jij, de servereigenaar, de Minecraft-EULA (https://www.minecraft.net/eula). De plugin downloadt de clientjar eenmalig (ongeveer 40 MB), bewaart alleen de bloktexturen (ongeveer 2 MB) op deze server en verstuurt ze nergens heen."
+  console-confirm: "<yellow>Voer /snapshot textures mojang confirm uit om te accepteren en de download te starten."
+  mojang-started: "<green>Originele texturen: download van Mojang gestart. Tot die klaar is, gebruiken foto's de eigen texturen van Snapshot. /snapshot status toont de voortgang."
+  own-file-kept: "<yellow>Je eigen {path} is in gebruik en wordt nooit vervangen; verwijder of hernoem het zodat de plugin de texturen van Mojang kan downloaden."
+  own-active: "<green>Foto's gebruiken weer de eigen gegenereerde texturen van Snapshot. De gedownloade Mojang-texturen zijn opzijgezet in de cachemap; ze opnieuw laden vereist geen nieuwe download."
+  own-file-in-use: "<yellow>Foto's blijven je eigen {path} gebruiken. Verwijder of hernoem dat bestand om de gegenereerde texturen van Snapshot te zien."
+  usage: "<gray>/snapshot textures mojang: originele texturen van Mojang (vraagt eerst) · /snapshot textures own: eigen texturen van Snapshot"
+html-album:
+  classic: "Alle functies"
+  confirm-all: "Alle {maps} kaarten afdrukken voor {price}?"
+  print-yes: "Afdrukken"
+  print-no: "Annuleren"

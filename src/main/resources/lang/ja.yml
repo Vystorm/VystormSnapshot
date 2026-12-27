@@ -1,0 +1,522 @@
+photo-caption: "<gray>キャプション: "
+album-caption-hint: "<gray>プリントを持って: /snapshot caption TEXT"
+caption-missing: "<gray>Snapshotの写真をメインハンドに持ってください。"
+caption-not-owner: "<gray>このキャプションは撮影者だけが変更できます。"
+caption-invalid: "<gray>制御文字や書式コードを含まない {max} 文字以内にしてください。"
+caption-unavailable: "<gray>アルバムを保存できませんでした。キャプションは変更されていません。"
+caption-saved: "<gray>写真全体のキャプションを保存しました。今後のプリントに反映されます。"
+caption-cleared: "<gray>写真全体のキャプションを削除しました。"
+album-title-world: "アルバム: {world} ({count}) · {page}/{pages}"
+camera-name: "<gold>カメラ"
+camera-lore-left: "<gray>左クリックで撮影"
+camera-lore-right: "<gray>右クリックで撮影"
+photo-name: "<gold>写真"
+photo-lore: "<gray>📷 {player} · {world} · {date}"
+developing: "<gray>📷 現像中 …"
+developing-lowered: "<gray>📷 現像中 … この大きな写真は低画質で撮影されます ({quality})。"
+camera-lore-quality: "<gray>画質: <white>{quality}"
+quality-normal: "<yellow>標準画質"
+quality-fine: "<yellow>高画質"
+quality-finer: "<yellow>より高画質"
+quality-finest: "<yellow>最高画質"
+done: "<green>📷 写真ができました。"
+cooldown: "<red>カメラはまだ巻き上げ中です ({seconds} 秒)。"
+busy: "<red>現像中の写真が多すぎます。少し待ってからもう一度どうぞ。"
+no-film: "<red>撮影には {film} が必要です。"
+denied: "<red>権限がありません。"
+reloaded: "<green>Vystorm Snapshot を再読み込みしました。"
+unknown-player: "<red>プレイヤーが見つかりません。"
+given: "<green>{player} にカメラを渡しました。"
+usage-capture: "<gray>/snapshot capture WORLD X Y Z YAW PITCH [WxH] [QUALITY]"
+unknown-world: "<red>不明なワールド: {world} <gray>Tabキーで有効な値を表示できます。"
+captured: "<green>写真完成: マップID {ids}。ファイル: photos/ID.png。最初のプリント: /give @p filled_map[map_id={id}]"
+photo-name-part: "<gold>写真 <gray>({part})"
+photo-where: "<dark_gray>{where}"
+done-big: "<green>📷 {format} の写真ができました: 地図 {maps} 枚、並べて飾ってください。"
+hold-camera: "<red>カメラをメインハンドに持ってください。"
+usage-format: "<gray>/snapshot format FORMAT – 利用可能: {formats}"
+format-set: "<green>カメラを {format} に設定 · {maps}"
+album-title: "アルバム ({count})"
+album-reprint: "<yellow>左クリックで再プリント"
+album-caption-key: "<yellow>Ctrl+Q: キャプションを編集"
+album-postcard-key: "<yellow>Q: ポストカードとして送る"
+album-title-page: "アルバム ({count}) · {page}/{pages} ページ"
+album-reprint-all: "<yellow>Shiftクリックで全体を再プリント · {maps}"
+album-previous: "<yellow>« {page} ページ"
+album-next: "<yellow>{page} ページ »"
+camera-lore-settings: "<gray>フィルム: <white>{style}</white> · {format} · <white>{frame}"
+camera-lore-menu: "<dark_gray>持ち替えキー (F): カメラメニュー"
+camera-lore-sneak-menu: "<dark_gray>スニーク＋右クリック: カメラメニュー"
+camera-lore-timer: "<gray>セルフタイマー: <white>{seconds} 秒"
+camera-menu-timer: "<yellow>セルフタイマー {seconds} 秒 <gray>（写る位置へ移動）"
+camera-menu-timer-off: "<yellow>セルフタイマーなし"
+timer-countdown: "<gold>📷 セルフタイマー: <yellow>{seconds}</yellow> … もう一度シャッターを押すとキャンセル。"
+timer-running: "<gray>セルフタイマーは既に作動中です。"
+camera-menu-title: "カメラ"
+camera-menu-format: "<yellow>フォーマット {format} <gray>(地図 {maps} 枚)"
+camera-menu-album: "<yellow>アルバム"
+camera-menu-gallery: "<yellow>ギャラリー"
+style-color: "<yellow>カラー"
+style-black-white: "<yellow>白黒"
+style-sepia: "<yellow>セピア"
+style-vintage: "<yellow>ヴィンテージ"
+style-noir: "<yellow>ノワール"
+style-vivid: "<yellow>ビビッド"
+frame-none: "<yellow>枠なし"
+frame-white: "<yellow>白い枠"
+frame-black: "<yellow>黒い枠"
+album-publish: "<aqua>右クリックでギャラリーに展示"
+album-published: "<light_purple>ギャラリー展示中 · ❤ {likes} <gray>（右クリックで取り下げ）"
+gallery-title: "ギャラリー ({count}) · {page}/{pages}"
+gallery-title-player: "{player} の写真 ({count}) · {page}/{pages}"
+gallery-likes: "<red>❤ <gray>{likes}"
+gallery-likes-yours: "<red>❤ <gray>{likes}（いいね済み）"
+gallery-like: "<yellow>クリックでいいね"
+gallery-unlike: "<yellow>クリックでいいねを取り消し"
+gallery-print: "<yellow>Shiftクリックでプリント · {maps}"
+gallery-remove: "<red>Shift＋右クリックで取り下げ"
+gallery-sort-new: "<yellow>新しい順"
+gallery-sort-top: "<yellow>いいねが多い順"
+gallery-sort-hint: "<gray>クリックで切り替え"
+gallery-published: "<green>写真をギャラリーに展示しました。"
+gallery-taken-down: "<gray>写真をギャラリーから取り下げました。"
+gallery-full: "<red>既に {max} 枚展示しています。先に1枚取り下げてください。"
+gallery-liked-by: "<red>❤ <gray>{player} があなたの写真にいいねしました。"
+gallery-own: "<gray>これはあなた自身の写真です。"
+gallery-broken: "<red>フォトギャラリーはメンテナンスのため閉鎖中です。"
+gallery-broken-admin: "<red>フォトギャラリーはオフです: gallery.yml を読み込めず photos/{file} として保管しました。修正して gallery.yml に名前を戻し、再起動してください。"
+menu-album: "フォトアルバム"
+menu-album-desc: "あなたの写真: 再プリントやギャラリー展示ができます"
+menu-gallery: "フォトギャラリー"
+menu-gallery-desc: "全プレイヤーの写真（新しい順・いいね順）"
+menu-photos: "<yellow>{player} の写真"
+menu-photos-lore: "<gray>ギャラリーに {count} 枚"
+
+# /snapshot は Vystorm Core 経由: 説明、ヘルプ、タブ補完はプレイヤーごと。commands.snapshot の "aliases" は
+# 追加のルートコマンド（サーバー全体。管理者が言語を選択: Core設定 commands.localized-aliases）。サブコマンドの "name"
+# と "aliases" はどの言語でも受け付けられ、英語は常に使えます。
+commands:
+  snapshot:
+    description: "カメラの写真: アルバム、カメラメニュー、ギャラリー、写真フォーマット"
+    aliases: []
+    sub:
+      albums:
+        name: albums
+        aliases: []
+        description: "非公開アルバムを作り、選んだプレイヤーと共有します。"
+        args:
+          action: ACTION
+      search:
+        name: search
+        aliases: []
+        description: "自分のアルバムでキャプションを検索"
+        args:
+          text: TEXT
+      album:
+        name: album
+        aliases: []
+        description: "フォトアルバムを開く（ワールドで絞り込み可）"
+        args:
+          world: WORLD
+      contest:
+        name: contest
+        aliases: []
+        description: "フォトコンテスト: 投票と写真の応募"
+        sub:
+          start:
+            name: start
+            aliases: []
+            description: "フォトコンテストを開始"
+            args:
+              hours: HOURS
+              theme: THEME
+          end:
+            name: end
+            aliases: []
+            description: "投票を早めに終了する前に確認"
+            args:
+              confirm: "confirm"
+      camera:
+        name: camera
+        aliases: []
+        description: "手に持ったカメラのフィルムスタイル、フォーマット、枠"
+      gallery:
+        sub:
+          release:
+            name: release
+            aliases: []
+            description: "審査待ちの写真を公開"
+            args:
+              map: ID
+        name: gallery
+        aliases: []
+        description: "全員が展示した写真、または特定プレイヤーの写真"
+        args:
+          player: PLAYER
+      format:
+        name: format
+        aliases: []
+        description: "手に持ったカメラの写真フォーマット（例: 2x1）"
+        args:
+          format: WxH
+      postcard:
+        name: postcard
+        aliases: []
+        description: "持っている写真のコピーを挨拶つきで送る"
+        args:
+          player: PLAYER
+          text: TEXT
+      postcards:
+        name: postcards
+        aliases: []
+        description: "届いているポストカードを受け取る"
+      caption:
+        name: caption
+        aliases: []
+        description: "持っている写真のキャプションを設定。テキストなしで削除"
+        args:
+          text: TEXT
+      give:
+        name: give
+        aliases: []
+        description: "自分またはプレイヤーにカメラを渡す"
+        args:
+          player: PLAYER
+      capture-form:
+        name: capture-form
+        aliases: []
+        description: "管理者用の撮影フォームを開く"
+      capture:
+        name: capture
+        aliases: []
+        description: "任意の位置から撮影（例: スポーン掲示板用）"
+        args:
+          world: WORLD
+          x: X
+          "y": "Y"
+          z: Z
+          yaw: YAW
+          pitch: PITCH
+          format: WxH
+          quality: QUALITY
+      textures:
+        name: "textures"
+        aliases: []
+        description: "ブロックテクスチャ: Mojang の元データを読み込む、またはSnapshot独自に戻す"
+      status:
+        name: "status"
+        aliases: []
+        description: "ブロックテクスチャとスキン: 写真が現在使っているもの"
+      reload:
+        name: reload
+        aliases: []
+        description: "設定ファイルと言語ファイルを再読み込み"
+
+album-title-search: "<gold>検索: 地図 {count} 枚 ({page}/{pages})"
+capture-unloaded: "<red>カメラのチャンクが読み込まれていません。コンソール撮影の前にその場所を訪れてください。"
+
+# 無料機能リリース: コレクション
+collections:
+  title: "フォトアルバム"
+  description: "非公開アルバムを作り、選んだプレイヤーと共有します。"
+  create: "アルバムを作成"
+  name-prompt: "アルバム名: 英数字、_ または - の1〜24文字"
+  title-prompt: "アルバムのタイトル（64文字まで）"
+  player-prompt: "このアルバムを共有するプレイヤー"
+  summary: "{name} · {count} 枚"
+  previous: "前のページ"
+  next: "次のページ"
+  back: "アルバムに戻る"
+  add-held: "メインハンドの写真を追加"
+  rename: "アルバムのタイトルを編集"
+  sharing: "共有を管理"
+  share: "プレイヤーと共有"
+  revoke: "クリックで即座にアクセスを取り消し"
+  delete: "アルバムを削除"
+  delete-confirm: "このアルバムと共有権限を削除しますか？ 元の写真と既存のプリントは残ります。"
+  photo-owner: "クリック: 写真全体をプリント。Shiftクリック: このアルバムから削除。"
+  photo-reader: "クリックで写真全体をプリント。"
+  result-saved: "<green>アルバムを保存しました。"
+  result-missing: "<red>アルバムまたは写真が見つかりません。"
+  result-denied: "<red>このアルバムまたは写真にアクセスできません。"
+  result-invalid: "<red>名前・タイトル・写真が無効または重複しています。自分で撮った写真を使ってください。"
+  result-limit: "<red>上限に達しました: アルバム20個、1アルバム200枚、共有プレイヤー32人。"
+  result-unavailable: "<red>アルバムの保存先が使えません。変更は保存されませんでした。"
+  usage: "/snapshot albums [create 名前 | open 名前 | add 名前 | title 名前 テキスト | share 名前 プレイヤー | unshare 名前 プレイヤー | delete 名前]"
+postcard:
+  disabled: "<gray>このサーバーではポストカードがオフです。"
+  no-photo: "<red>ポストカードとして送る写真を持ってください。"
+  unknown: "<red>{player} はこのサーバーに参加したことがありません。"
+  self: "<red>他のプレイヤーにポストカードを送ってください。"
+  too-long: "<red>メッセージは {max} 文字以内にしてください。"
+  limit: "<red>ポストカードは1日 {max} 通まで送れます。"
+  mailbox-full: "<red>{player} の郵便受けがいっぱいです。"
+  sent: "<green>✉ {player} にポストカードを送りました。"
+  waiting: "<gold>✉ ポストカードが {count} 通届いています – 空きを作って /snapshot postcards を使ってください。"
+  inbox: "{player} からポストカードが届きました。参加時に渡されます。/snapshot postcards で受け取れます。"
+  none: "<gray>届いているポストカードはありません。"
+  inventory-full: "<gold>✉ ポストカードがまだ {count} 通あります – 空きを作って /snapshot postcards を使ってください。"
+  lore: "<gold>✉ {player} からのポストカード"
+  received: "<gold>✉ {player} からポストカード！"
+  received-text: "<gold>✉ {player} からポストカード: <gray>「{text}」"
+contest:
+  title: "コンテスト: {theme}（残り {time}）"
+  entry-by: "<gray>作者 {player} · <gold>{votes} 票"
+  entry-vote: "<green>クリック: 投票"
+  entry-unvote: "<yellow>クリック: 投票を取り消し"
+  entry-own: "<gray>あなたの応募作"
+  enter-button: "<gold>写真を応募"
+  enter-hint: "<gray>ギャラリーの写真から選んでください"
+  picker-title: "応募作を選択"
+  back: "<gray>戻る"
+  enter-ok: "<green>写真をコンテストに応募しました。"
+  enter-closed: "<red>コンテストは終了しました。"
+  enter-taken: "<red>その写真は既に応募されています。"
+  vote-unvoted: "<yellow>投票を取り消しました。"
+  vote-own: "<gray>自分の写真には投票できません。"
+  vote-missing: "<red>その写真はもうコンテストにありません。"
+  vote-closed: "<red>コンテストは終了しました。"
+  none: "<gray>現在フォトコンテストは開催されていません。"
+  none-last: "<gray>現在コンテストはありません。前回の優勝 ({theme}): <gold>{player}</gold>（{votes} 票）。"
+  no-photos: "<gray>先にギャラリーに写真を展示してください（アルバムで右クリック）。"
+  disabled: "<gray>このサーバーではフォトコンテストがオフです。"
+  start-usage: "<gray>/snapshot contest start 時間 テーマ（0.25〜336時間、テーマは48文字まで）"
+  already: "<red>コンテストは既に開催中です。"
+  started: "<gold>📸 フォトコンテスト開始: 「{theme}」 – {time}。/snapshot contest で応募と投票！"
+  winner: "<gold>📸 コンテスト「{theme}」は {player} が {votes} 票で優勝！"
+  ended-empty: "<gray>📸 コンテスト「{theme}」は応募なしで終了しました。"
+  news-title: "フォトコンテスト: {theme}"
+  news-text: "{player} が {votes} 票で優勝。おめでとう！"
+  won-inbox: "フォトコンテスト「{theme}」で {votes} 票を獲得し優勝しました！"
+
+# Coreパネル
+panel:
+  browse: "項目を選ぶと詳細と操作が表示されます。"
+  empty: "表示する項目がありません。"
+  search: "キャプションを検索"
+  page: "{page}/{pages} ページ"
+  style: "フィルムスタイル"
+  format: "フォーマット"
+  frame: "枠"
+  timer: "セルフタイマー"
+  print: "この地図をプリント"
+  print-all: "写真全体をプリント"
+  caption: "キャプション"
+  caption-hint: "この写真の全プリントに表示。空にすると削除"
+  postcard: "ポストカードで送る"
+  postcard-text: "ポストカードのメッセージ"
+  postcard-text-hint: "任意、80文字まで"
+  postcard-pick-title: "ポストカードの送り先"
+  postcard-pick-subtitle: "プレイヤーはこの写真のコピーを受け取ります"
+  postcard-player-prompt: "誰に送りますか？ プレイヤー名を入力してください。"
+  postcard-text-prompt: "ポストカードのメッセージ（任意、80文字まで）。"
+  caption-prompt: "この写真のキャプション（空にすると削除）。"
+  prompt-failed: "<gray>このサーバーではここにテキストウィンドウを表示できません。{command} を使ってください。"
+  publish: "ギャラリーに公開"
+  unpublish: "ギャラリーから取り下げ"
+  like: "いいね"
+  unlike: "いいねを取り消す"
+  vote: "投票"
+  unvote: "投票を取り消す"
+  photos: "写真"
+  open: "アルバムを開く"
+  revoke: "アクセスを取り消す"
+  remove-photo: "アルバムから削除"
+  photographer: "撮影者"
+  world: "ワールド"
+  date: "日付"
+  location: "場所"
+  maps: "地図"
+  confirm: "この操作を続けますか？"
+  print-confirm: "この写真をプリントしますか？ 通常のフィルム代がかかります（クリエイティブは無料）。"
+  camera-settings: "カメラ設定"
+  style-desc: "次の写真のカラー、白黒などの見た目。"
+  format-name: "写真サイズ（地図枚数）"
+  format-desc: "次の写真の地図の横と縦の枚数。"
+  frame-name: "写真の枠"
+  frame-desc: "次の写真の周りに描かれる縁。"
+  timer-desc: "クリックから撮影までの秒数。"
+  quality-name: "写真の画質"
+  quality-desc: "高画質ほど縁や細部がきれいに写りますが、現像に時間がかかります。"
+  quality: "画質"
+  tiles: "タイルを選択"
+  add-held: "持っている写真を追加"
+feature-off: "<red>この機能はこのサーバーでオフです。"
+switches:
+  html-album: "実際の写真を使うHTML画面のアルバム (Core 0.90.0)。オフ: メニュー"
+  shutter-sound: "近くのプレイヤーにシャッター音が聞こえる"
+  public-results: "コンテストの優勝者をカメラ使用者に告知"
+  camera: "プラグイン全体: カメラ、メニュー、コマンド"
+  craftable: "カメラをクラフトできる"
+  film: "撮影ごとにフィルムを消費"
+  saved-photos: "写真を保存し、再起動後も表示"
+  big-photos: "複数の地図にまたがる大きな写真"
+  photo-quality: "より高い写真画質（滑らかな縁、細かな描写）"
+  camera-menu: "カメラメニュー"
+  menu-key: "Fキーでカメラメニューを開く"
+  styles: "白黒やセピアなどのフィルムスタイル"
+  frames: "写真の枠"
+  timer: "セルフタイマー"
+  telephoto: "望遠鏡で望遠撮影"
+  selfie: "スニークでカメラを反転"
+  flash: "暗所でのフラッシュ"
+  show-location: "写真に座標と向きを表示"
+  textures: "textures.zip の本物のブロックテクスチャ"
+  skins: "プレイヤー像に本物のスキン"
+  mob-models: "動物とモンスターを textures.zip のテクスチャ付き本物のモデルで、それ以外はパーティクルの雲で表示"
+  vanilla-textures: "ブロックテクスチャを Mojang から一度取得（rendering.vanilla-textures.accept-download が必要）"
+  generated-textures: "textures.zip がないとき Snapshot 独自の生成ブロックテクスチャを使う（設定不要）"
+  album: "再プリントできるフォトアルバム"
+  search: "キャプションで自分の写真を検索"
+  captions: "写真のキャプション"
+  collections: "非公開のフォトコレクション"
+  gallery: "いいね付きの公開フォトギャラリー"
+  prints: "ギャラリーの他プレイヤーの写真のプリント"
+  postcards: "メッセージ付きポストカード"
+  contest: "投票と報酬のあるフォトコンテスト"
+  admin-photos: "任意の位置からの管理者写真とカメラの贈呈"
+  tutorial: "メインメニューのチュートリアル"
+  rankings: "Vystorm Boards 用の写真といいねのランキング（Core 0.67.0 以上）"
+placeholder:
+  photos: "プレイヤーのアルバムの写真"
+  gallery_shown: "プレイヤーがギャラリーに展示している写真"
+  gallery_max: "1人が展示できる写真数。0 = 無制限"
+  gallery_likes: "プレイヤーの展示写真のいいね数"
+  collections: "プレイヤーが所有するコレクション"
+  contest_running: "true または false: コンテスト開催中"
+  contest_theme: "開催中コンテストのテーマ"
+  contest_ends_minutes: "コンテスト終了までの分数"
+  contest_entries: "開催中コンテストの応募数"
+  camera_cooldown: "次の写真までの秒数"
+feature-needs: "<red>これには、このサーバーでオフの「{name}」（{switch}）が必要です。"
+switch-names:
+  html-album: "HTMLアルバム"
+  shutter-sound: "シャッター音"
+  public-results: "コンテスト結果を全員にチャット表示"
+  camera: "カメラ写真"
+  craftable: "カメラのレシピ"
+  film: "フィルム消費"
+  saved-photos: "写真の保存"
+  big-photos: "大きな写真"
+  photo-quality: "写真の画質"
+  camera-menu: "カメラメニュー"
+  menu-key: "Fキーのカメラメニュー"
+  styles: "フィルムスタイル"
+  frames: "写真の枠"
+  timer: "セルフタイマー"
+  telephoto: "望遠"
+  selfie: "自撮り"
+  flash: "フラッシュ"
+  show-location: "写真に場所を表示"
+  textures: "ブロックテクスチャ"
+  skins: "プレイヤースキン"
+  mob-models: "モブモデル"
+  vanilla-textures: "Mojangのブロックテクスチャ"
+  generated-textures: "独自ブロックテクスチャ"
+  album: "アルバム"
+  search: "キャプション検索"
+  captions: "キャプション"
+  collections: "非公開コレクション"
+  gallery: "フォトギャラリー"
+  prints: "ギャラリープリント"
+  postcards: "ポストカード"
+  contest: "フォトコンテスト"
+  admin-photos: "管理者の写真"
+  tutorial: "チュートリアル"
+  rankings: "ランキング"
+config-error: "<red>config.yml を読み込めませんでした: {problem} でYAMLエラー。ファイルは変更されず、直前の正常な設定が有効のままです。"
+status:
+  title: "<gold>Vystorm Snapshot の状態"
+  textures-off: "<gray>ブロックテクスチャ: オフ (block-textures.enabled: false)。写真は地図の色を使います。"
+  textures-missing: "<yellow>ブロックテクスチャ: ありません。写真は単色の地図色を使います。{path} に textures.zip（Minecraftクライアントjarの assets/minecraft/textures/block、models/block、blockstates）を置いて /snapshot reload を実行してください。または rendering.vanilla-textures.download: true と rendering.vanilla-textures.accept-download: true でMojangから取得できます。"
+  textures-loading: "<gray>ブロックテクスチャ: {path} から読み込み中 ..."
+  textures-loaded: "<green>ブロックテクスチャ: {path} から {count} 件読み込みました。"
+  textures-failed: "<red>ブロックテクスチャ: {path} を使えませんでした ({problem})。{count} 件のテクスチャが有効のままです。"
+  skins-off: "<gray>プレイヤースキン: オフ (rendering.player-skins: false)。"
+  quality: "<gray>写真の画質: 既定 {quality}、選択肢 {levels}。1ティックあたり最大 {budget} ms のサーバー時間、現像中 {jobs} 枚。"
+  render: "<gray>直近の写真: {format} {quality}、レイ {rays} 本、{ticks} ティックで {ms} ms のサーバー時間（1ティック {per-tick} ms）、{seconds} 秒で完成。地図の保存: {save} ms。"
+  skins-on: "<green>プレイヤースキン: オン、キャッシュ {count} 件、失敗なし。"
+  skins-failure: "<yellow>プレイヤースキン: オン、キャッシュ {count} 件、再試行待ち {waiting} 件。直近の失敗 {ago} 前: {problem}"
+  textures-hint: "<yellow>管理者向けヒント: ブロックテクスチャがないため、この写真は単色の地図色を使っています。{path} に textures.zip を置いて /snapshot reload を実行してください。状態は /snapshot status で確認できます。またはMojangから取得: rendering.vanilla-textures.download: true と rendering.vanilla-textures.accept-download: true。"
+  vanilla-off: "<gray>Mojangからのダウンロード: オフ (rendering.vanilla-textures.download: false)。"
+  vanilla-consent: "<yellow>Mojangからのダウンロード: 同意待ちです。rendering.vanilla-textures.download: true は設定済み。rendering.vanilla-textures.accept-download: true でMinecraft EULA (https://www.minecraft.net/eula) に同意し、クライアントjarを一度だけダウンロードします。"
+  vanilla-own-file: "<gray>Mojangからのダウンロード: 不要です。{path} は自作ファイルのため置き換えません。"
+  vanilla-checking: "<gray>Mojangからのダウンロード: Mojangのバージョン一覧を確認中 ..."
+  vanilla-downloading: "<gray>Mojangからのダウンロード: Minecraft {version}、{size} の {percent} %。"
+  vanilla-done: "<green>Mojangからのダウンロード: 完了。{date} のMinecraft {version} のテクスチャです。"
+  vanilla-failed: "<red>Mojangからのダウンロード: 失敗: {problem}。次回起動または /snapshot reload まで再試行しません。"
+  vanilla-retrying: "<yellow>Mojangからのダウンロード: 失敗: {problem}。{time} 後に再試行します。"
+  textures-generated: "<green>ブロックテクスチャ: Snapshot独自の生成テクスチャ（{path} に textures.zip なし）。Minecraft純正テクスチャは管理メニューか /snapshot textures mojang で。"
+  textures-generated-rest: "<gray>textures.zip にないブロックはSnapshotの生成テクスチャを使います。"
+rankings:
+  photos:
+    label: "撮影した写真"
+    description: "プレイヤーのアルバムの写真"
+  likes:
+    label: "ギャラリーのいいね"
+    description: "プレイヤーがギャラリーに展示した写真のいいね"
+area-flag:
+  take-photos: "撮影"
+  take-photos-desc: "このフラグを拒否すると、このエリアにいるプレイヤーは写真を撮れません。"
+
+qol:
+  remaining: "待機中のポストカード: {count} 通。"
+  tools: "アルバムツール"
+  all-worlds: "すべてのワールド"
+  hub: "ハブ"
+  community: "コミュニティ"
+  clear: "フィルターを解除"
+  collect: "ポストカードを受け取る ({count})"
+  lose-likes: "この写真を取り下げて {count} いいねを失いますか？"
+  end: "コンテストを終了しますか？"
+  end-console: "{contest}。投票を終了するには /snapshot contest end confirm を実行してください。"
+  capture: "写真を撮影"
+storage-error: "保存に失敗しました。サーバー管理者に連絡してください。"
+camera-full: "{player} はインベントリに空きが必要です。"
+gallery-required: "コンテストへの応募には利用可能なギャラリーが必要です。"
+photo-removed: "管理者が写真 #{map} をギャラリーとコンテストから削除しました。"
+capture-options: "サイズ: 1x1〜8x8。画質: normal, fine, finer, finest。"
+postcard-collected: "ポストカードを {count} 通受け取りました。"
+timer-cancelled: "タイマーをキャンセルしました。フィルムは使われていません。"
+missing-tile: "地図 #{map} がありません。"
+film-refund: "中断した撮影からフィルム {count} 個を返却しました。"
+prints-waiting: "プリントが {count} 枚待っています。空きを作ってアルバムを開き受け取ってください。"
+temporary-photo: "写真の保存がオフです。この画像は再起動まで有効です。"
+tile-browser: "Shift＋右クリックでタイルを選択"
+photo-queued: "待ち順 {position}。もう一度シャッターを押すとキャンセル。"
+shared-by: "{player} が共有"
+select-photos: "アルバムの写真を選択"
+save-selection: "選択した写真を追加 ({count})"
+name-error: "1〜24文字の英数字、アンダースコア、ハイフンで重複しない名前を付けてください。"
+format-fallback: "そのフォーマットは使えません。カメラは {format} になりました。シャッターを押して続行してください。"
+gallery-held: "管理者が保留中: {reason}"
+gallery-released: "写真の公開を許可しました。"
+moderation-reason: "この写真を保留する理由は？"
+postcard-blocked: "この相手はあなたのポストカードを受け付けていません。"
+postcard-limit-time: "1日 {max} 通まで。次のカードまで {minutes} 分。"
+postcard-preview: "スニーク＋右クリックで全体を表示"
+preview-photo: "写真のプレビュー"
+likes-summary: "写真 #{map}: 新しいいいね {count} 件"
+replace-entry: "応募 #{map} を置き換えますか？ {votes} 票と応募時刻は失われます。"
+partial-print: "{total} 枚のうち利用可能な {count} 枚のタイルをプリントしますか？"
+storage-summary: "保存された地図 {maps} 枚、PNG画像 {bytes} バイト。"
+archive-preview: "地図 {maps} をアーカイブしますか？ ギャラリー {gallery}、コンテスト {contest}、コレクション {albums}。"
+archived: "地図 {maps} をアーカイブしました。"
+entry-withdrawn: "コンテスト応募 #{map} を取り下げました。"
+film-waiting: "返却フィルムが {count} 個待っています。空きを作ってアルバムを開いてください。"
+textures:
+  menu-mojang: "Mojangのテクスチャを読み込む"
+  menu-own: "独自テクスチャ"
+  menu-status: "テクスチャの状態"
+  eula: "Minecraft純正のブロックテクスチャはMojangのものです。読み込むと、サーバー所有者であるあなたはMinecraft EULA (https://www.minecraft.net/eula) に同意したことになります。プラグインはクライアントjarを一度だけダウンロード（約40MB）し、ブロックテクスチャ（約2MB）だけをこのサーバーに保存して、どこにも送信しません。"
+  console-confirm: "<yellow>/snapshot textures mojang confirm で同意してダウンロードを開始します。"
+  mojang-started: "<green>純正テクスチャ: Mojangからのダウンロードを開始しました。完了までは写真にSnapshot独自のテクスチャを使います。進捗は /snapshot status で確認できます。"
+  own-file-kept: "<yellow>自作の {path} が使用中のため置き換えません。Mojangのテクスチャを取得するには削除か名前変更をしてください。"
+  own-active: "<green>写真はSnapshot独自の生成テクスチャに戻りました。ダウンロード済みのMojangテクスチャはキャッシュフォルダに退避済みで、再読み込みに再ダウンロードは不要です。"
+  own-file-in-use: "<yellow>写真は引き続き自作の {path} を使います。Snapshotの生成テクスチャを使うには、そのファイルを削除か名前変更してください。"
+  usage: "<gray>/snapshot textures mojang: Mojangの純正テクスチャ（先に確認） · /snapshot textures own: Snapshot独自テクスチャ"
+html-album:
+  classic: "すべての機能"
+  confirm-all: "{maps} 枚すべてを {price} でプリントしますか？"
+  print-yes: "プリント"
+  print-no: "キャンセル"
